@@ -10,7 +10,7 @@ description: 시크릿의 보관 위치, 이름, 에이전트 규칙
 |---|---|
 | 서비스 키 (DART, KIS, 텔레그램, LLM, DB 비밀번호) | 운영 서버의 `.env` (권한 600). 레포에는 키 이름만 있는 `.env.example` |
 | 배포용 SSH 키, 레지스트리 토큰 | GitHub Secrets |
-| `NOTION_TOKEN`, `NOTION_PARENT_PAGE_ID` | GitHub Secrets (`sync-notion.yml`용, 기획 확정 후) |
+| `NOTION_TOKEN`, `NOTION_PARENT_PAGE_ID`, `NOTION_PROGRESS_DB_ID` | GitHub Secrets (`sync-notion.yml`용. 없으면 워크플로가 경고만 내고 건너뛴다) |
 | 로컬 개발 키 | 개발자 셸 환경변수 또는 로컬 `.env` |
 
 `.env.example`은 골격 이슈에서 만든다. 새 키는 이 파일에 먼저 추가한다.

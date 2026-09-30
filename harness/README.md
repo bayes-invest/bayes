@@ -64,7 +64,8 @@ Gravit 하네스(이슈 기반 흐름, 경로 규칙, 자기보호 훅)의 구�
 | 도구 | `harness/scripts/lock-tests.sh` | 먼저 테스트 잠금과 해제 (사용자 확인 필요) |
 | 측정 | `harness/scripts/harness-stats.sh`, `log-review.sh` | 훅 결정과 리뷰 판정 집계 |
 | 센서 | `harness/templates/ArchitectureTest.java` | 모듈 의존, 인자 없는 `now()` 금지 (골격 이슈에서 설치) |
-| CI | `.github/workflows/` | harness.yml(센서, 훅 테스트), ci.yml(빌드, 통합 테스트) |
+| CI | `.github/workflows/` | harness.yml(센서, 훅 테스트), ci.yml(빌드, 통합 테스트), sync-notion.yml(추적표, 열린 질문 → Notion, 머지된 PR → 진행사항 DB) |
+| 도구 | `harness/scripts/sync-notion.py` | 마크다운을 Notion 블록으로 바꿔 두 자동 생성 페이지를 다시 쓴다. `log-pr`은 머지된 PR을 진행사항 DB에 한 행으로 남긴다. `--dry-run`은 Notion을 호출하지 않는다 |
 
 ## 지금 비어 있는 것
 
@@ -76,7 +77,6 @@ Gravit 하네스(이슈 기반 흐름, 경로 규칙, 자기보호 훅)의 구�
 
 | 항목 | 시점 |
 |---|---|
-| `sync-notion.yml` + 표 → Notion 변환 스크립트 | 기획 확정 시 |
 | `release.yml` | 배포 준비 주차 |
 | 커버리지 기준 (JaCoCo) | 골격 이후 |
 | 뮤테이션 테스트 (PIT, stats와 classifier 모듈) | 통계, 분류 로직이 생긴 뒤. AI가 쓴 테스트의 품질을 숫자로 본다 |
