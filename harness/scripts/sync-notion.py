@@ -30,6 +30,8 @@ PAGES = [
 TEXT_LIMIT = 2000      # rich_text 한 조각의 글자 수 한도
 CHILDREN_LIMIT = 100   # children 배열 한 개의 블록 수 한도
 REQUEST_BLOCKS = 900   # 요청 한 번의 전체 블록 수 한도(1000)보다 여유 있게
+REQUEST_BYTES = 400_000  # 요청 본문 한도(500KB)보다 여유 있게
+MAX_WAIT = 30          # 재시도 대기(Retry-After 포함)의 상한(초)
 KEEP_TYPES = ("child_page", "child_database")  # 지우면 하위 페이지가 통째로 사라진다
 
 CODE_LANGS = {"java", "sql", "bash", "python", "json", "yaml", "mermaid", "kotlin", "xml", "html", "shell"}
@@ -183,7 +185,7 @@ def to_blocks(md):
             blocks.append(block("quote", "\n".join(quote)))
         else:
             para = []
-            while i < len(lines) and is_plain(lines[i]):
+            while i < len(lines) and (not para or is_plain(lines[i])):   # 첫 줄은 무조건 소비해 멈추지 않게 한다
                 para.append(lines[i].strip())
                 i += 1
             blocks.append(block("paragraph", "\n".join(para)))
@@ -199,7 +201,7 @@ def notice(path):
 # ── Notion API ────────────────────────────────────────────
 
 def call(method, path, token, body=None):
-    data = json.dumps(body).encode() if body is not None else None
+    data = json.dumps(body, ensure_ascii=False).encode() if body is not None else None
     for attempt in range(5):
         req = urllib.request.Request(API + path, data=data, method=method, headers={
             "Authorization": f"Bearer {token}",
@@ -211,7 +213,7 @@ def call(method, path, token, body=None):
                 return json.load(res)
         except urllib.error.HTTPError as e:
             if attempt < 4 and (e.code in (409, 429) or e.code >= 500):
-                time.sleep(float(e.headers.get("Retry-After") or 2 ** attempt))
+                time.sleep(min(float(e.headers.get("Retry-After") or 2 ** attempt), MAX_WAIT))
                 continue
             detail = e.read().decode("utf-8", "replace")[:500]
             sys.exit(f"sync-notion: {method} {path} 실패 ({e.code}): {detail}")
@@ -258,12 +260,12 @@ def append(parent_id, blocks, token):
 
 
 def write(page_id, blocks, token):
-    batch, size = [], 0
+    batch, size, nbytes = [], 0, 0
 
     def flush():
-        nonlocal batch, size
+        nonlocal batch, size, nbytes
         res = append(page_id, batch, token) if batch else []
-        batch, size = [], 0
+        batch, size, nbytes = [], 0, 0
         return res
 
     for b in blocks:
@@ -273,10 +275,12 @@ def write(page_id, blocks, token):
             b = {**b, "table": {**b["table"], "children": rows[:CHILDREN_LIMIT]}}
             rest = rows[CHILDREN_LIMIT:]
         n = 1 + len(b[b["type"]].get("children", []))
-        if len(batch) == CHILDREN_LIMIT or size + n > REQUEST_BLOCKS:
+        nb = len(json.dumps(b, ensure_ascii=False).encode())
+        if len(batch) == CHILDREN_LIMIT or size + n > REQUEST_BLOCKS or (batch and nbytes + nb > REQUEST_BYTES):
             flush()
         batch.append(b)
         size += n
+        nbytes += nb
         if rest:                                       # 100행을 넘는 표는 만든 뒤 남은 행을 이어 붙인다
             table_id = flush()[-1]["id"]
             for k in range(0, len(rest), CHILDREN_LIMIT):
@@ -287,7 +291,7 @@ def write(page_id, blocks, token):
 # ── 진행사항 DB (머지된 PR → 한 행) ────────────────────────
 
 PROP_REQ, PROP_DATE, PROP_PR = "REQ", "날짜", "PR"
-REQ_RE = re.compile(r"REQ-[A-Z]+-[0-9]+")
+REQ_RE = re.compile(r"(?<![A-Za-z0-9-])REQ-[A-Z]{2,10}-[0-9]{1,4}(?![A-Za-z0-9-])")   # 옵션 이름 한도(100자)를 넘지 않게 제한
 KST = timezone(timedelta(hours=9))
 
 
@@ -347,11 +351,11 @@ def log_pr(dry):
         sys.exit("sync-notion: NOTION_TOKEN, NOTION_PROGRESS_DB_ID가 필요합니다")
 
     schema = call("GET", f"/databases/{db}", token)["properties"]
+    if schema.get(PROP_PR, {}).get("type") != "url":   # 중복 기록을 막는 키라 없으면 멈춘다 (조용히 행이 늘지 않게)
+        sys.exit(f"sync-notion: 진행사항 DB에 url 타입 '{PROP_PR}' 속성이 필요합니다 (중복 기록 방지 키)")
     props = log_properties(schema, entry)
-    existing = []
-    if PROP_PR in props:                               # 다시 실행해도 행이 늘지 않게 PR 주소로 찾는다
-        existing = call("POST", f"/databases/{db}/query", token, {
-            "filter": {"property": PROP_PR, "url": {"equals": entry["url"]}}, "page_size": 1})["results"]
+    existing = call("POST", f"/databases/{db}/query", token, {   # 다시 실행해도 행이 늘지 않게 PR 주소로 찾는다
+        "filter": {"property": PROP_PR, "url": {"equals": entry["url"]}}, "page_size": 1})["results"]
     if existing:
         call("PATCH", f"/pages/{existing[0]['id']}", token, {"properties": props})
         print("sync-notion: 이미 있는 행을 갱신했습니다")

@@ -15,13 +15,17 @@ permissions:
   contents: read
 jobs:
   sync:
-    if: github.event_name != 'pull_request'
+    # 머지 전 브랜치의 추적표로 Notion 페이지를 덮어쓰지 않게 develop에서만 돈다
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: sync-notion-pages   # 두 실행이 같은 페이지를 동시에 지우고 쓰지 않게 한다
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: 변환 확인 (Notion 호출 없음)
         run: python3 harness/scripts/sync-notion.py --dry-run
       - name: 시크릿 확인
@@ -46,6 +50,7 @@ jobs:
   log-pr:
     if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     concurrency:
       group: sync-notion-log-${{ github.event.pull_request.number }}
       cancel-in-progress: false
@@ -53,6 +58,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.base.ref }}   # 머지된 뒤의 develop에 있는 스크립트를 쓴다
+          persist-credentials: false
       # PR 제목과 본문은 스크립트가 이벤트 파일에서 읽는다. 셸 명령에 끼워 넣지 않는다.
       - name: 기록할 내용 확인 (Notion 호출 없음)
         run: python3 harness/scripts/sync-notion.py log-pr --dry-run
