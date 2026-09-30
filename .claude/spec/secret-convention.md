@@ -1,0 +1,23 @@
+---
+description: 시크릿의 보관 위치, 이름, 에이전트 규칙
+---
+
+# Secret Convention
+
+## 보관 위치
+
+| 값 | 위치 |
+|---|---|
+| 서비스 키 (DART, KIS, 텔레그램, LLM, DB 비밀번호) | 운영 서버의 `.env` (권한 600). 레포에는 키 이름만 있는 `.env.example` |
+| 배포용 SSH 키, 레지스트리 토큰 | GitHub Secrets |
+| `NOTION_TOKEN`, `NOTION_PARENT_PAGE_ID` | GitHub Secrets (`sync-notion.yml`용, 기획 확정 후) |
+| 로컬 개발 키 | 개발자 셸 환경변수 또는 로컬 `.env` |
+
+`.env.example`은 골격 이슈에서 만든다. 새 키는 이 파일에 먼저 추가한다.
+
+## 에이전트 규칙
+
+- `.env`, 키 파일을 읽지 않고, `printenv`나 `echo $KEY`로 값을 출력하지 않는다 (`pre-file.sh`, `pre-bash.sh`가 차단)
+- 값이 필요한 작업(골든 스냅샷 수집 등)은 사용자에게 셸 환경변수로 주입해 달라고 요청한다
+- 녹화한 외부 응답(WireMock, 골든)에서 인증 값을 지운 뒤 커밋한다
+- 로그에 인증 값을 남기지 않는다. 텔레그램 봇 토큰은 URL 경로에, DART 인증키는 쿼리에 들어가므로 URL 로깅을 조심한다 (`client.md`)

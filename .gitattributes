@@ -1,0 +1,16 @@
+# 줄바꿈은 LF로 고정한다.
+# Windows에서 CRLF로 체크아웃되면 훅과 센서 스크립트가 Git Bash에서 깨지고,
+# 금지어 목록의 각 줄 끝에 \r이 붙어 금지어 검사가 아무것도 잡지 못한다.
+* text=auto eol=lf
+
+# Windows 전용 스크립트만 CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 바이너리
+*.jar binary
+*.png binary
+*.jpg binary
+*.zip binary
+*.pdf binary
