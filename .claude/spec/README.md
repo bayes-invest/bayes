@@ -13,6 +13,8 @@ description: 원본 기획 문서의 위치, 레포와 Notion 사이의 동기�
 
 원본은 Notion이다. 문서를 고치면 `sync-spec`으로 `requirements.md`를 갱신한다.
 두 문서가 서로 다르면 `sync-spec`이 충돌마다 사용자에게 묻는다. 우선순위 규칙은 확정 시점에 정한다.
+`sync-notion.yml`은 이미 설치되어 있어, 확정 전에도 `develop` 머지 시 아래 두 자동 생성 페이지를 갱신한다. 기획서와 명세서 본문은 건드리지 않는다.
+`develop`에 PR이 머지되면 같은 워크플로가 진행사항 DB에 한 행(PR 제목, 머지일, 본문의 REQ ID, PR 주소)을 남긴다.
 
 ### 충돌 결정
 
