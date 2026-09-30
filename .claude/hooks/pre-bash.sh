@@ -1,0 +1,85 @@
+#!/bin/bash
+# PreToolUse(Bash) 디스패처. settings.json의 deny가 막지 못하는 변형과 맥락 의존 명령을 처리한다.
+#   DENY : 되돌릴 수 없이 파괴적인 명령, 시크릿 노출           -> 즉시 차단
+#   ASK  : 정당한 사용도 있지만 확인이 필요한 명령             -> 사용자 확인
+# 검사 순서: dangerous → secret → harness 대상 쓰기 → 잠긴 테스트 쓰기 → 테스트 잠금
+#
+# 명령 문자열 패턴은 모든 변형을 막을 수 없다. 여기서 놓친 것은 사후 센서(check-test-lock.sh, CI)와
+# 서버 쪽 브랜치 보호가 잡는다. 패턴을 끝없이 늘리지 않는다.
+
+HOOK_NAME=pre-bash
+command -v jq >/dev/null 2>&1 || { echo "차단됨: jq가 없어 안전 검사를 수행할 수 없습니다." >&2; exit 2; }
+source "$(dirname "${BASH_SOURCE[0]}")/_lib.sh" 2>/dev/null \
+  || { echo "차단됨: _lib.sh를 찾을 수 없어 안전 검사를 수행할 수 없습니다." >&2; exit 2; }
+
+INPUT=$(cat)
+CMD=$(jq -r '.tool_input.command // empty' <<<"$INPUT")
+[ -z "$CMD" ] && exit 0
+
+# 공백을 정규화해 "DROP   DATABASE" 같은 다중 공백 우회를 막는다
+NORM=$(printf '%s' "$CMD" | tr '[:upper:]' '[:lower:]' | tr -s '[:space:]' ' ')
+has() { grep -qE "$1" <<<"$NORM"; }
+SHORT="${CMD:0:120}"
+
+# ── dangerous: DENY ───────────────────────────────────────
+grep -qF ':(){ :|:& };:' <<<"$NORM" && decide deny dangerous "$SHORT" "포크밤으로 의심되는 명령입니다."
+has '(>|of=) *\/dev\/(sd[a-z]|nvme|r?disk)' && decide deny dangerous "$SHORT" "디스크 디바이스에 직접 쓰는 명령입니다."
+has 'mkfs(\.| )' && decide deny dangerous "$SHORT" "파일시스템을 새로 만드는 명령입니다."
+has 'rm +-[a-z]*r[a-z]* +(-[a-z]+ +)*(/|~/?|\$home/?)(\*|[[:space:]]|$)' \
+  && decide deny dangerous "$SHORT" "루트나 홈 디렉터리를 재귀 삭제하는 것으로 의심되는 명령입니다."
+
+# ── secret: DENY ──────────────────────────────────────────
+SECRET_MSG="값이 필요하면 사용자에게 셸 환경변수로 주입해 달라고 요청하세요 (절대 규칙 F)."
+STRIPPED=$(printf '%s' "$CMD" | sed 's/\.env\.example//g')
+grep -qE '(cat|less|more|head|tail|bat|grep|rg|source|cp|mv|scp|base64|xxd|sed|awk|jq|type|strings|od|python[0-9]*|node)[[:space:]].*\.env([[:space:]]|$|\.|"|'"'"')' <<<"$STRIPPED" \
+  && decide deny secret "$SHORT" "명령에서 .env 파일을 읽거나 옮기는 것은 금지입니다. $SECRET_MSG"
+grep -qE '(^|[;&|][[:space:]]*)(printenv|env|set|export -p)[[:space:]]*($|[;&|])' <<<"$CMD" \
+  && decide deny secret "$SHORT" "환경변수 전체 출력은 금지입니다. $SECRET_MSG"
+grep -qE '(echo|printf)[[:space:]].*\$\{?(DART|KIS|TELEGRAM|ADMIN_BOT|LLM|ANTHROPIC|OPENAI|DB)_' <<<"$CMD" \
+  && decide deny secret "$SHORT" "시크릿 환경변수 값 출력은 금지입니다. $SECRET_MSG"
+grep -qE 'docker( |-)compose .*config( |$)|docker inspect' <<<"$CMD" \
+  && decide deny secret "$SHORT" "compose config, docker inspect는 주입된 시크릿 값을 출력합니다. $SECRET_MSG"
+
+# ── dangerous: ASK ────────────────────────────────────────
+if has '(psql|mysql|mariadb|docker exec)'; then
+  has 'drop +(database|table|schema)|truncate table' && decide ask dangerous "$SHORT" "DB 클라이언트에서 DROP/TRUNCATE가 감지되었습니다."
+fi
+has 'chmod' && has '777' && decide ask dangerous "$SHORT" "권한을 777로 바꾸는 명령입니다."
+has 'rm +-[a-z]*r[a-z]*( |$)|rm +--recursive' && decide ask dangerous "$SHORT" "재귀 삭제(rm -r 계열) 명령입니다. 대상 경로를 확인하세요."
+has 'find .*-delete|xargs .*rm' && decide ask dangerous "$SHORT" "find/xargs를 통한 일괄 삭제 명령입니다."
+has 'git push .*[[:space:]]\+[a-z0-9]|git push .*(--force|-f( |$))|git push .*:(main|develop)( |$)' \
+  && decide ask dangerous "$SHORT" "force push 또는 main/develop 직접 푸시로 보입니다. 서버 브랜치 보호가 최종 방어선이지만 먼저 확인합니다."
+has 'git clean' && decide ask dangerous "$SHORT" "git clean은 추적되지 않는 파일을 지웁니다."
+has 'flyway ?(clean|repair)' && decide ask dangerous "$SHORT" "Flyway 파괴적 태스크(clean/repair)입니다."
+if has 'db/migration'; then
+  has 'sed -i|mv |rm |cp |tee |>>|>' && decide ask migration "$SHORT" "적용된 마이그레이션은 불변입니다. 새 버전 파일로 추가하세요."
+fi
+
+# 쓰기 연산의 "대상"으로 경로가 올 때만 확인한다 (verify-fast.sh 2>&1 처럼 실행만 하는 '>'는 통과)
+WRITE_OPS='(sed +-i|tee( +-a)?|>>?|mv |cp |rm |chmod |truncate |git (mv|rm|checkout|restore) )'
+writes_to() { grep -qE "${WRITE_OPS}[^|;&]*($1)" <<<"$CMD"; }
+
+# ── harness 대상 쓰기: ASK ────────────────────────────────
+PROTECTED='\.claude/(hooks|settings)|harness/scripts/|harness/boundaries\.conf|forbidden-words\.txt|workflows/harness\.yml|PLAN-[0-9]+\.lock'
+writes_to "$PROTECTED" && decide ask harness "$SHORT" "하네스 장치(훅, 설정, 센서, 금지어, 테스트 잠금)를 셸로 바꾸는 명령입니다. 사용자 승인이 필요합니다."
+
+# ── 잠긴 테스트 쓰기: ASK ─────────────────────────────────
+ISSUE=$(current_issue)
+if [ -n "$ISSUE" ]; then
+  while IFS= read -r path; do
+    [ -z "$path" ] && continue
+    esc=$(printf '%s' "$path" | sed 's/[.[\*^$()+?{|]/\\&/g')
+    writes_to "$esc" && decide ask test-lock "$path" "잠긴 먼저 테스트($path)를 셸로 바꾸는 명령입니다. 구현을 테스트에 맞추세요."
+  done < <(locked_tests "$ISSUE")
+fi
+
+# ── 테스트 잠금과 해제: ASK ───────────────────────────────
+# 잠금은 사람이 먼저 쓴 테스트를 확인했다는 표시다. 에이전트가 스스로 걸거나 풀지 않는다 (G1).
+if grep -qE 'lock-tests\.sh' <<<"$CMD"; then
+  if grep -qE -- '--unlock' <<<"$CMD"; then
+    decide ask test-lock "$SHORT" "먼저 테스트 잠금을 해제합니다. 해제 이유를 사용자에게 설명했나요?"
+  fi
+  decide ask test-lock "$SHORT" "먼저 쓴 테스트를 잠급니다. 사용자가 테스트 목록과 REQ별 시나리오를 확인하고 잠그라고 했나요?"
+fi
+
+exit 0

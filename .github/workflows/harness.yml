@@ -1,0 +1,18 @@
+name: harness
+on:
+  pull_request:
+  push:
+    branches: [develop]
+jobs:
+  sensors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # 마이그레이션 보호 테스트가 origin/main을 본다
+      - name: 빠른 센서 (금지어, 면책, 모듈 경계, 요구사항 추적, 문서-코드 정합)
+        run: bash harness/scripts/verify-fast.sh
+      - name: 훅 자가 테스트
+        run: bash .claude/hooks/test-hooks.sh
+      - name: 추적 현황
+        run: bash harness/scripts/check-spec-trace.sh --report >> "$GITHUB_STEP_SUMMARY"
