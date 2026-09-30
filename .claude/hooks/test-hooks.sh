@@ -8,6 +8,7 @@
 # 훅을 고치면 여기에 케이스를 추가한다.
 
 HOOKS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+unset GITHUB_HEAD_REF   # CI(PR) 값이 테스트 임시 브랜치를 가리지 않게
 REPO_DIR="$(cd "$HOOKS_DIR/../.." && pwd)"
 export CLAUDE_PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$REPO_DIR}"
 export HARNESS_LOG_FILE; HARNESS_LOG_FILE=$(mktemp)   # 실제 결정 로그(.claude/logs)를 더럽히지 않는다
