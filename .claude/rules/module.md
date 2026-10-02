@@ -27,4 +27,7 @@ com.bayes.{모듈}
 - `@Transactional`은 서비스 메서드에만 붙인다. 조회는 `@Transactional(readOnly = true)`. 스케줄러와 리스너에는 붙이지 않는다
 - **외부 호출(DART, KIS, LLM, 텔레그램)을 DB 트랜잭션 안에 두지 않는다.** 외부 호출 → 결과를 짧은 트랜잭션으로 저장
 - **커밋 전 데이터를 다음 단계로 넘기지 않는다.** 모듈 간 이벤트는 `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`로 받는다
-- 다음 단계를 비동기로 돌릴지, 실패 건을 어떻게 되살릴지는 OQ-06
+- 받는 쪽은 `@Async` + `@TransactionalEventListener(phase = AFTER_COMMIT)`. 리스너는 서비스 호출만 한다 (ADR-0003)
+- **이벤트 발행은 트랜잭션 안에서 한다.** 트랜잭션 밖에서 발행하면 `AFTER_COMMIT` 리스너가 호출되지 않는다. `fallbackExecution`을 켜지 않는다 (ADR-0003)
+- 이벤트 record는 `com.bayes.domain.event`에 두고 식별자만 담는다. 받는 쪽이 저장소에서 다시 읽는다 (ADR-0003)
+- **리스너는 멱등이어야 한다.** 복구 스케줄러가 같은 이벤트를 다시 보낼 수 있다. 서비스는 처리 단계를 먼저 확인하고, 이미 지난 단계면 아무것도 하지 않는다 (ADR-0003)

@@ -31,3 +31,6 @@ replay_pid*
 # Claude Code local files
 .claude/settings.local.json
 .claude/logs/
+
+# Python cache
+__pycache__/

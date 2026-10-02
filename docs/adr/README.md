@@ -11,3 +11,6 @@
 
 | 번호 | 제목 | 상태 |
 |---|---|---|
+| [0001](0001-spring-boot-4.md) | Spring Boot 4.x 채택 | 채택 |
+| [0002](0002-module-structure.md) | 모듈 구성: persistence 신설, 마이그레이션 위치, 루트 패키지 | 채택 |
+| [0003](0003-async-events-and-recovery.md) | 모듈 간 이벤트의 비동기 처리와 복구 경로 | 채택 |
