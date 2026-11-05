@@ -78,10 +78,14 @@ paths:
 
 Spotless + Eclipse 포맷터가 자동으로 맞춘다 (파라미터 2개 이상이면 하나씩 줄바꿈, 닫는 괄호 단독 줄). 빌드의 `spotlessCheck`가 실패하면 `./gradlew spotlessApply`.
 
-도구가 판단하지 못하는 두 가지만 지킨다:
+도구가 판단하지 못하는 세 가지만 지킨다:
 
 - 주입 필드는 종류별로 묶고, 종류가 바뀌는 곳에만 빈 줄: 1) Query/CommandService 2) 포트(저장소, 외부 연동) 3) 그 밖의 컴포넌트 4) 프레임워크 객체와 설정 (`Clock`, `ApplicationEventPublisher`, `*Properties`)
 - 메서드 본문에서 논리 단계가 바뀌면 빈 줄로 구분
+- private 메서드는 그것을 처음 쓰는 메서드 바로 아래에, 호출되는 순서대로 둔다. 위에서 아래로 읽으면 실행 흐름이 따라가지도록 하기 위함이다
+  - private 안에서 다시 부르는 private은 부르는 메서드 바로 아래에 둔다
+  - 생성자에서 쓰는 private은 생성자 바로 아래에 둔다
+  - 다음 public 메서드는 앞 public이 쓰는 private들이 끝난 뒤에 온다
 
 ## 이름
 
