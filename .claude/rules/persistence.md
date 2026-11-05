@@ -37,6 +37,7 @@ persistence/  DisclosureJpaRepository extends JpaRepository     ← Spring Data 
 
 - SQL은 구현 클래스 옆 `sql/` 상수 클래스에 텍스트 블록으로 둔다
 - 파라미터는 이름 기반(`:stockCode`)만. 문자열 연결로 SQL을 만들지 않는다
+- 최상위 절(`WITH`, `SELECT`, `INSERT INTO`, `VALUES`, `UPDATE`, `SET`, `FROM`, `JOIN`, `WHERE`, `GROUP BY`, `HAVING`, `ORDER BY`, `ON CONFLICT`, `DO UPDATE SET`, `RETURNING`)마다 줄을 바꾼다. 괄호 안 서브쿼리는 예외
 
 ## 중복 방지 저장
 

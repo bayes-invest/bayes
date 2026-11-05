@@ -19,8 +19,8 @@ repositories {
 // 저장소, 통합, 배치 테스트. 도커가 필요하다 (REQ-TEST-09)
 sourceSets {
     integrationTest {
-        compileClasspath += sourceSets.main.output
-        runtimeClasspath += sourceSets.main.output
+        compileClasspath += sourceSets.main.output + sourceSets.test.output
+        runtimeClasspath += sourceSets.main.output + sourceSets.test.output
     }
 }
 

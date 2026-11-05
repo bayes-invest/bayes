@@ -35,6 +35,8 @@ paths:
 
 ## 작성
 
+- 파일명은 `src/test`의 테스트(단위, 골든, 계약, 아키텍처)가 `{Class}Test`, `src/integrationTest`의 테스트가 `{Class}IntegrationTest`. 대상 클래스가 하나가 아니면 검증하는 대상을 이름으로 (`ArchitectureTest`, `DisclosureAlertFlowIntegrationTest`)
+- 테스트 패키지는 `src/main/java`의 패키지 구조를 미러링한다. 대응 패키지가 없으면 루트 `bayes`에 둔다
 - 메서드명은 한글 서술형, `@Nested` + `@DisplayName`으로 묶는다
 - 본문은 `// given` / `// when` / `// then`. 준비가 없으면 `// given` 생략, 실행과 검증이 한 문장이면 `// when & then`
 - 검증은 AssertJ. 여러 값을 함께 볼 때는 `assertSoftly`
@@ -50,3 +52,6 @@ paths:
 - 목(mock)은 외부 연동 대체와 실패 주입에만. LLM은 가짜 구현을 쓰고, 실제 LLM 호출 테스트는 기본 빌드에서 뺀다
 - 배치 테스트는 같은 잡을 두 번 돌려 결과 행 수와 값이 같은지 검증한다
 - Fixture는 테스트 패키지의 `fixture/`에, 메서드명은 한글 시나리오 (`DisclosureFixture.제3자배정_유상증자()`)
+  - 단위 테스트용은 저장하지 않은 엔티티나 DTO를 돌려주는 static 팩토리 클래스 `{Domain}Fixture`
+  - `src/integrationTest`용은 `{Domain}FixtureSaver`(`@TestComponent`). 엔티티는 `{Domain}Fixture`로 만들고 저장만 맡는다
+  - `@TestComponent`는 컴포넌트 스캔에서 빠지므로 테스트 클래스에 `@Import({Domain}FixtureSaver.class)`로 등록하고 `@Autowired`로 받는다. integrationTest는 `src/test` 출력을 클래스패스에 가진다 (`build.gradle`)
