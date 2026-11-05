@@ -62,7 +62,7 @@ allowed-tools: Read, Grep, Glob, Edit, Write, Bash
 | 유지 | 변화 없음 | 그대로 |
 
 `재검토`나 `폐기`가 되는 행은 그 REQ를 가리키는 코드를 찾아 함께 보고한다:
-`grep -rn "REQ-{ID}"` (테스트 `@Tag`, 상수 `// REQ-` 주석)
+`grep -rn "REQ-{ID}"` (테스트 `@Tag`, 계획서)
 
 > 다음 Phase 조건: 모든 행의 판정과 영향 코드 목록이 준비되었을 때
 
