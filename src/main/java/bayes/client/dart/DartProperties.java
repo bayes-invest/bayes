@@ -12,6 +12,14 @@ public record DartProperties(
         Duration readTimeout,
         Retry retry) {
 
+    private static final String MASKED = "****";
+
+    @Override
+    public String toString() {
+        return "DartProperties[baseUrl=" + baseUrl + ", apiKey=" + MASKED + ", connectTimeout=" + connectTimeout
+                + ", readTimeout=" + readTimeout + ", retry=" + retry + "]";
+    }
+
     public record Retry(int maxAttempts, Duration initialInterval, double multiplier) {
     }
 }
