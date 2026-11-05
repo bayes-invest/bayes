@@ -16,6 +16,15 @@ INPUT=$(cat)
 CMD=$(jq -r '.tool_input.command // empty' <<<"$INPUT")
 [ -z "$CMD" ] && exit 0
 
+# ── 읽기 전용 명령 빠른 통과 ───────────────────────────────
+# 아래 검사는 grep을 20번 넘게 띄워 Git Bash에서 한 번에 약 0.9초가 걸린다 (#8).
+# 한 줄짜리 git 조회와 ls는 그 비용을 건너뛴다. 연결(; & |), 리다이렉트(< >), 치환($ `),
+# 줄바꿈, --output(파일 쓰기), .env가 있으면 빠른 통과 대상이 아니다.
+FAST_RE='^(git (status|log|diff|show|branch|rev-parse|fetch)|ls|pwd)( [^;&|<>`$]*)?$'
+if [[ "$CMD" =~ $FAST_RE && "$CMD" != *$'\n'* && "$CMD" != *--output* && "$CMD" != *.env* ]]; then
+  exit 0
+fi
+
 # 공백을 정규화해 "DROP   DATABASE" 같은 다중 공백 우회를 막는다
 NORM=$(printf '%s' "$CMD" | tr '[:upper:]' '[:lower:]' | tr -s '[:space:]' ' ')
 has() { grep -qE "$1" <<<"$NORM"; }
@@ -51,16 +60,17 @@ has 'git push .*[[:space:]]\+[a-z0-9]|git push .*(--force|-f( |$))|git push .*:(
   && decide ask dangerous "$SHORT" "force push 또는 main/develop 직접 푸시로 보입니다. 서버 브랜치 보호가 최종 방어선이지만 먼저 확인합니다."
 has 'git clean' && decide ask dangerous "$SHORT" "git clean은 추적되지 않는 파일을 지웁니다."
 has 'flyway ?(clean|repair)' && decide ask dangerous "$SHORT" "Flyway 파괴적 태스크(clean/repair)입니다."
-if has 'db/migration'; then
-  has 'sed -i|mv |rm |cp |tee |>>|>' && decide ask migration "$SHORT" "적용된 마이그레이션은 불변입니다. 새 버전 파일로 추가하세요."
-fi
 
 # 쓰기 연산의 "대상"으로 경로가 올 때만 확인한다 (verify-fast.sh 2>&1 처럼 실행만 하는 '>'는 통과)
 WRITE_OPS='(sed +-i|tee( +-a)?|>>?|mv |cp |rm |chmod |truncate |git (mv|rm|checkout|restore) )'
 writes_to() { grep -qE "${WRITE_OPS}[^|;&]*($1)" <<<"$CMD"; }
 
+# 명령 어딘가에 db/migration과 '>'가 따로 있기만 해도 걸리던 오탐을 없앤다 (#8).
+# 쓰기 연산 바로 뒤에 마이그레이션 경로가 올 때만 확인한다.
+writes_to 'db/migration' && decide ask migration "$SHORT" "적용된 마이그레이션은 불변입니다. 새 버전 파일로 추가하세요."
+
 # ── harness 대상 쓰기: ASK ────────────────────────────────
-PROTECTED='\.claude/(hooks|settings)|harness/scripts/|harness/boundaries\.conf|forbidden-words\.txt|workflows/harness\.yml|PLAN-[0-9]+\.lock'
+PROTECTED='\.claude/(hooks|settings)|harness/scripts/(check-[a-z-]+|verify-fast|lock-tests)\.sh|harness/boundaries\.conf|forbidden-words\.txt|workflows/harness\.yml|PLAN-[0-9]+\.lock'
 writes_to "$PROTECTED" && decide ask harness "$SHORT" "하네스 장치(훅, 설정, 센서, 금지어, 테스트 잠금)를 셸로 바꾸는 명령입니다. 사용자 승인이 필요합니다."
 
 # ── 잠긴 테스트 쓰기: ASK ─────────────────────────────────
