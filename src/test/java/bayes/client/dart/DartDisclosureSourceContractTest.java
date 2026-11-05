@@ -419,6 +419,45 @@ class DartDisclosureSourceContractTest {
         }
 
         @Test
+        void 목록에_null_항목이_있으면_응답_해석_실패로_던진다() {
+            // given
+            응답한다(200, "{\"status\":\"000\",\"total_page\":1,\"list\":[null]}");
+
+            // when
+            ExternalSourceException e = 실패를_받는다();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_BAD_RESPONSE);
+                s.assertThat(e.isRetryable()).isFalse();
+            });
+        }
+
+        @Test
+        void 접수일자가_없으면_응답_해석_실패로_던진다() throws IOException {
+            // given
+            응답한다(200, 정상_응답().replace("\"rcept_dt\": \"20261105\",", ""));
+
+            // when
+            ExternalSourceException e = 실패를_받는다();
+
+            // then
+            assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_BAD_RESPONSE);
+        }
+
+        @Test
+        void 접수번호가_없으면_응답_해석_실패로_던진다() throws IOException {
+            // given
+            응답한다(200, 정상_응답().replace("\"rcept_no\": \"20261105000001\",", ""));
+
+            // when
+            ExternalSourceException e = 실패를_받는다();
+
+            // then
+            assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_BAD_RESPONSE);
+        }
+
+        @Test
         void 요청이_잘못된_4xx는_재시도하지_않는다() {
             // given
             응답한다(404, "");

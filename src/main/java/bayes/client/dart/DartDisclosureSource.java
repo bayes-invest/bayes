@@ -170,7 +170,7 @@ public class DartDisclosureSource implements DisclosureSource {
     }
 
     private static DisclosurePage readPage(DartListResponse response, int pageNo) {
-        if (response.totalPage() == null || response.list() == null) {
+        if (response.totalPage() == null || response.list() == null || hasMissingKey(response.list())) {
             throw badBody(response.status(), DETAIL_MISSING_FIELD);
         }
         try {
@@ -179,6 +179,10 @@ public class DartDisclosureSource implements DisclosureSource {
         } catch (DateTimeParseException e) {
             throw badBody(response.status(), DETAIL_INVALID_RECEIPT_DATE);
         }
+    }
+
+    private static boolean hasMissingKey(List<DartListResponse.Item> items) {
+        return items.stream().anyMatch(item -> item == null || item.rceptNo() == null || item.rceptDt() == null);
     }
 
     private static ExternalSourceException badBody(String status, String detail) {
