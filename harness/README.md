@@ -44,6 +44,7 @@ Gravit 하네스(이슈 기반 흐름, 경로 규칙, 자기보호 훅)의 구�
 - **경로**: Claude Code는 Windows에서 파일 경로를 역슬래시로 넘긴다. 모든 경로 훅은 `_lib.sh`로 정규화한 뒤 비교한다
 - **PowerShell 도구**: 설정에서 끈다(`CLAUDE_CODE_USE_POWERSHELL_TOOL=0`, 권한 deny). 켜져 있으면 셸 명령이 PowerShell로 가서 Bash용 가드를 우회한다
 - **샌드박스**: Claude Code의 OS 수준 샌드박스는 네이티브 Windows를 지원하지 않는다(WSL2만). 그래서 시크릿 보호는 훅과 권한 deny로 한다. WSL2로 옮기면 `sandbox.filesystem.denyRead`로 바꾸는 것을 검토한다
+- **훅이 깨졌을 때**: `pre-file`, `pre-bash`는 `onFailure: "block"`이라 훅이 죽거나 10초를 넘기면 Bash와 Edit가 모두 막힌다. 훅 파일을 고치는 Edit도 막히므로 에이전트가 스스로 복구할 수 없다. 사람이 에디터에서 훅을 고치거나 `git checkout -- .claude/hooks .claude/settings.json`으로 되돌린다
 - **훅 비용**: Git Bash는 프로세스 생성이 느리다. 이벤트마다 디스패처 하나만 둔다. 훅을 추가할 때 새 파일을 만들지 말고 디스패처에 검사 함수를 넣는다
 
 ## 구성
@@ -96,6 +97,7 @@ Gravit 하네스(이슈 기반 흐름, 경로 규칙, 자기보호 훅)의 구�
 - 판단 실수 → 해당 경로의 `.claude/rules/*.md`에 한 줄
 - 리뷰어가 같은 지적을 반복 → 센서로 승격하고 리뷰어의 "볼 것"에서 뺀다
 - 훅을 고치면 `test-hooks.sh`에 케이스를 추가한다
+- 센서 스크립트를 추가하면 `settings.json` allow에 정확한 파일 이름으로 넣는다(와일드카드 금지). 확인 없이 실행되는 스크립트는 자기보호 대상이어야 하며, `test-hooks.sh`가 둘의 일치를 검사한다
 - "예정" 장치가 생기면 `check-enforcement.sh`에 한 줄, CLAUDE.md 표기를 `강제`로
 
 뺄 때: 한 달에 한 번 `harness/scripts/harness-stats.sh {YYYY-MM}`를 본다.
@@ -103,6 +105,8 @@ Gravit 하네스(이슈 기반 흐름, 경로 규칙, 자기보호 훅)의 구�
 - 석 달 동안 한 번도 발동하지 않은 검사 → 제거 후보. 사고가 나면 되돌리기 어려운 것(시크릿, 마이그레이션)은 남긴다
 - 리뷰어가 석 달 동안 `통과`만 냈다 → 모델을 한 단계 낮추거나 다른 리뷰어에 합친다
 - 모델을 바꾼 뒤에는 크기 S/M 기준, 계획서 상세도, 리뷰어 구성을 다시 본다
+- 같은 날 Claude Code에서 `/doctor prompt-audit`를 돌려 CLAUDE.md와 `rules/`의 낡거나 서로 충돌하는 지침을 찾는다. 지적된 줄은 근거가 된 실패가 아직 유효한지 보고 지우거나 고친다
+- 훅이나 센서가 느려졌는지 본다. 기준: 훅 1회 1초 미만, `verify-fast.sh` 10초 미만 (Windows Git Bash). 넘으면 줄마다 프로세스를 띄우는 코드부터 찾는다
 
 ## 외부 도구 도입 기준
 

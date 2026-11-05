@@ -15,8 +15,39 @@
       "Glob",
       "Grep",
       "Bash(./gradlew *)",
-      "Bash(harness/scripts/*)",
-      "Bash(bash harness/scripts/*)",
+      "Bash(harness/scripts/verify-fast.sh)",
+      "Bash(harness/scripts/verify-fast.sh *)",
+      "Bash(bash harness/scripts/verify-fast.sh)",
+      "Bash(bash harness/scripts/verify-fast.sh *)",
+      "Bash(harness/scripts/check-boundaries.sh)",
+      "Bash(harness/scripts/check-boundaries.sh *)",
+      "Bash(bash harness/scripts/check-boundaries.sh)",
+      "Bash(bash harness/scripts/check-boundaries.sh *)",
+      "Bash(harness/scripts/check-compliance.sh)",
+      "Bash(harness/scripts/check-compliance.sh *)",
+      "Bash(bash harness/scripts/check-compliance.sh)",
+      "Bash(bash harness/scripts/check-compliance.sh *)",
+      "Bash(harness/scripts/check-doc-code.sh)",
+      "Bash(harness/scripts/check-doc-code.sh *)",
+      "Bash(bash harness/scripts/check-doc-code.sh)",
+      "Bash(bash harness/scripts/check-doc-code.sh *)",
+      "Bash(harness/scripts/check-enforcement.sh)",
+      "Bash(harness/scripts/check-enforcement.sh *)",
+      "Bash(bash harness/scripts/check-enforcement.sh)",
+      "Bash(bash harness/scripts/check-enforcement.sh *)",
+      "Bash(harness/scripts/check-spec-trace.sh)",
+      "Bash(harness/scripts/check-spec-trace.sh *)",
+      "Bash(bash harness/scripts/check-spec-trace.sh)",
+      "Bash(bash harness/scripts/check-spec-trace.sh *)",
+      "Bash(harness/scripts/check-test-lock.sh)",
+      "Bash(harness/scripts/check-test-lock.sh *)",
+      "Bash(bash harness/scripts/check-test-lock.sh)",
+      "Bash(bash harness/scripts/check-test-lock.sh *)",
+      "Bash(harness/scripts/harness-stats.sh)",
+      "Bash(harness/scripts/harness-stats.sh *)",
+      "Bash(bash harness/scripts/harness-stats.sh)",
+      "Bash(bash harness/scripts/harness-stats.sh *)",
+      "Bash(bash harness/scripts/log-review.sh *)",
       "Bash(bash .claude/hooks/test-hooks.sh*)",
       "Bash(ls)",
       "Bash(ls *)",
@@ -94,7 +125,8 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-bash.sh\"",
-            "timeout": 5
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       },
@@ -104,7 +136,8 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-file.sh\"",
-            "timeout": 5
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }

@@ -36,7 +36,8 @@ effort: medium
    - 통계 모듈, 배치, `research/` → stats-reviewer
    - 외부 입력(Webhook, 경로 변수, 봇 명령), 시크릿, client → security-reviewer
 2. 리뷰어 프롬프트에 변경 요약을 넣는다. 서로 의존하지 않으므로 한 번에 병렬로 부른다.
-3. 리뷰어마다 판정을 기록한다: `bash harness/scripts/log-review.sh {리뷰어} {판정} {지적 수} {높음 수}`
+3. 리뷰어마다 판정을 기록한다: `bash harness/scripts/log-review.sh {리뷰어} "{판정}" {지적 수} {높음 수}`
+   - 리뷰어는 에이전트 이름 그대로(`logic-reviewer`), 판정은 review-format 표기 그대로(`수정 필요`처럼 띄어 쓴다). 다르면 스크립트가 거부한다
 4. 판정이 하나라도 `수정 필요`나 `사용자 결정 필요`면 지적 목록을 보여주고 **PR을 열지 말고** 멈춘다. 고칠지는 사용자가 정한다.
 5. 심각도 `높음` 지적은 판정과 무관하게 반드시 보여준다.
 

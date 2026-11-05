@@ -5,7 +5,7 @@
 # 검사 순서 (먼저 결정이 난 검사에서 끝난다):
 #   1. secret      시크릿 파일 읽기, 쓰기, 검색 차단               (Read, Edit, Write, Grep)
 #   2. migration   origin/main에 있는 Flyway 파일 수정 차단        (Edit, Write)
-#   3. harness     훅, 설정, 센서, 금지어, 잠금 파일 변경은 확인    (Edit, Write)
+#   3. harness     훅, 설정, 센서, 금지어, 잠금 파일 변경은 확인    (Edit, Write. 일반 도구 스크립트는 제외)
 #   4. test-lock   잠긴 먼저 테스트와 계획서 잠금 줄 변경은 확인    (Edit, Write)
 # exit 0 + 출력 없음 = 허용
 
@@ -54,7 +54,11 @@ fi
 
 # ── 3. harness ────────────────────────────────────────────
 # 에이전트가 자기 안전장치를 약하게 만드는 것을 막는다. 훅은 매 호출마다 새로 실행되므로 Edit 한 번이면 무력화된다.
-HARNESS_PATH='\.claude/hooks/|\.claude/settings(\.local)?\.json$|(^|/)harness/scripts/|(^|/)harness/boundaries\.conf$|compliance/forbidden-words\.txt$|\.github/workflows/harness\.yml$|\.claude/resources/plans/PLAN-[0-9]+\.lock$'
+# harness/scripts/에서는 센서(check-*, verify-fast), 잠금 도구, 그리고 settings.json allow로 확인 없이
+# 실행되는 스크립트(log-review, harness-stats)를 지킨다. 원칙: 확인 없이 실행되는 스크립트는 반드시 보호한다.
+# 보호하지 않으면 스크립트에 훅 수정 명령을 넣고 실행해 자기보호를 우회할 수 있다.
+# sync-notion.py는 allow에 없어(실행할 때 확인) 보호하지 않는다 (하루 11번 확인 요청이 뜬 원인, #8).
+HARNESS_PATH='\.claude/hooks/|\.claude/settings(\.local)?\.json$|(^|/)harness/scripts/(check-[a-z-]+|verify-fast|lock-tests|log-review|harness-stats)\.sh$|(^|/)harness/boundaries\.conf$|compliance/forbidden-words\.txt$|\.github/workflows/harness\.yml$|\.claude/resources/plans/PLAN-[0-9]+\.lock$'
 if grep -qE "$HARNESS_PATH" <<<"$FP"; then
   decide ask harness "$REL" "하네스 장치(훅, 권한, 센서, 금지어, 테스트 잠금) 변경입니다. 센서를 약하게 만드는 변경인지, 왜 필요한지 사용자에게 먼저 설명하고 승인받으세요."
 fi
