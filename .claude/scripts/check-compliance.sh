@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # 문구 센서: 사용자 노출 문구의 금지어(허용 복합어 제외), 면책 문구 복사 여부를 검사한다.
 #   check-compliance.sh              레포 전체
-#   check-compliance.sh --file PATH  파일 하나 (post-edit 훅이 편집 직후 부른다)
+#   check-compliance.sh --file PATH  파일 하나
 #
 # 대상 (compliance.md의 paths와 맞춘다):
 #   - 리소스: templates/, prompts/, fallback*.yml, messages*.properties 는 줄 전체

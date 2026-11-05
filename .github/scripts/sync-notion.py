@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """추적표와 열린 질문을 Notion의 자동 생성 페이지에 통째로 다시 쓴다 (sync-notion.yml이 부른다).
 
-  python3 harness/scripts/sync-notion.py            부모 페이지 아래 두 페이지를 찾아(없으면 만들어) 다시 쓴다
-  python3 harness/scripts/sync-notion.py --dry-run  변환만 하고 블록 수를 출력한다 (Notion 호출 없음)
-  python3 harness/scripts/sync-notion.py log-pr [--dry-run]
+  python3 .github/scripts/sync-notion.py            부모 페이지 아래 두 페이지를 찾아(없으면 만들어) 다시 쓴다
+  python3 .github/scripts/sync-notion.py --dry-run  변환만 하고 블록 수를 출력한다 (Notion 호출 없음)
+  python3 .github/scripts/sync-notion.py log-pr [--dry-run]
       머지된 PR 하나를 진행사항 DB에 한 행으로 남긴다. PR 정보는 GITHUB_EVENT_PATH에서 읽는다.
       같은 PR 행이 이미 있으면 새로 만들지 않고 그 행을 갱신한다.
 

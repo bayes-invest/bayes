@@ -10,7 +10,7 @@ assignees:
 
 ---
 
-> 크기: S / M / L (CLAUDE.md 작업 흐름. 하나만 남긴다)
+> 크기: S / M/L (CLAUDE.md 작업 흐름. 하나만 남긴다)
 
 이슈에 대한 설명을 작성해주세요.
 
@@ -40,7 +40,7 @@ assignees:
 - [ ] 웹
 - [ ] research
 - [ ] infra, CI/CD
-- [ ] harness (.claude, harness/)
+- [ ] harness (.claude)
 
 <br>
 

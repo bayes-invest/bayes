@@ -5,7 +5,7 @@ on:
     paths:
       - .claude/spec/requirements.md
       - .claude/spec/open-questions.md
-      - harness/scripts/sync-notion.py
+      - .github/scripts/sync-notion.py
       - .github/workflows/sync-notion.yml
   pull_request:
     types: [closed]
@@ -27,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - name: 변환 확인 (Notion 호출 없음)
-        run: python3 harness/scripts/sync-notion.py --dry-run
+        run: python3 .github/scripts/sync-notion.py --dry-run
       - name: 시크릿 확인
         id: secrets
         env:
@@ -45,7 +45,7 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_PARENT_PAGE_ID: ${{ secrets.NOTION_PARENT_PAGE_ID }}
-        run: python3 harness/scripts/sync-notion.py
+        run: python3 .github/scripts/sync-notion.py
 
   log-pr:
     if: github.event_name == 'pull_request' && github.event.pull_request.merged == true
@@ -61,7 +61,7 @@ jobs:
           persist-credentials: false
       # PR 제목과 본문은 스크립트가 이벤트 파일에서 읽는다. 셸 명령에 끼워 넣지 않는다.
       - name: 기록할 내용 확인 (Notion 호출 없음)
-        run: python3 harness/scripts/sync-notion.py log-pr --dry-run
+        run: python3 .github/scripts/sync-notion.py log-pr --dry-run
       - name: 시크릿 확인
         id: secrets
         env:
@@ -79,4 +79,4 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
           NOTION_PROGRESS_DB_ID: ${{ secrets.NOTION_PROGRESS_DB_ID }}
-        run: python3 harness/scripts/sync-notion.py log-pr
+        run: python3 .github/scripts/sync-notion.py log-pr

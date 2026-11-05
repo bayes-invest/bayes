@@ -57,7 +57,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 - 테스트는 `@Tag("REQ-…")`로, 상수는 `// REQ-…` 주석으로 이 표의 ID를 가리킨다
 - 열린 질문에 걸린 요구사항은 요구사항 칸 끝에 `(OQ-xx)`를 붙인다
-- 모듈 경계 검사(`harness/boundaries.conf`)와 규칙 파일은 ARCH 영역을 따른다
+- 모듈 경계 검사(ArchUnit)와 규칙 파일은 ARCH 영역을 따른다
 
 ---
 
