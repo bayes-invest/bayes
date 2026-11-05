@@ -8,7 +8,7 @@ DART 공시가 올라오면 요약과 "과거 같은 유형 공시 이후 주가
 ## 기술 스택
 
 - Java / Spring Boot / Gradle 멀티모듈 - 버전은 `gradle/libs.versions.toml` (Spring Boot 버전은 OQ-01)
-- PostgreSQL + Flyway / Redis
+- PostgreSQL + Flyway / Redis / Kafka(KRaft) + Avro + Schema Registry
 - JPA(상태 데이터) + QueryDSL(OpenFeign 포크, JPA 조회) + JDBC(대량, 집계)
 - Spring Batch / Spring AI / Resilience4j / RestClient
 - 테스트: JUnit 5, AssertJ, Testcontainers, WireMock, ArchUnit / 통계 교차검증: `research/` (Python)

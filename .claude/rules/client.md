@@ -16,7 +16,7 @@ paths:
 
 - Resilience4j(Retry, RateLimiter, CircuitBreaker, TimeLimiter)로 **client 계층에서만** 건다. 한도 값은 설정값
 - 서비스는 재시도 여부를 모른다. 서비스에서도 재시도하면 client 재시도와 곱해진다
-- 텔레그램 발송 한도는 Redis 토큰 버킷으로 따로 둔다 (재시작해도 상태 유지, 발송 대기열과 함께 움직임)
+- 텔레그램 발송 한도는 Redis 토큰 버킷으로 따로 둔다 (재시작해도 상태 유지, app-server의 봇 응답과 app-sender가 공유. 구현은 persistence, ADR-0006)
 
 ## 경계
 
