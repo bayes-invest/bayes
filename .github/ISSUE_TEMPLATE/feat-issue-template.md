@@ -40,7 +40,7 @@ assignees:
 - [ ] 웹
 - [ ] research
 - [ ] infra, CI/CD
-- [ ] harness (.claude, harness/)
+- [ ] harness (.claude)
 
 <br>
 
