@@ -13,7 +13,9 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
+import tools.jackson.core.exc.JacksonIOException;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -88,7 +90,7 @@ public class DartDisclosureSource implements DisclosureSource {
         } catch (ResourceAccessException e) {
             throw transportFailure(EXTERNAL_UNAVAILABLE, true, e.getClass().getSimpleName());
         } catch (RestClientException e) {
-            throw transportFailure(EXTERNAL_BAD_RESPONSE, false, e.getClass().getSimpleName());
+            throw bodyFailure(e);
         }
     }
 
@@ -118,6 +120,21 @@ public class DartDisclosureSource implements DisclosureSource {
         boolean serverError = e.getStatusCode().is5xxServerError();
         return transportFailure(serverError ? EXTERNAL_UNAVAILABLE : EXTERNAL_BAD_RESPONSE, serverError,
                 DETAIL_HTTP_PREFIX + e.getStatusCode().value());
+    }
+
+    private static ExternalSourceException bodyFailure(RestClientException e) {
+        boolean connectionLost = hasIoFailure(e);
+        return transportFailure(connectionLost ? EXTERNAL_UNAVAILABLE : EXTERNAL_BAD_RESPONSE, connectionLost,
+                e.getClass().getSimpleName());
+    }
+
+    private static boolean hasIoFailure(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof IOException || cause instanceof JacksonIOException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static ExternalSourceException transportFailure(ErrorCode errorCode, boolean retryable, String detail) {
