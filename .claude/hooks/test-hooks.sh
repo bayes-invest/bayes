@@ -14,26 +14,42 @@ run() {   # run {훅} {기대 deny|ask|allow} {입력 JSON}
 }
 bash_cmd() { jq -nc --arg c "$1" '{tool_input: {command: $c}}'; }
 file_op() { jq -nc --arg t "$1" --arg p "$2" '{tool_name: $t, tool_input: {file_path: $p}}'; }
+grep_op() { jq -nc --arg p "$1" --arg g "$2" '{tool_name: "Grep", tool_input: {path: $p, glob: $g}}'; }
 
 B=block-dangerous-commands.sh
 run $B deny  "$(bash_cmd 'rm -rf /')"
 run $B deny  "$(bash_cmd 'cat .env')"
+run $B deny  "$(bash_cmd 'cat .ENV')"
+run $B deny  "$(bash_cmd 'xxd .env')"
+run $B deny  "$(bash_cmd 'od -c .env.staging')"
 run $B deny  "$(bash_cmd 'printenv')"
 run $B deny  "$(bash_cmd 'echo $DART_API_KEY')"
 run $B allow "$(bash_cmd 'cat .env.example')"
+run $B deny  "$(bash_cmd 'git diff --no-index /dev/null .env')"
+run $B ask   "$(bash_cmd 'git diff --no-index /tmp/a /tmp/b')"
+run $B ask   "$(bash_cmd 'git diff --output=.claude/hooks/x.sh HEAD~1')"
+run $B ask   "$(bash_cmd 'git fetch --upload-pack="touch x"')"
 run $B ask   "$(bash_cmd 'rm -r build')"
 run $B ask   "$(bash_cmd 'git push origin HEAD:main')"
 run $B ask   "$(bash_cmd 'sed -i s/a/b/ .claude/hooks/protect-files.sh')"
+run $B ask   "$(bash_cmd 'sed -i s/a/b/ .claude\hooks\protect-files.sh')"
 run $B ask   "$(bash_cmd 'mv x src/main/resources/db/migration/V1__init.sql')"
 run $B allow "$(bash_cmd './gradlew test')"
 run $B allow "$(bash_cmd 'git status')"
+run $B allow "$(bash_cmd 'git diff --stat')"
 
 P=protect-files.sh
 run $P deny  "$(file_op Read 'C:\repo\.env')"
+run $P deny  "$(file_op Read 'C:\x\.ENV')"
+run $P deny  "$(file_op Read '/repo/.env.staging')"
 run $P deny  "$(file_op Read '/repo/secrets/dart.key')"
+run $P deny  "$(grep_op '/repo/secrets' '')"
+run $P deny  "$(grep_op '/repo' '**/.env*')"
+run $P allow "$(grep_op '/repo/src' '*.java')"
 run $P allow "$(file_op Read '/repo/.env.example')"
 run $P ask   "$(file_op Edit 'C:\repo\.claude\settings.json')"
 run $P ask   "$(file_op Write '/repo/.claude/hooks/x.sh')"
+run $P ask   "$(file_op Edit '/x/.claude/Hooks/a.sh')"
 run $P ask   "$(file_op Edit '/repo/common/src/main/resources/compliance/forbidden-words.txt')"
 run $P allow "$(file_op Read '/repo/.claude/hooks/x.sh')"
 run $P allow "$(file_op Edit '/repo/src/main/java/A.java')"

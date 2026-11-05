@@ -1,8 +1,8 @@
 # Bayes 금지어 목록 - 단일 출처
-# 요약 검증기(common의 ForbiddenWords), 빌드 테스트, harness/scripts/check-compliance.sh가 모두 이 파일을 읽는다.
+# 요약 검증기(common의 ForbiddenWords), 빌드 테스트, .claude/scripts/check-compliance.sh가 모두 이 파일을 읽는다.
 # 형식: 한 줄에 하나. '#' 뒤는 주석. '!'로 시작하면 허용 복합어 - 금지어 검사 전에 먼저 지운다.
 # 상태: 명세 초안 기준. sync-spec 이후 추적표 DIS 영역과 맞춘다.
-# 이 파일을 바꾸면 사용자 확인이 필요하다 (pre-file.sh, pre-bash.sh).
+# 이 파일을 바꾸면 사용자 확인이 필요하다 (protect-files.sh, block-dangerous-commands.sh).
 
 # --- 금지어 (명세 초안) ---
 매수
