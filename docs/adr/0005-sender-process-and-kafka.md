@@ -2,7 +2,7 @@
 
 - 상태: 채택 (명세 반영 대기: #10)
 - 날짜: 2026-11-05
-- 관련: OQ-12, OQ-16, OQ-17, OQ-18, OQ-19, ADR-0002, ADR-0003, ADR-0004, REQ-ARCH-01, REQ-SND-04~07, REQ-SND-12, REQ-SND-13, REQ-SND-18, REQ-SND-21, REQ-SND-28, REQ-OPS-06, REQ-OPS-15, #10
+- 관련: OQ-12, OQ-16, OQ-17, OQ-18, OQ-19, ADR-0002, ADR-0003, ADR-0004, ADR-0006, REQ-ARCH-01, REQ-SND-04~07, REQ-SND-12, REQ-SND-13, REQ-SND-18, REQ-SND-21, REQ-SND-28, REQ-OPS-06, REQ-OPS-15, #10
 
 ## 맥락
 학습과 실서비스를 함께 목표로 메시지 큐를 들이기로 했다. 그런데 모듈 간 이벤트(수집 → 분류 → 요약 → 발송)는 전부 app-server 한 프로세스 안에서 흐르고,
@@ -18,11 +18,11 @@ MQ가 실제로 일하는 곳은 발송 큐다(생산과 소비 속도 차이, �
 - 발송을 둘로 나눈다
   - `modules/module-notifier` (app-server): 대상 선정(REQ-SND-01~03), 메시지 조립과 렌더링(REQ-SND-22~26), 발행 포트 호출
   - `modules/module-sender` (app-sender): 소비, 토큰 버킷, 전송, `send_log` 기록(REQ-SND-05~21)
-- `clients/kafka`: Avro 스키마(.avsc), 생성 클래스, 직렬화, 발행 포트 구현
+- `messaging`: Avro 스키마(.avsc), 생성 클래스, 직렬화, 발행 포트 구현 (위치는 ADR-0006. 초안의 `clients/kafka`에서 옮김)
 - domain에는 발행 포트와 일반 record(수신자별 메시지)만 둔다. Avro 타입은 domain과 module에 들어가지 않는다 (REQ-ARCH-04, REQ-ARCH-05)
-- 수신 리스너는 app-sender에 둔다. Avro → domain record로 바꾼 뒤 module-sender 서비스를 부른다 (client는 module을 참조하지 않는다, REQ-ARCH-07)
-- 루트 패키지: `com.bayes.sender`, `com.bayes.client.kafka`, `com.bayes.app.sender` (REQ-ARCH-09 규약 안)
-- `harness/boundaries.conf`의 `apps/*`, `modules/*`, `clients/*` 줄이 새 모듈을 덮으므로 경계 설정은 바꾸지 않는다
+- 수신 리스너(`@KafkaListener`, 수동 커밋)는 app-sender에 둔다. messaging이 Avro → domain record로 바꾸고 역직렬화 실패와 DLT를 처리하며, app-sender가 module-sender 서비스를 부르고 처리가 끝나면 커밋한다 (어댑터 계층은 module을 참조하지 않는다, REQ-ARCH-07, ADR-0006)
+- 루트 패키지: `com.bayes.sender`, `com.bayes.messaging`, `com.bayes.app.sender`
+- `harness/boundaries.conf`는 ADR-0006에서 messaging 줄을 더한다
 
 ### 토픽과 메시지 (OQ-16, OQ-18)
 - 토픽 **(제안)** `notify.outbound`에 **수신자별 완성 메시지**를 싣는다. 지금 명세의 "조립 후 적재" 경계(REQ-SND-04)를 Redis Stream에서 Kafka로 옮긴 것이다
@@ -36,7 +36,7 @@ MQ가 실제로 일하는 곳은 발송 큐다(생산과 소비 속도 차이, �
 - 아웃박스를 두지 않는다
 - app-server는 공시 하나의 수신자별 메시지를 **DB 트랜잭션 밖에서** 전부 동기 발행하고, 모두 브로커 확인을 받으면 새 트랜잭션에서 낙관적 잠금으로 `SUMMARIZED → COMPLETED`로 바꾼다
 - 중간에 죽으면 처리 단계가 남아 복구 스케줄러(ADR-0003)가 다시 조립하고 발행한다. 중복은 `send_log` UNIQUE(REQ-SND-14~16)가 걸러 SENDING 상태였던 건에서만 생긴다 (REQ-SND-28)
-- **브로커 발행 실패는 `retry_count`를 올리지 않는다.** Kafka가 오래 내려가도 공시가 재시도 3회를 소진해 FAILED로 끝나지 않게 한다. 이런 정체 건은 복구 대상의 나이 상한(OQ-12)을 넘을 때 FAILED와 관리자 알림
+- **브로커 발행 실패는 `retry_count`를 올리지 않는다.** Kafka가 오래 내려가도 공시가 재시도 3회를 소진해 FAILED로 끝나지 않게 한다. 이런 정체 건은 복구 대상의 나이 상한(OQ-12)을 넘을 때 FAILED와 관리자 알림. 상한 값은 OQ-12가 해결될 때까지 정하지 않는다 (발송 단계 구현은 OQ-12에 막힌다)
 
 ### 소비
 - app-sender는 **단일 스레드 소비자**로 읽는다 (REQ-SND-05)
@@ -47,7 +47,7 @@ MQ가 실제로 일하는 곳은 발송 큐다(생산과 소비 속도 차이, �
 
 ### 지연 재시도 (OQ-19)
 - 토큰 부족, EXTERNAL_RATE_LIMITED의 retryAfter, EXTERNAL_UNAVAILABLE 재시도는 지금처럼 Redis ZSET `notify:delayed`(score = 재시도 시각)에 둔다
-- ZSET 항목은 domain record를 Redis 쪽 client가 자체 형식(JSON)으로 직렬화한다. Avro 타입은 쓰지 않는다 (client끼리 참조하지 않는다, REQ-ARCH-06)
+- ZSET 항목은 persistence가 domain record를 JSON으로 직렬화해 저장한다. Avro 타입은 쓰지 않는다 (persistence와 messaging은 서로 참조하지 않는다, ADR-0006)
 - **(제안)** 1초마다 만기된 항목을 읽어 `notify.outbound`에 동기 발행하고, **브로커 확인을 받은 뒤 ZREM**한다. 반대 순서면 발행 전에 죽을 때 메시지가 사라진다. 이 순서로 생기는 중복 발행은 `send_log`가 거른다 (REQ-SND-13)
 - 토큰 버킷(REQ-SND-08~11)과 LLM 비용 카운터는 Redis에 남는다. 전역 버킷은 app-server의 봇 응답과 app-sender가 공유한다
 
@@ -59,7 +59,7 @@ MQ가 실제로 일하는 곳은 발송 큐다(생산과 소비 속도 차이, �
 - Webhook 수신과 명령 응답은 app-server에 그대로 둔다 (REQ-BOT-12). 명령 처리에 구독자와 관심종목 쓰기가 필요해서, 발송기로 옮기면 아래 DB 권한 축소가 깨진다
 
 ### 접근 통제와 개인정보
-- Kafka와 Schema Registry는 우리 전용 Docker 네트워크에만 두고 외부 포트를 열지 않는다 (ADR-0004). 다른 프로젝트 컨테이너는 접근할 수 없다
+- Kafka와 Schema Registry는 우리 전용 Docker 네트워크(`internal: true`)에만 두고 외부 포트를 열지 않는다 (ADR-0004). 다른 프로젝트 컨테이너는 접근할 수 없다. 구현 이슈의 compose 점검 항목에 넣는다
 - SASL과 ACL은 두지 않는다. 같은 네트워크에는 우리 컨테이너만 있고, docker 권한자는 root와 같아 인증이 있어도 컨테이너 안에서 무엇이든 읽을 수 있다
 - 토픽에는 chat_id와 본문의 사본이 보존 기간 동안 남는다. 구독을 해지한 사용자의 chat_id는 보존 기간이 지나면 사라진다
 - 생산자, 소비자, DLT 처리 코드의 로그에는 chat_id를 뒤 4자리로만 남기고 메시지 본문은 남기지 않는다. 예외 메시지에 레코드를 붙이지 않는다 (REQ-OPS-15의 검증 대상에 포함)
@@ -83,11 +83,11 @@ MQ가 실제로 일하는 곳은 발송 큐다(생산과 소비 속도 차이, �
 | fsync 강제 (`log.flush.interval.messages=1`, `appendfsync always`) | 호스트 장애에도 유실 없음 | 디스크 96% 공용 서버에서 쓰기 증가 | 기각 (호스트 장애는 범위 밖) |
 | Kafka SASL + ACL | 네트워크 안에서도 생산자, 소비자 제한 | 전용 네트워크에 우리 컨테이너만 있고, docker 권한자에게는 효과가 없음. 설정 부담이 큼 | 기각 |
 | JSON + schemaVersion | 컨테이너가 늘지 않음 | 계약 검사를 코드 규율에 맡김 | 기각 (Avro 학습과 계약 검사를 택함) |
-| Avro 생성 클래스를 새 contracts 모듈에 두고 module이 직접 사용 | 변환 코드가 없음 | 경계 설정과 REQ-ARCH-03, 05 변경, 비즈니스 모듈이 직렬화 기술에 묶임 | 기각 |
+| Avro 생성 클래스를 새 contracts 모듈에 두고 module이 직접 사용 | 변환 코드가 없음 | REQ-ARCH-05 변경, 비즈니스 모듈이 직렬화 기술에 묶임 | 기각 |
 | 전체 MSA (수집, 분류, 요약, 발송 전부 분리) | MSA 전체 경험 | JVM 4~5개로 메모리 예산(ADR-0004) 초과, DB를 공유하는 분산 모놀리스가 됨 | 기각 |
 
 ## 영향
-- ADR-0002: 모듈 목록에 `module-sender`, `clients/kafka`, `app-sender` 추가 (대체하지 않음)
+- ADR-0002: 모듈 목록에 `module-sender`, `messaging`, `app-sender` 추가 (대체하지 않음, 구성은 ADR-0006)
 - ADR-0003: 프로세스 안 이벤트, 처리 단계, 복구 경로는 그대로 (대체하지 않음). 발송 단계에서는 브로커 발행 실패를 재시도 횟수에서 뺀다
 - REQ-SND-04: COMPLETED 조건이 "Redis 적재 완료"에서 "Kafka 발행 확인"으로 바뀐다
 - REQ: ARCH-01(실행 단위 3개), SND-05(Kafka 소비자, 처리 후 커밋), SND-06(독성 메시지 포함), SND-07(오프셋 기반 재처리), SND-12와 13(만기 시 토픽 재발행, 발행 확인 후 ZREM), SND-18과 21(지연 큐 문구, retry_attempt), SND-28(프로세스 장애 범위로 명시), OPS-06(소비자 지연과 지연 큐 크기), OPS-15(Kafka 처리 코드 로그 포함)

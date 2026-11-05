@@ -16,3 +16,4 @@
 | [0003](0003-async-events-and-recovery.md) | 모듈 간 이벤트의 비동기 처리와 복구 경로 | 채택 |
 | [0004](0004-deploy-club-server.md) | 배포 환경: 동아리 공용 서버 | 채택 |
 | [0005](0005-sender-process-and-kafka.md) | 발송기 분리와 Kafka 발송 큐 | 채택 |
+| [0006](0006-module-layout-messaging-redis.md) | 모듈 구성 확장: messaging 계층, Redis 위치, 아키텍처 테스트 모듈 | 채택 |
