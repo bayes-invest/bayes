@@ -9,7 +9,7 @@ import java.time.ZoneId;
 @Configuration
 public class ClockConfig {
 
-    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul"); // REQ-BASE-09
+    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     @Bean
     public Clock clock() {
