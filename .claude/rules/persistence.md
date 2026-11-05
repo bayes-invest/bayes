@@ -6,7 +6,7 @@ paths:
 
 # Persistence
 
-domain의 저장소 포트를 구현하는 모듈이다 (OQ-03).
+domain의 저장소 포트를 구현하는 모듈이다 (OQ-03). PostgreSQL과 Redis 포트 구현을 함께 둔다 (ADR-0006). messaging을 참조하지 않는다.
 
 ```
 domain/       DisclosureRepository                              ← 포트

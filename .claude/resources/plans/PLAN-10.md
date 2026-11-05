@@ -4,7 +4,7 @@
 > 브랜치: docs/10-notifier-split-kafka
 > 크기: L
 > 요구사항: REQ-ARCH-01, REQ-SND-04, REQ-SND-05, REQ-SND-06, REQ-SND-07, REQ-SND-12, REQ-SND-13, REQ-SND-18, REQ-SND-21, REQ-SND-28, REQ-OPS-06, REQ-OPS-10, REQ-OPS-11, REQ-OPS-12, REQ-OPS-13, REQ-OPS-14, REQ-OPS-15, REQ-OPS-17, REQ-NFR-05, REQ-ARCH-03, REQ-ARCH-05, REQ-ARCH-07, REQ-ARCH-09, REQ-TEST-04, REQ-TEST-05, REQ-TEST-06
-> 진행: write-plan ✔ 11-05 / PR #11 머지 / 다음: 사용자 Notion 명세 수정 → sync-spec → 규칙, CLAUDE.md 갱신
+> 진행: write-plan ✔ 11-05 / PR #11, #12 머지 / Notion 명세 v2.1 ✔ / sync-spec ✔ / 규칙 갱신 ✔ / 완료
 
 ## 목표
 배포처가 동아리 공용 서버로 정해지고 학습과 실서비스를 함께 목표로 하면서, 발송기를 별도 실행 단위로 떼고 app-server와의 사이를 Kafka로 잇는다.

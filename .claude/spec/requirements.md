@@ -4,7 +4,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 # 요구사항 추적표
 
-> 기준 문서: 기획서 2026-09-22T06:11Z, 명세서 2026-10-02T08:13Z (sync-spec 2026-10-02)
+> 기준 문서: 기획서 2026-09-22T06:11Z, 명세서 2026-11-05T10:50Z (sync-spec 2026-11-05)
 > 단계: 확정 전 - 원본은 Notion, 이 표는 `sync-spec`이 갱신한다
 
 ## 작성 규칙
@@ -94,22 +94,26 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-ARCH-01 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-batch(cron) 두 bootJar | 명세 §3, 충돌 결정 | 수동 | TODO |
+| REQ-ARCH-01 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-batch(cron) 두 bootJar → REQ-ARCH-17 | 명세 §3, 충돌 결정 | 수동 | 폐기 |
 | REQ-ARCH-02 | `research/`는 Gradle 빌드에 포함하지 않는다 | 명세 §3 | 수동 | TODO |
-| REQ-ARCH-03 | 의존 방향: apps → (modules, persistence, clients), modules → domain, persistence → domain, clients → domain. 모두 common을 참조할 수 있다 | 명세 §4.2 | 아키텍처 | TODO |
+| REQ-ARCH-03 | 의존 방향: apps → (modules, persistence, messaging, clients), modules → domain, persistence → domain, messaging → domain, clients → domain. 모두 common을 참조할 수 있다 (ADR-0006) | 명세 §4.2 | 아키텍처 | TODO |
 | REQ-ARCH-04 | domain은 `jakarta.persistence`와 common만 참조한다. Spring Web, HTTP 클라이언트, Spring Data, JDBC 금지 (OQ-02 해결) | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-05 | module-\*은 clients, persistence, 다른 module을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
+| REQ-ARCH-05 | module-\*은 clients, persistence, messaging, 다른 module을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
 | REQ-ARCH-06 | client끼리 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-07 | client와 persistence는 modules를 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
+| REQ-ARCH-07 | client, persistence, messaging은 modules를 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
 | REQ-ARCH-08 | common은 다른 bayes 모듈을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-09 | 루트 패키지는 `com.bayes` 아래 common, domain, persistence, `client.<이름>`, `<모듈이름>`, `app.<이름>` (ADR-0002) | 명세 §4.3 | 아키텍처 | TODO |
+| REQ-ARCH-09 | 루트 패키지는 `com.bayes` 아래 common, domain, persistence, messaging, `client.<이름>`, `<모듈이름>`, `app.<이름>` (ADR-0002, ADR-0006) | 명세 §4.3 | 아키텍처 | TODO |
 | REQ-ARCH-10 | 기능 모듈 내부 패키지는 service, scheduler, listener, dto, config | 명세 §4.3 | 수동 | TODO |
 | REQ-ARCH-11 | 스케줄러와 리스너에는 비즈니스 로직을 두지 않고 서비스 호출만 한다 | 명세 §4.3 | 수동 | TODO |
-| REQ-ARCH-12 | module-\*의 빌드 파일에 client, persistence 의존을 넣지 않는다 | 명세 §4.4 | 아키텍처 | TODO |
+| REQ-ARCH-12 | module-\*의 빌드 파일에 client, persistence, messaging 의존을 넣지 않는다 | 명세 §4.4 | 아키텍처 | TODO |
 | REQ-ARCH-13 | ArchUnit 규칙은 일부러 위반하는 클래스로 실제 실패하는지 확인한다 | 명세 §4.4 | 아키텍처 | TODO |
 | REQ-ARCH-14 | 모듈이 생기면 ArchUnit 규칙의 `allowEmptyShould`를 지운다 | 명세 §4.4 | 아키텍처 | TODO |
 | REQ-ARCH-15 | 인자 없는 `now()`를 부르지 않고 주입한 `Clock`으로만 시각을 얻는다 | 명세 §7.1 | 아키텍처 | TODO |
 | REQ-ARCH-16 | Spring Boot 4.x 최신 부 버전을 쓰고 버전은 `libs.versions.toml` 한 곳에서 고정한다 (ADR-0001) | 명세 §4.1 | 수동 | TODO |
+| REQ-ARCH-17 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-sender(상시), app-batch(cron) 세 bootJar (ADR-0005) | 명세 §3 | 수동 | TODO |
+| REQ-ARCH-18 | persistence와 messaging은 서로 참조하지 않는다 (ADR-0006) | 명세 §4.2 | 아키텍처 | TODO |
+| REQ-ARCH-19 | Redis 포트 구현은 persistence에 둔다 (ADR-0006) | 명세 §3 | 아키텍처 | TODO |
+| REQ-ARCH-20 | Kafka 어댑터, Avro 스키마와 변환, DLT 설정은 messaging에 둔다 (ADR-0006) | 명세 §3 | 아키텍처 | TODO |
 
 ### BASE 골격 공통 기반 (의존성 주입, 예외, 이벤트, 설정, 로깅)
 
@@ -336,31 +340,40 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-SND-01 | 채널 발송 대상은 `is_important = true`이고 정정이 아닌 공시 | 명세 §13.1 | 단위 | TODO |
 | REQ-SND-02 | 개인 발송 대상은 관심종목 AND 알림 켜짐 AND 방해금지 시간 아님 (OQ-13) | 명세 §13.1 | 단위 | TODO |
 | REQ-SND-03 | 관심종목이면 중요 여부와 무관하게 모든 유형(OTHER 포함)을 개인 발송한다 | 명세 §13.1 | 단위 | TODO |
-| REQ-SND-04 | 메시지는 조립 후 Redis Stream `notify:outbound`(소비자 그룹 `senders`)에 적재하고, 적재가 끝나면 COMPLETED | 명세 §13 | 통합 | TODO |
-| REQ-SND-05 | 워커는 단일 스레드 `XREADGROUP BLOCK 2000`으로 읽고, 성공 또는 영구 실패 후 `XACK` | 명세 §13.2 | 통합 | TODO |
-| REQ-SND-06 | 메시지 단위 예외로 워커 루프가 멈추지 않는다 | 명세 §13.2 | 통합 | TODO |
-| REQ-SND-07 | 서버 시작 시 `XPENDING`의 미확인 메시지를 다시 처리한다 | 명세 §13.2 | 통합 | TODO |
+| REQ-SND-04 | 메시지는 조립 후 Redis Stream `notify:outbound`(소비자 그룹 `senders`)에 적재하고, 적재가 끝나면 COMPLETED → REQ-SND-29 | 명세 §13 | 통합 | 폐기 |
+| REQ-SND-05 | 워커는 단일 스레드 `XREADGROUP BLOCK 2000`으로 읽고, 성공 또는 영구 실패 후 `XACK` → REQ-SND-30 | 명세 §13.2 | 통합 | 폐기 |
+| REQ-SND-06 | 메시지 단위 예외로 소비 루프가 멈추지 않는다 | 명세 §13.2 | 통합 | TODO |
+| REQ-SND-07 | 서버 시작 시 `XPENDING`의 미확인 메시지를 다시 처리한다 → REQ-SND-32 | 명세 §13.2 | 통합 | 폐기 |
 | REQ-SND-08 | 전역 토큰 버킷은 초당 25건 | 명세 §13.2 | 단위 | TODO |
 | REQ-SND-09 | 채팅별 토큰 버킷은 1초당 1건 | 명세 §13.2 | 단위 | TODO |
 | REQ-SND-10 | 채널 토큰 버킷은 분당 20건 | 명세 §13.2 | 단위 | TODO |
 | REQ-SND-11 | 토큰 버킷은 Redis Lua 스크립트로 원자 처리한다 | 명세 §13.2 | 통합 | TODO |
 | REQ-SND-12 | 토큰이 없으면 지연 큐(`notify:delayed` ZSET, score = 재시도 시각)로 옮기고 다음 메시지를 처리한다 | 명세 §13.2 | 통합 | TODO |
-| REQ-SND-13 | 1초마다 만기된 지연 메시지를 스트림으로 되돌린다 | 명세 §13.2 | 통합 | TODO |
+| REQ-SND-13 | 1초마다 만기된 지연 메시지를 `notify.outbound`에 다시 발행하고, 브로커 확인 뒤 지연 큐에서 지운다 | 명세 §13.2 | 통합 | TODO |
 | REQ-SND-14 | `send_log`에 UNIQUE(rcept_no, destination_type, chat_id)를 두고 전송 전 `SENDING`을 먼저 기록한다 | 명세 §13.3 | 저장소 | TODO |
-| REQ-SND-15 | 기록이 충돌하고 기존 상태가 SENT, FAILED, BLOCKED면 보내지 않고 ACK한다 | 명세 §13.3 | 통합 | TODO |
+| REQ-SND-15 | 기록이 충돌하고 기존 상태가 SENT, FAILED, BLOCKED면 보내지 않고 오프셋을 커밋한다 | 명세 §13.3 | 통합 | TODO |
 | REQ-SND-16 | 기록이 충돌하고 기존 상태가 SENDING이면 다시 보내고 `attempt_count`를 올린다 | 명세 §13.3 | 통합 | TODO |
 | REQ-SND-17 | 전송 성공 시 `status = SENT`, `sent_at`, `latency_ms`(= sent_at − first_seen_at)를 기록한다 | 명세 §13.3 | 통합 | TODO |
 | REQ-SND-18 | EXTERNAL_RATE_LIMITED면 retryAfter 뒤로 지연 큐에 넣고 전역 버킷도 그만큼 멈춘다 | 명세 §13.3 | 통합 | TODO |
 | REQ-SND-19 | RECIPIENT_BLOCKED면 `status = BLOCKED`, `subscriber.active = false`, 재시도 안 함 | 명세 §13.3 | 통합 | TODO |
 | REQ-SND-20 | EXTERNAL_BAD_RESPONSE면 `status = FAILED`, 관리자 알림, 재시도 안 함 | 명세 §13.3 | 통합 | TODO |
-| REQ-SND-21 | EXTERNAL_UNAVAILABLE이 client 백오프 3회 후에도 나면 지연 큐로 한 번 더, 그다음 FAILED | 명세 §13.3 | 통합 | TODO |
+| REQ-SND-21 | EXTERNAL_UNAVAILABLE이 client 백오프 3회 후에도 나면 지연 큐로 한 번 더, 그다음 FAILED와 DLT | 명세 §13.3 | 통합 | TODO |
 | REQ-SND-22 | `parse_mode=HTML`이고 회사명, 요약 등 외부 문자열의 `<`, `>`, `&`를 이스케이프한다 | 명세 §12.1 | 단위 | TODO |
 | REQ-SND-23 | 링크 미리보기를 끈다 | 명세 §12.1 | 단위 | TODO |
 | REQ-SND-24 | 메시지 첫 줄은 `[유형] 회사명 (시장)`, 다음 줄은 파서 값의 사실 줄 | 기획 §4, 명세 §12.1 | 단위 | TODO |
 | REQ-SND-25 | 통계 블록은 표본 수, 기간, 5일 누적 초과수익률의 평균, 중앙값, 양(+)인 비율 | 기획 §4, 명세 §12.1 | 단위 | TODO |
 | REQ-SND-26 | 메시지 끝에 상세, 원문 링크와 SHORT | 명세 §12.1 | 단위 | TODO |
 | REQ-SND-27 | 사용자 1,000명 발송 부하 테스트에서 429 없이 끝나고 소요 시간을 기록한다 | 기획 §7, 명세 §13 | 수동 | TODO |
-| REQ-SND-28 | 서버 강제 종료 후 재시작 시 미발송 메시지가 빠짐없이 전송되고, 중복은 SENDING 상태였던 건에서만 생긴다 | 명세 §13 | 통합 | TODO |
+| REQ-SND-28 | app-server 또는 app-sender를 강제 종료한 뒤 재시작해도 미발송 메시지가 빠짐없이 전송되고, 중복은 SENDING 상태였던 건에서만 생긴다. 호스트 장애는 범위 밖 | 명세 §13 | 통합 | TODO |
+| REQ-SND-29 | app-server는 수신자별 메시지를 DB 트랜잭션 밖에서 Kafka `notify.outbound`(키 chatId, Avro, Schema Registry `FULL_TRANSITIVE`)에 발행하고, 모두 브로커 확인(`acks=all`)을 받으면 새 트랜잭션에서 COMPLETED (ADR-0005) | 명세 §13 | 통합 | TODO |
+| REQ-SND-30 | app-sender는 단일 스레드 소비자(수동 커밋)로 읽고, 성공, 영구 실패, 지연 큐 이동 중 하나로 처리가 끝난 뒤 오프셋을 커밋한다 | 명세 §13.2 | 통합 | TODO |
+| REQ-SND-31 | 역직렬화 실패와 재시도를 소진한 메시지만 `notify.outbound.dlt`로 보내고 오프셋을 커밋한다. BLOCKED, BAD_RESPONSE는 `send_log` 기록만 한다 | 명세 §13.2 | 통합 | TODO |
+| REQ-SND-32 | app-sender가 재시작하면 커밋되지 않은 오프셋부터 다시 처리한다 | 명세 §13.2 | 통합 | TODO |
+| REQ-SND-33 | 지연 큐 항목은 persistence가 JSON으로 저장한다 (Avro 타입을 쓰지 않는다) | 명세 §13.2 | 저장소 | TODO |
+| REQ-SND-34 | 브로커 발행 실패는 재시도 횟수를 올리지 않고, 정체 건은 복구 대상 나이 상한으로 끊는다 (OQ-12) | 명세 §13 | 통합 | TODO |
+| REQ-SND-35 | 발송 메시지 필드는 rceptNo, destinationType(CHANNEL, USER), chatId, 렌더링된 본문, firstSeenAt, retryAttempt | 명세 §13.2 | 단위 | TODO |
+| REQ-SND-36 | app-sender는 전용 DB 계정으로 접속하고 권한은 `send_log` SELECT, INSERT, UPDATE와 `subscriber`의 SELECT(id, chat_id, active), UPDATE(active)뿐이다 | 명세 §13.3 | 수동 | TODO |
+| REQ-SND-37 | 생산자, 소비자, DLT 처리 로그에는 메시지 본문을 남기지 않는다 | 명세 §13.3 | 단위 | TODO |
 
 ### BOT 개인 봇
 
@@ -453,7 +466,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-NFR-02 | `first_seen_at` → 채널 전송 완료 지연 p95 3분 이내 | 명세 §15 | 수동 | TODO |
 | REQ-NFR-03 | 평일 07:00 이상 20:00 미만 수집 성공률 99% 이상(폴링 회차 기준) | 명세 §15 | 수동 | TODO |
 | REQ-NFR-04 | 매 거래일 21:00까지 `type_stat` 갱신 완료 | 명세 §15 | 수동 | TODO |
-| REQ-NFR-05 | 월 운영비 5만 원 이하 | 기획 §2, 명세 §15 | 수동 | TODO |
+| REQ-NFR-05 | 월 운영비 기준은 LLM 월 예산 상한(REQ-PRE-08)과 함께 정한다. 서버 비용은 0 (OQ-21) | 기획 §2, 명세 §15, 충돌 결정 | 수동 | TODO |
 
 ### OPS 운영
 
@@ -464,20 +477,26 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-OPS-03 | `collector.new_disclosures`: 평일 장중 60분간 0건이면 알림 | 명세 §15.1 | 수동 | TODO |
 | REQ-OPS-04 | `pipeline.failures{stage}`, `pipeline.stuck`: FAILED 발생 또는 정체 10건 초과 시 알림 | 명세 §15.1 | 수동 | TODO |
 | REQ-OPS-05 | `notifier.latency`: p95 5분 초과 시 알림 | 명세 §15.1 | 수동 | TODO |
-| REQ-OPS-06 | `notifier.queue.pending`: 500건 초과 시 알림 | 명세 §15.1 | 수동 | TODO |
+| REQ-OPS-06 | `notifier.queue.pending`: 500건 초과 시 알림 → REQ-OPS-20 | 명세 §15.1 | 수동 | 폐기 |
 | REQ-OPS-07 | `summary.fallback.ratio`: 1시간 기준 50% 초과 시 알림 | 명세 §15.1 | 수동 | TODO |
 | REQ-OPS-08 | `batch.job.status`: 실패 즉시 알림 | 명세 §15.1 | 수동 | TODO |
 | REQ-OPS-09 | `llm.cost.month`: 예산 80% 도달 시 알림 | 명세 §15.1 | 수동 | TODO |
 | REQ-OPS-10 | 장애 알림은 Grafana 알림 규칙 → 관리자 전용 봇. 서비스 봇과 토큰을 분리한다 | 기획 §5, 명세 §15.1 | 수동 | TODO |
-| REQ-OPS-11 | 단일 서버 Docker Compose(caddy, app-server, postgres, redis, prometheus, grafana) | 명세 §15.2 | 수동 | TODO |
+| REQ-OPS-11 | 단일 서버 Docker Compose(caddy, app-server, postgres, redis, prometheus, grafana) → REQ-OPS-21 | 명세 §15.2 | 수동 | 폐기 |
 | REQ-OPS-12 | app-batch는 호스트 cron이 `docker compose run --rm app-batch`로 실행한다 | 명세 §15.2 | 수동 | TODO |
-| REQ-OPS-13 | 배포는 이미지 교체(`docker compose pull && up -d app-server`) | 명세 §15.2 | 수동 | TODO |
-| REQ-OPS-14 | PostgreSQL은 매일 `pg_dump`를 오브젝트 스토리지에 7일 보관한다 | 명세 §15.2 | 수동 | TODO |
+| REQ-OPS-13 | 배포는 이미지 교체(`docker compose pull && up -d app-server app-sender`) | 명세 §15.2 | 수동 | TODO |
+| REQ-OPS-14 | PostgreSQL은 매일 `pg_dump`를 암호화해 서버 밖 오브젝트 스토리지에 7일 보관한다 | 명세 §15.2 | 수동 | TODO |
 | REQ-OPS-15 | 개인정보는 chat_id뿐이고, 로그에는 chat_id 뒤 4자리만 남긴다 | 명세 §7.4, §15.2 | 단위 | TODO |
 | REQ-OPS-16 | `send_log`는 90일 지난 행을 월 1회 삭제한다 | 명세 §15.2 | 배치 | TODO |
-| REQ-OPS-17 | 시크릿은 서버 `.env`(권한 600)로 주입하고 레포에는 `.env.example`만 둔다 | 명세 §7.1 | 수동 | TODO |
+| REQ-OPS-17 | 시크릿은 서버 `.env`(권한 600)로 주입하고 레포에는 `.env.example`만 둔다 → REQ-OPS-24 | 명세 §7.1 | 수동 | 폐기 |
 | REQ-OPS-18 | GitHub Actions에는 배포용 SSH 키만 저장한다 | 명세 §7.1 | 수동 | TODO |
 | REQ-OPS-19 | 매주 발송 실패와 지연 로그, 오분류 샘플 10건, 권유성 표현 무작위 5건, AI 비용을 점검한다 | 기획 §10 | 수동 | TODO |
+| REQ-OPS-20 | `sender.consumer.lag`와 `sender.delayed.size` 합계 500건 초과 시 알림 | 명세 §15.1 | 수동 | TODO |
+| REQ-OPS-21 | 동아리 공용 서버 Docker Compose(리버스 프록시, app-server, app-sender, postgres, redis, kafka, schema-registry). 관측 스택은 OQ-20 (ADR-0004) | 명세 §15.2 | 수동 | TODO |
+| REQ-OPS-22 | 전용 Docker 네트워크(`internal: true`)에 두고 kafka, schema-registry, postgres, redis는 외부 포트를 열지 않는다 | 명세 §15.2 | 수동 | TODO |
+| REQ-OPS-23 | 컨테이너마다 메모리 한도를 둔다 | 명세 §15.2 | 수동 | TODO |
+| REQ-OPS-24 | 시크릿은 서비스별 파일로 나눠 파일 마운트(권한 600)로 주입하고 레포에는 예시 파일만 둔다 | 명세 §7.1 | 수동 | TODO |
+| REQ-OPS-25 | 유출을 가정한 키 회전 절차를 두고, LLM 키에는 제공자 쪽 월 지출 한도를 건다 | 명세 §7.1 | 수동 | TODO |
 
 ### TEST 테스트 전략
 
@@ -486,14 +505,15 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-TEST-01 | 단위 테스트는 Spring 컨텍스트 없이 각 모듈 `src/test`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-02 | 골든 테스트는 실제 공시 응답 스냅샷으로 `module-classifier/src/test/resources/golden/`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-03 | 모든 client는 녹화한 실제 응답(인증 값 제거)으로 WireMock 계약 테스트를 `src/test`에 둔다 | 명세 §7.6 | 계약 | TODO |
-| REQ-TEST-04 | 아키텍처 테스트는 `app-server/src/test`에 둔다 | 명세 §7.6 | 수동 | TODO |
-| REQ-TEST-05 | 저장소 테스트는 Testcontainers PostgreSQL로 `persistence/src/integrationTest`에 둔다. H2 금지 | 명세 §7.6 | 수동 | TODO |
-| REQ-TEST-06 | 통합 테스트는 Testcontainers(PostgreSQL, Redis) + WireMock으로 `app-server/src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-04 | 아키텍처 테스트는 테스트 전용 모듈 `architecture-test/src/test`에 둔다 (ADR-0006) | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-05 | 저장소 테스트는 Testcontainers PostgreSQL, Redis로 `persistence/src/integrationTest`에 둔다. H2 금지 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-06 | 통합 테스트는 Testcontainers(PostgreSQL, Redis, Kafka, Schema Registry) + WireMock으로 `app-server/src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-07 | 배치 테스트는 spring-batch-test + Testcontainers로 `app-batch/src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-08 | 교차검증은 `research/tests`의 pytest로 하고 빌드에 넣지 않는다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-09 | `./gradlew test`는 도커 없이, `./gradlew integrationTest`는 도커가 있어야 돈다 | 명세 §4.1 | 수동 | TODO |
 | REQ-TEST-10 | 명세 임계값은 바로 위와 아래를 모두 테스트한다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-11 | 실제 LLM 호출 테스트는 기본 빌드에서 뺀다 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-12 | 발송 통합 테스트는 Testcontainers(Kafka, Schema Registry, PostgreSQL, Redis) + WireMock으로 `app-sender/src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
 
 ### CI CI, 배포
 
