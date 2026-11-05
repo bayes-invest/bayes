@@ -97,7 +97,9 @@ assert_case "git status 뒤 줄바꿈 연결은 검사"   pre-bash.sh "$(bash_in
 printenv")" 0 deny
 assert_case "ls 리다이렉트로 센서 덮어쓰기는 확인" pre-bash.sh "$(bash_input 'ls > harness/scripts/check-compliance.sh')" 0 ask
 assert_case "마이그레이션 sed -i는 확인"         pre-bash.sh "$(bash_input 'sed -i "s/a/b/" persistence/src/main/resources/db/migration/V1__init.sql')" 0 ask
-
+assert_case "마이그레이션 폴더 cd 후 sed -i는 확인" pre-bash.sh "$(bash_input 'cd persistence/src/main/resources/db/migration && sed -i "s/a/b/" V1__init.sql')" 0 ask
+assert_case "마이그레이션 폴더 cd 후 조회는 통과"  pre-bash.sh "$(bash_input 'cd persistence/src/main/resources/db/migration && ls')" 0 none
+assert_case "fetch upload-pack은 전체 검사"     pre-bash.sh "$(bash_input "git fetch --upload-pack='rm -rf src' .")" 0 ask
 echo ""
 echo "=== pre-file: secret ==="
 assert_case ".env Read 차단"                 pre-file.sh "$(read_input "$P/infra/.env")" 0 deny
@@ -122,7 +124,8 @@ assert_case "역슬래시 훅 Edit 확인"            pre-file.sh "$(edit_input 
 assert_case "verify-fast Edit 확인"           pre-file.sh "$(edit_input "$P/harness/scripts/verify-fast.sh")" 0 ask
 assert_case "lock-tests Edit 확인"            pre-file.sh "$(edit_input "$P/harness/scripts/lock-tests.sh")" 0 ask
 assert_case "Notion 동기화 도구 Edit 허용(#8)"  pre-file.sh "$(edit_input "$P/harness/scripts/sync-notion.py")" 0 none
-assert_case "통계 도구 Edit 허용(#8)"          pre-file.sh "$(edit_input "$P/harness/scripts/harness-stats.sh")" 0 none
+assert_case "확인 없이 실행되는 통계 도구 Edit 확인" pre-file.sh "$(edit_input "$P/harness/scripts/harness-stats.sh")" 0 ask
+assert_case "확인 없이 실행되는 리뷰 기록 Edit 확인" pre-file.sh "$(edit_input "$P/harness/scripts/log-review.sh")" 0 ask
 assert_case "일반 파일 Edit 허용"              pre-file.sh "$(edit_input "$P/modules/module-stats/src/main/java/com/bayes/stats/Foo.java")" 0 none
 assert_case "훅 Read는 허용"                  pre-file.sh "$(read_input "$P/.claude/hooks/pre-bash.sh")" 0 none
 
@@ -244,6 +247,9 @@ grep -q 'B.java:1: REQ-ABC-04 는 폐기된' <<<"$out" && ok "doc-code: 폐기 R
 echo 'class B { /* REQ-ZZZ-99 */ }' > "$SN/modules/module-stats/src/main/java/x/B.java"
 out=$(cd "$SN" && bash harness/scripts/check-doc-code.sh 2>&1)
 grep -q 'REQ-ZZZ-99 는 추적표에 없습니다' <<<"$out" && ok "doc-code: 추적표에 없는 REQ 실패" || bad "doc-code 없음: $out"
+rm "$SN/modules/module-stats/src/test/java/x/ATest.java"
+out=$(cd "$SN" && bash harness/scripts/check-doc-code.sh 2>&1)
+grep -q 'B.java:1: REQ-ZZZ-99' <<<"$out" && ok "doc-code: 파일이 하나여도 위치에 파일명 표시" || bad "doc-code 단일 파일: $out"
 ( cd "$SN" && bash harness/scripts/log-review.sh logic 통과 1 0 >/dev/null ) && bad "log-review: 축약 이름 거부" || ok "log-review: 축약 이름 거부"
 ( cd "$SN" && bash harness/scripts/log-review.sh logic-reviewer 수정필요 1 0 >/dev/null ) && bad "log-review: 붙여 쓴 판정 거부" || ok "log-review: 붙여 쓴 판정 거부"
 ( cd "$SN" && bash harness/scripts/log-review.sh logic-reviewer "수정 필요" 2 1 >/dev/null ) \

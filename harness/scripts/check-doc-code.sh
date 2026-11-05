@@ -29,6 +29,6 @@ while IFS= read -r hit; do
   elif [[ "$st" == "폐기" ]]; then echo "  $loc: $id 는 폐기된 요구사항입니다"; fail=1
   elif [[ "$st" == "재검토" ]]; then echo "  경고 $loc: $id 는 재검토 중입니다 (명세 변경 반영 필요)"; warn=$((warn+1))
   fi
-done < <(echo "$files" | xargs grep -noE 'REQ-[A-Z]+-[0-9]+' 2>/dev/null | sed -E 's/^([^:]+:[0-9]+):.*(REQ-[A-Z]+-[0-9]+)$/\1:\2/')
+done < <(echo "$files" | xargs grep -HnoE 'REQ-[A-Z]+-[0-9]+' 2>/dev/null | sed -E 's/^([^:]+:[0-9]+):.*(REQ-[A-Z]+-[0-9]+)$/\1:\2/')
 
 [[ $fail -eq 0 ]] && echo "doc-code: OK (재검토 경고 $warn)" || { echo "doc-code: FAIL"; exit 1; }

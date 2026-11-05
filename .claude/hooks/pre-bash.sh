@@ -19,9 +19,15 @@ CMD=$(jq -r '.tool_input.command // empty' <<<"$INPUT")
 # ── 읽기 전용 명령 빠른 통과 ───────────────────────────────
 # 아래 검사는 grep을 20번 넘게 띄워 Git Bash에서 한 번에 약 0.9초가 걸린다 (#8).
 # 한 줄짜리 git 조회와 ls는 그 비용을 건너뛴다. 연결(; & |), 리다이렉트(< >), 치환($ `),
-# 줄바꿈, --output(파일 쓰기), .env가 있으면 빠른 통과 대상이 아니다.
-FAST_RE='^(git (status|log|diff|show|branch|rev-parse|fetch)|ls|pwd)( [^;&|<>`$]*)?$'
-if [[ "$CMD" =~ $FAST_RE && "$CMD" != *$'\n'* && "$CMD" != *--output* && "$CMD" != *.env* ]]; then
+# 줄바꿈이 있으면 빠른 통과 대상이 아니다.
+# git fetch는 넣지 않는다. --upload-pack 값이 셸 명령으로 실행되고, 네트워크 대기가 훅보다 길어 이득도 없다.
+# 파일을 쓰거나(--output), 저장소 밖 파일을 읽거나(--no-index), 외부 명령을 실행하는(--ext-diff) 옵션도 뺀다.
+# git은 긴 옵션의 앞부분만 써도 받아 주므로 앞부분으로 거른다.
+# .env를 빼는 것은 보수적인 처리일 뿐 시크릿 보호 장치가 아니다. git과 ls를 통한 시크릿 읽기는
+# 아래 전체 검사도 막지 않는다. 시크릿 보호는 settings.json deny와 pre-file.sh가 맡는다.
+FAST_RE='^(git (status|log|diff|show|branch|rev-parse)|ls|pwd)( [^;&|<>`$]*)?$'
+FAST_EXCLUDE='--ou|--no-i|--ext|--upl|\.env'
+if [[ "$CMD" =~ $FAST_RE && "$CMD" != *$'\n'* && ! "$CMD" =~ $FAST_EXCLUDE ]]; then
   exit 0
 fi
 
@@ -68,9 +74,13 @@ writes_to() { grep -qE "${WRITE_OPS}[^|;&]*($1)" <<<"$CMD"; }
 # 명령 어딘가에 db/migration과 '>'가 따로 있기만 해도 걸리던 오탐을 없앤다 (#8).
 # 쓰기 연산 바로 뒤에 마이그레이션 경로가 올 때만 확인한다.
 writes_to 'db/migration' && decide ask migration "$SHORT" "적용된 마이그레이션은 불변입니다. 새 버전 파일로 추가하세요."
+# 폴더로 먼저 들어간 뒤 상대 경로로 쓰는 경우 (cd .../db/migration && sed -i ... V1__x.sql)
+if grep -qE '(^|[;&|[:space:]])(cd|pushd) +[^;&|]*db/migration' <<<"$CMD" && grep -qE "$WRITE_OPS" <<<"$CMD"; then
+  decide ask migration "$SHORT" "마이그레이션 폴더에서 쓰기 명령을 실행합니다. 적용된 마이그레이션은 불변입니다. 새 버전 파일로 추가하세요."
+fi
 
 # ── harness 대상 쓰기: ASK ────────────────────────────────
-PROTECTED='\.claude/(hooks|settings)|harness/scripts/(check-[a-z-]+|verify-fast|lock-tests)\.sh|harness/boundaries\.conf|forbidden-words\.txt|workflows/harness\.yml|PLAN-[0-9]+\.lock'
+PROTECTED='\.claude/(hooks|settings)|harness/scripts/(check-[a-z-]+|verify-fast|lock-tests|log-review|harness-stats)\.sh|harness/boundaries\.conf|forbidden-words\.txt|workflows/harness\.yml|PLAN-[0-9]+\.lock'
 writes_to "$PROTECTED" && decide ask harness "$SHORT" "하네스 장치(훅, 설정, 센서, 금지어, 테스트 잠금)를 셸로 바꾸는 명령입니다. 사용자 승인이 필요합니다."
 
 # ── 잠긴 테스트 쓰기: ASK ─────────────────────────────────
