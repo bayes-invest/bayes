@@ -83,3 +83,5 @@ API 키를 셸 환경변수(`DART_API_KEY`)로 넣고 아래를 실행해 `src/t
 - `DartDisclosureSource`: 4xx(5xx 아님)는 BAD_RESPONSE(false), 본문이 비었거나 `total_page`, `list`가 없거나 `rcept_dt` 형식이 틀리면 BAD_RESPONSE(false) - 이유: 계획에 없는 경우를 역직렬화 실패와 같은 범주로 처리
 - `DartClientConfiguration`: `RestClient`는 Boot 자동 구성 빌더 대신 `RestClient.builder()` + `JdkClientHttpRequestFactory`(연결, 읽기 타임아웃)로 만든다. 재시도 대상은 `retryable && externalStatus 없음`(전송 오류만)
 - 의존성: `spring-boot-starter-restclient`, `spring-boot-starter-jackson`, `resilience4j-retry` 2.4.0, `wiremock-standalone` 3.13.2(테스트)
+- `DartDisclosureSource`: 본문 수신 중 IO 오류(연결 끊김, `RestClientException`의 원인이 `IOException`, `JacksonIOException`)는 UNAVAILABLE(true)로 분류해 재시도한다. 계약 테스트에서 발견한 결함 수정 - 이유: 계획 3은 "연결 실패 → UNAVAILABLE(true)"인데, 본문 읽기 도중 끊김이 BAD_RESPONSE(false)로 분류돼 재시도되지 않았다
+- 계약 테스트: 녹화 응답은 보류하고 `src/test/resources/dart/list/synthetic-ok-page1.json`(공식 개발가이드 필드로 합성)과 코드 안 status 응답으로 작성했다. 실제 녹화로 한 번 더 확인하기 전까지 REQ-COL-01, 19, BASE-11~16은 WIP로 둔다
