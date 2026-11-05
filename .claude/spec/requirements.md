@@ -130,12 +130,12 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다 | 명세 §5.3 | 단위 | TODO |
 | REQ-BASE-09 | `Clock` 빈은 하나, 기준 시간대는 Asia/Seoul | 명세 §5.4 | 단위 | DONE |
 | REQ-BASE-10 | 공통 예외는 `BayesException(ErrorCode)`. `ErrorCode`는 코드와 내부용 메시지만 가진다 | 명세 §6.1 | 단위 | DONE |
-| REQ-BASE-11 | 외부 오류는 client가 `ExternalSourceException(source, retryable, retryAfter)`로 바꿔 올린다. retryAfter는 상대가 알려준 경우만 | 명세 §6.1, §6.2 | 계약 | TODO |
-| REQ-BASE-12 | DART status 010, 011 → EXTERNAL_AUTH_FAILED, retryable false | 명세 §6.2 | 계약 | TODO |
-| REQ-BASE-13 | DART status 020 → EXTERNAL_RATE_LIMITED, retryable false | 명세 §6.2 | 계약 | TODO |
-| REQ-BASE-14 | DART status 800 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | TODO |
-| REQ-BASE-15 | 타임아웃, 5xx, 연결 실패 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | TODO |
-| REQ-BASE-16 | 응답 역직렬화 실패 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | TODO |
+| REQ-BASE-11 | 외부 오류는 client가 `ExternalSourceException(source, retryable, retryAfter)`로 바꿔 올린다. retryAfter는 상대가 알려준 경우만 | 명세 §6.1, §6.2 | 계약 | WIP |
+| REQ-BASE-12 | DART status 010, 011 → EXTERNAL_AUTH_FAILED, retryable false | 명세 §6.2 | 계약 | WIP |
+| REQ-BASE-13 | DART status 020 → EXTERNAL_RATE_LIMITED, retryable false | 명세 §6.2 | 계약 | WIP |
+| REQ-BASE-14 | DART status 800 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | WIP |
+| REQ-BASE-15 | 타임아웃, 5xx, 연결 실패 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | WIP |
+| REQ-BASE-16 | 응답 역직렬화 실패 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | WIP |
 | REQ-BASE-17 | 텔레그램 429 → EXTERNAL_RATE_LIMITED, retryable true, retryAfter = 응답의 `retry_after` | 명세 §6.2 | 계약 | TODO |
 | REQ-BASE-18 | 텔레그램 403 → RECIPIENT_BLOCKED, retryable false | 명세 §6.2 | 계약 | TODO |
 | REQ-BASE-19 | 텔레그램 400 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | TODO |
@@ -179,29 +179,29 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-COL-01 | OpenDART `list.json`의 당일(KST) 목록을 `sort=date`, `sort_mth=desc`, `page_count=100`으로 읽는다 | 기획 §4 F1, 명세 §8 | 계약 | TODO |
-| REQ-COL-02 | 평일 07:00 이상 20:00 미만은 60초 주기 | 명세 §8.2 | 단위 | TODO |
-| REQ-COL-03 | 평일 그 밖의 시간은 10분 주기 | 명세 §8.2 | 단위 | TODO |
-| REQ-COL-04 | 토, 일은 30분 주기 | 명세 §8.2 | 단위 | TODO |
-| REQ-COL-05 | 공휴일은 평일로 취급한다 | 명세 §8.2 | 단위 | TODO |
-| REQ-COL-06 | `PollTrigger`가 직전 완료 시각 + 정책 간격으로 다음 실행을 정한다 | 명세 §8.2 | 단위 | TODO |
-| REQ-COL-07 | corp_cls Y(코스피), K(코스닥)만 저장한다 | 명세 §8 | 단위 | TODO |
-| REQ-COL-08 | 한 회차에 최대 5페이지까지 읽는다 | 명세 §8.1 | 단위 | TODO |
-| REQ-COL-09 | 종료 판정은 상장 필터 전 전체 rcept_no 기준으로 한다. 비상장 행만 있는 페이지 뒤의 상장사 공시를 놓치지 않는다 | 명세 §8.1 | 단위 | TODO |
+| REQ-COL-01 | OpenDART `list.json`의 당일(KST) 목록을 `sort=date`, `sort_mth=desc`, `page_count=100`으로 읽는다 | 기획 §4 F1, 명세 §8 | 계약 | WIP |
+| REQ-COL-02 | 평일 07:00 이상 20:00 미만은 60초 주기 | 명세 §8.2 | 단위 | DONE |
+| REQ-COL-03 | 평일 그 밖의 시간은 10분 주기 | 명세 §8.2 | 단위 | DONE |
+| REQ-COL-04 | 토, 일은 30분 주기 | 명세 §8.2 | 단위 | DONE |
+| REQ-COL-05 | 공휴일은 평일로 취급한다 | 명세 §8.2 | 단위 | DONE |
+| REQ-COL-06 | `PollTrigger`가 직전 완료 시각 + 정책 간격으로 다음 실행을 정한다 | 명세 §8.2 | 단위 | DONE |
+| REQ-COL-07 | corp_cls Y(코스피), K(코스닥)만 저장한다 | 명세 §8 | 단위 | DONE |
+| REQ-COL-08 | 한 회차에 최대 5페이지까지 읽는다 | 명세 §8.1 | 단위 | DONE |
+| REQ-COL-09 | 종료 판정은 상장 필터 전 전체 rcept_no 기준으로 한다. 비상장 행만 있는 페이지 뒤의 상장사 공시를 놓치지 않는다 | 명세 §8.1 | 단위 | DONE |
 | REQ-COL-10 | 본 rcept_no는 Redis 집합(`collector:seen:{날짜}`, TTL 3일)의 `SADD` 결과로 판정한다 | 명세 §8.1 | 통합 | TODO |
 | REQ-COL-11 | Redis 장애 시 모든 행을 신규로 보고 최대 페이지까지 읽는다 | 명세 §8.1 | 통합 | TODO |
-| REQ-COL-12 | 페이지 전체가 본 것이면 종료한다. PRE-02 확인 전에는 연속 2페이지가 본 것일 때 종료 | 명세 §8.1 | 단위 | TODO |
+| REQ-COL-12 | 페이지 전체가 본 것이면 종료한다. PRE-02 확인 전에는 연속 2페이지가 본 것일 때 종료 | 명세 §8.1 | 단위 | DONE |
 | REQ-COL-13 | 저장은 `INSERT … ON CONFLICT DO NOTHING`의 영향 행 수로 판단한다 | 명세 §8.1 | 저장소 | TODO |
 | REQ-COL-14 | 같은 공시의 이벤트는 동시 실행에서도 한 번만 발행된다 | 명세 §8.1 | 통합 | TODO |
 | REQ-COL-15 | 저장과 이벤트 발행은 건별 짧은 트랜잭션에서 하고 DART 호출은 트랜잭션 밖에서 한다 | 명세 §8.1 | 통합 | TODO |
 | REQ-COL-16 | 수집 시 `first_seen_at`(Clock)과 `processing_stage = COLLECTED`를 기록한다 | 명세 §8.1 | 단위 | TODO |
 | REQ-COL-17 | ShedLock으로 인스턴스가 둘이어도 폴링은 한 번만 돈다 | 명세 §8.2 | 통합 | TODO |
 | REQ-COL-18 | 회차 시간 상한(기본 45초, 설정값)을 넘으면 남은 페이지는 다음 회차로 미룬다. `lockAtMostFor`는 상한보다 길다 | 명세 §8.2 | 단위 | TODO |
-| REQ-COL-19 | DART status 013은 빈 목록으로 보고 정상 종료한다 | 명세 §8.3 | 계약 | TODO |
-| REQ-COL-20 | DART status 020이면 회차를 중단하고 다음 주기를 10분으로 늘리고 관리자 알림 | 명세 §8.3 | 단위 | TODO |
-| REQ-COL-21 | DART status 010, 011이면 즉시 관리자 알림 후 수집을 중단한다 | 명세 §8.3 | 단위 | TODO |
-| REQ-COL-22 | DART status 800이면 5분 후 다시 시도한다 | 명세 §8.3 | 단위 | TODO |
-| REQ-COL-23 | 그 밖의 오류는 client 백오프 3회 후에도 실패하면 그 회차를 포기한다 | 명세 §8.3 | 단위 | TODO |
+| REQ-COL-19 | DART status 013은 빈 목록으로 보고 정상 종료한다 | 명세 §8.3 | 계약 | WIP |
+| REQ-COL-20 | DART status 020이면 회차를 중단하고 다음 주기를 10분으로 늘리고 관리자 알림 | 명세 §8.3 | 단위 | WIP |
+| REQ-COL-21 | DART status 010, 011이면 즉시 관리자 알림 후 수집을 중단한다 | 명세 §8.3 | 단위 | WIP |
+| REQ-COL-22 | DART status 800이면 5분 후 다시 시도한다 | 명세 §8.3 | 단위 | DONE |
+| REQ-COL-23 | 그 밖의 오류는 client 백오프 3회 후에도 실패하면 그 회차를 포기한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[발행조건확정]` 등으로 시작하면 `is_correction = true` | 명세 §8.4 | 단위 | TODO |
 | REQ-COL-25 | 정정 공시는 같은 회사, 같은 유형의 원 공시를 찾아 `original_rcept_no`로 잇는다. 못 찾으면 일반 공시처럼 분류만 한다 | 명세 §8.4 | 저장소 | TODO |
 | REQ-COL-26 | 종목 마스터의 corp_code, stock_code, 회사명은 OpenDART `corpCode.xml`에서 가져온다 | 명세 §8.5 | 계약 | TODO |
