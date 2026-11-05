@@ -1,5 +1,28 @@
 # 하네스 변경 기록
 
+## 2026-11-05 경량화와 고장 수정 (#8)
+
+근거: Windows Git Bash 실측과 `.claude/logs/harness.tsv` 기록. 구조(흐름, 리뷰어, 테스트 잠금, 규칙 수)는 바꾸지 않았다. 첫 M 작업 이후 통계로 다시 본다.
+
+| 대상 | 이전 | 이후 |
+|---|---|---|
+| `check-spec-trace.sh`, `check-doc-code.sh` | 추적표 한 줄마다 `echo \| xargs` (119초, 98초) | awk 한 번으로 파싱 |
+| `verify-fast.sh` 전체 | 4분 11초. Stop 훅 제한(120초)을 넘겨 턴 종료 검사가 결과를 내지 못했다 | 2.2초 |
+| `pre-bash.sh` | 모든 명령에 검사 20여 개 (약 0.9초) | 한 줄짜리 git 조회, `ls`, `pwd`는 바로 통과. 연결, 리다이렉트, 치환, 줄바꿈, `--output`, `.env`가 있으면 전체 검사 |
+| 마이그레이션 셸 검사 | 명령 어딘가에 `db/migration`과 `>`가 있으면 확인 요청 | 쓰기 연산 바로 뒤에 마이그레이션 경로가 올 때만 |
+| 하네스 자기보호 | `harness/scripts/` 전체 | 센서(`check-*`, `verify-fast`)와 `lock-tests`만. `sync-notion.py` 등 도구는 제외 (하루 11번 확인 요청) |
+| `pre-file`, `pre-bash` 훅 설정 | 훅이 죽거나 시간을 넘기면 통과 | `onFailure: "block"`, 제한 10초 |
+| `log-review.sh` | 아무 값이나 기록 (`logic`과 `logic-reviewer`, `수정필요`와 `수정 필요`가 섞임) | 에이전트 이름과 review-format 판정만 받음 |
+| `run-test` 스킬 | 메인 대화에서 실행 | `context: fork`로 실행하고 보고만 받음 |
+| 월간 점검 (README) | `harness-stats.sh` | `/doctor prompt-audit`와 훅, 센서 속도 기준 추가 |
+
+- `test-hooks.sh`에 빠른 통과와 우회 시도, 오탐, 보호 범위, 센서 파싱(공백, CRLF, 폐기), 리뷰 기록 검증 케이스를 추가했다
+
+### 하지 않은 것
+
+- **Stop 훅의 `asyncRewake`**: 공식 문서가 Stop 이벤트에서의 동작을 설명하지 않고, `asyncRewake`에도 timeout은 그대로 적용된다. 센서가 2초로 줄어 동기 실행으로 충분하다
+- **자기보호에서 센서 제외**: 이슈 초안은 `harness/scripts/` 전체 보호 해제였다. 센서를 약하게 고치면 CI도 같은 스크립트를 쓰므로 함께 약해진다. 확인 요청 11건은 모두 `sync-notion.py`였으므로 도구만 뺐다
+
 ## 2026-09-30 점검 반영
 
 근거: `bayes-harness-review.md` (Bayes 프로젝트 문서 `claude/harness-review-2026-09-30.md`). 괄호 안은 보고서 항목 ID.
