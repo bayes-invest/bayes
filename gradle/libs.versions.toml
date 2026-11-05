@@ -1,0 +1,12 @@
+# 버전은 이 파일 한 곳에서 고정한다 (REQ-ARCH-16, ADR-0001)
+[versions]
+spring-boot = "4.1.2"
+archunit = "1.5.1"
+spotless = "8.11.0"
+
+[libraries]
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+
+[plugins]
+spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
