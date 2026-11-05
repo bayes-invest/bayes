@@ -38,7 +38,7 @@
 
 ## 검증
 
-> 먼저 테스트 확인: 아직
+> 먼저 테스트 확인: 완료 (11-05)
 
 | REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
 |---|---|---|---|---|
@@ -56,3 +56,8 @@
 - REQ-ARCH-09: 클래스 위치와 패키지 대조는 뺐다. 단일 프로젝트에서는 의미가 없고, 패키지 허용 목록 규칙만 둔다
 - REQ-ARCH-12: 폐기(ADR-0007). 빌드 파일 검사 `ModuleBuildFileRule`과 테스트 삭제
 - 멀티모듈로 먼저 만들었다가 ADR-0007로 단일 프로젝트로 바꿨다. 테스트 내용은 그대로 두고 위치만 옮겼다
+- gradle/eclipse-formatter.xml: enum 상수를 한 줄에 하나로 강제(`alignment_for_enum_constants`) - 이유: 기본값이 ErrorCode 상수를 한 줄로 합쳤다
+- ArchitectureTest: REQ 태그는 ArchUnit 엔진이 읽는 `@ArchTag`로 단다
+- 통합 테스트: Clock 빈 하나에 더해, 각 진입 클래스가 다른 진입 클래스를 스캔하지 않는지(`@SpringBootApplication` 빈이 자기 하나) 확인한다 (REQ-ARCH-21)
+- spotlessApply가 확인받은 먼저 테스트의 줄바꿈을 바꿨다. 내용 변경은 없다
+- 리뷰 반영(사용자 승인): REQ-ARCH-04에 java.sql, java.net.http 금지 추가, REQ-ARCH-15에 now(ZoneId) 금지와 Clock.system을 bayes.app.*.config로 제한, rootPackages의 allowEmptyShould 제거. 확인받은 테스트 파일에 위반 케이스 4건만 추가하고 기존 케이스는 그대로 둠
