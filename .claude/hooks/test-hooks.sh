@@ -80,6 +80,23 @@ assert_case "센서 실행(2>&1)"                 pre-bash.sh "$(bash_input 'har
 assert_case "훅 자가테스트 실행"               pre-bash.sh "$(bash_input 'bash .claude/hooks/test-hooks.sh 2>&1')" 0 none
 assert_case "일반 빌드"                       pre-bash.sh "$(bash_input './gradlew build')" 0 none
 assert_case ".env.example 읽기"              pre-bash.sh "$(bash_input 'cat infra/.env.example')" 0 none
+assert_case "rg 결과를 임시 파일로 저장(#8 오탐)" pre-bash.sh "$(bash_input 'rg "V1__" persistence/src/main/resources/db/migration > /tmp/out.txt')" 0 none
+assert_case "문서 수정 스크립트의 경로 문자열(#8 오탐)" pre-bash.sh "$(bash_input "python - <<'EOF'
+print('db/migration 규칙 문서')
+x = 1 > 0
+EOF")" 0 none
+assert_case "Notion 동기화 도구 셸 수정은 통과"  pre-bash.sh "$(bash_input 'sed -i "s/a/b/" harness/scripts/sync-notion.py')" 0 none
+
+echo ""
+echo "=== pre-bash: 읽기 전용 빠른 통과와 우회 시도 (#8) ==="
+assert_case "git status 빠른 통과"            pre-bash.sh "$(bash_input 'git status')" 0 none
+assert_case "git log 옵션 빠른 통과"           pre-bash.sh "$(bash_input 'git log --oneline -5')" 0 none
+assert_case "ls 빠른 통과"                    pre-bash.sh "$(bash_input 'ls -la .claude')" 0 none
+assert_case "git status 뒤 ; 연결은 검사"       pre-bash.sh "$(bash_input 'git status; rm -rf ~')" 0 deny
+assert_case "git status 뒤 줄바꿈 연결은 검사"   pre-bash.sh "$(bash_input "git status
+printenv")" 0 deny
+assert_case "ls 리다이렉트로 센서 덮어쓰기는 확인" pre-bash.sh "$(bash_input 'ls > harness/scripts/check-compliance.sh')" 0 ask
+assert_case "마이그레이션 sed -i는 확인"         pre-bash.sh "$(bash_input 'sed -i "s/a/b/" persistence/src/main/resources/db/migration/V1__init.sql')" 0 ask
 
 echo ""
 echo "=== pre-file: secret ==="
@@ -102,6 +119,10 @@ assert_case "금지어 목록 Edit 확인"             pre-file.sh "$(edit_input
 assert_case "경계 설정 Edit 확인"              pre-file.sh "$(edit_input "$P/harness/boundaries.conf")" 0 ask
 assert_case "잠금 파일 Write 확인"             pre-file.sh "$(write_input "$P/.claude/resources/plans/PLAN-7.lock")" 0 ask
 assert_case "역슬래시 훅 Edit 확인"            pre-file.sh "$(edit_input "$(winpath "$P/.claude/hooks/_lib.sh")")" 0 ask
+assert_case "verify-fast Edit 확인"           pre-file.sh "$(edit_input "$P/harness/scripts/verify-fast.sh")" 0 ask
+assert_case "lock-tests Edit 확인"            pre-file.sh "$(edit_input "$P/harness/scripts/lock-tests.sh")" 0 ask
+assert_case "Notion 동기화 도구 Edit 허용(#8)"  pre-file.sh "$(edit_input "$P/harness/scripts/sync-notion.py")" 0 none
+assert_case "통계 도구 Edit 허용(#8)"          pre-file.sh "$(edit_input "$P/harness/scripts/harness-stats.sh")" 0 none
 assert_case "일반 파일 Edit 허용"              pre-file.sh "$(edit_input "$P/modules/module-stats/src/main/java/com/bayes/stats/Foo.java")" 0 none
 assert_case "훅 Read는 허용"                  pre-file.sh "$(read_input "$P/.claude/hooks/pre-bash.sh")" 0 none
 
@@ -199,6 +220,38 @@ out=$(echo '{"stop_hook_active":false}' | CLAUDE_PROJECT_DIR="$PE" bash "$HOOKS_
 grep -q $'\tcontext\tcompliance\t' "$HARNESS_LOG_FILE" 2>/dev/null && ok "결정 로그 기록" || bad "결정 로그 기록"
 rm -rf "$PE"
 
+echo ""
+echo "=== 센서 표 파싱, 리뷰 기록 검증 (#8) ==="
+SN=$(mktemp -d)
+(
+  cd "$SN" && git init -q && mkdir -p .claude/spec harness/scripts modules/module-stats/src/test/java/x modules/module-stats/src/main/java/x
+  cp "$REPO_DIR/harness/scripts/check-spec-trace.sh" "$REPO_DIR/harness/scripts/check-doc-code.sh" \
+     "$REPO_DIR/harness/scripts/log-review.sh" harness/scripts/
+  printf '%s\r\n' '| ID | 요구사항 | 출처 | 검증 | 상태 |' '|---|---|---|---|---|' \
+    '|  REQ-ABC-01  | 태그 있음 | 명세 |  단위  |  DONE  |' \
+    '| REQ-ABC-02 | 태그 없음 | 명세 | 단위 | DONE |' \
+    '| REQ-ABC-03 | 수동 검증 | 명세 | 수동 | DONE |' \
+    '| REQ-ABC-04 | 폐기됨 | 명세 | 단위 | 폐기 |' > .claude/spec/requirements.md
+  echo '@Tag("REQ-ABC-01") class ATest {}' > modules/module-stats/src/test/java/x/ATest.java
+)
+out=$(cd "$SN" && bash harness/scripts/check-spec-trace.sh 2>&1); rc=$?
+[ $rc -ne 0 ] && grep -q 'REQ-ABC-02' <<<"$out" && ! grep -q 'REQ-ABC-0[134]:' <<<"$out" \
+  && ok "spec-trace: DONE 단위 REQ의 태그 누락만 실패 (공백, CRLF 처리)" || bad "spec-trace 파싱: $out"
+grep -q '1 / 3' <<<"$out" && ok "spec-trace: 폐기 제외 집계" || bad "spec-trace 집계: $out"
+echo 'class B { /* REQ-ABC-04 */ }' > "$SN/modules/module-stats/src/main/java/x/B.java"
+out=$(cd "$SN" && bash harness/scripts/check-doc-code.sh 2>&1)
+grep -q 'B.java:1: REQ-ABC-04 는 폐기된' <<<"$out" && ok "doc-code: 폐기 REQ 참조를 파일:줄로 보고" || bad "doc-code 폐기: $out"
+echo 'class B { /* REQ-ZZZ-99 */ }' > "$SN/modules/module-stats/src/main/java/x/B.java"
+out=$(cd "$SN" && bash harness/scripts/check-doc-code.sh 2>&1)
+grep -q 'REQ-ZZZ-99 는 추적표에 없습니다' <<<"$out" && ok "doc-code: 추적표에 없는 REQ 실패" || bad "doc-code 없음: $out"
+( cd "$SN" && bash harness/scripts/log-review.sh logic 통과 1 0 >/dev/null ) && bad "log-review: 축약 이름 거부" || ok "log-review: 축약 이름 거부"
+( cd "$SN" && bash harness/scripts/log-review.sh logic-reviewer 수정필요 1 0 >/dev/null ) && bad "log-review: 붙여 쓴 판정 거부" || ok "log-review: 붙여 쓴 판정 거부"
+( cd "$SN" && bash harness/scripts/log-review.sh logic-reviewer "수정 필요" 2 1 >/dev/null ) \
+  && grep -q $'\topen-pr\t수정 필요\tlogic-reviewer\t지적 2, 높음 1' "$SN/.claude/logs/harness.tsv" \
+  && ok "log-review: 올바른 값은 기록" || bad "log-review: 올바른 값은 기록"
+rm -rf "$SN"
+
+echo ""
 [ ! -f "$REPO_DIR/.claude/logs/harness.tsv" ] || ! grep -q 'never_exists\|PLAN-7.lock' "$REPO_DIR/.claude/logs/harness.tsv" \
   && ok "자가 테스트가 실제 결정 로그를 더럽히지 않음" || bad "자가 테스트가 실제 결정 로그를 더럽히지 않음"
 
