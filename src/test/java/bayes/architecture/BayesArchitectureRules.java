@@ -11,6 +11,7 @@ import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.Year;
 import java.time.YearMonth;
+import java.time.ZoneId;
 import java.time.ZonedDateTime;
 
 import static com.tngtech.archunit.base.DescribedPredicate.not;
@@ -20,7 +21,8 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
-// 패키지 규약: ADR-0007. 모듈이 비어 있는 동안 allowEmptyShould를 둔다 (REQ-ARCH-14에서 제거)
+// 패키지 규약: ADR-0007. 모듈이 비어 있는 동안 allowEmptyShould를 둔다 (REQ-ARCH-14에서 제거).
+// rootPackages는 항상 클래스가 있으므로 두지 않는다. 임포트가 0건이면 이 규칙이 실패해 알려 준다
 final class BayesArchitectureRules {
 
     private static final String COMMON = "bayes.common..";
@@ -66,14 +68,21 @@ final class BayesArchitectureRules {
                 .mayOnlyBeAccessedByLayers("Persistence", "Messaging", "Client", "Module", "App");
     }
 
-    // REQ-ARCH-04
+    // REQ-ARCH-04. java.. 안의 JDBC(java.sql), HTTP 클라이언트(java.net.http)도 막는다
     static ArchRule domainPurity() {
-        return classes().that()
-                .resideInAPackage(DOMAIN)
-                .should()
-                .onlyDependOnClassesThat()
-                .resideInAnyPackage("java..", "jakarta.persistence..", COMMON, DOMAIN)
-                .allowEmptyShould(true);
+        return CompositeArchRule
+                .of(classes().that()
+                        .resideInAPackage(DOMAIN)
+                        .should()
+                        .onlyDependOnClassesThat()
+                        .resideInAnyPackage("java..", "jakarta.persistence..", COMMON, DOMAIN)
+                        .allowEmptyShould(true))
+                .and(noClasses().that()
+                        .resideInAPackage(DOMAIN)
+                        .should()
+                        .dependOnClassesThat()
+                        .resideInAnyPackage("java.sql..", "java.net.http..")
+                        .allowEmptyShould(true));
     }
 
     // REQ-ARCH-05
@@ -121,37 +130,57 @@ final class BayesArchitectureRules {
                 .resideInAPackage("bayes..")
                 .should()
                 .resideInAnyPackage(COMMON, DOMAIN, PERSISTENCE, MESSAGING, "bayes.client.*..",
-                        "bayes.module.*..", "bayes.app.*..")
-                .allowEmptyShould(true);
+                        "bayes.module.*..", "bayes.app.*..");
     }
 
-    // REQ-ARCH-15
+    // REQ-ARCH-15. Clock.system은 실행 단위의 ClockConfig에서만 만든다
     static ArchRule noImplicitNow() {
-        return noClasses()
-                .should()
-                .callMethod(LocalDateTime.class, "now")
-                .orShould()
-                .callMethod(LocalDate.class, "now")
-                .orShould()
-                .callMethod(LocalTime.class, "now")
-                .orShould()
-                .callMethod(ZonedDateTime.class, "now")
-                .orShould()
-                .callMethod(OffsetDateTime.class, "now")
-                .orShould()
-                .callMethod(Instant.class, "now")
-                .orShould()
-                .callMethod(Year.class, "now")
-                .orShould()
-                .callMethod(YearMonth.class, "now")
-                .orShould()
-                .callMethod(System.class, "currentTimeMillis")
-                .orShould()
-                .callMethod(Clock.class, "systemDefaultZone")
-                .orShould()
-                .callMethod(Clock.class, "systemUTC")
-                .because("시각은 주입받은 Clock으로만 얻는다")
-                .allowEmptyShould(true);
+        return CompositeArchRule
+                .of(noClasses()
+                        .should()
+                        .callMethod(LocalDateTime.class, "now")
+                        .orShould()
+                        .callMethod(LocalDateTime.class, "now", ZoneId.class)
+                        .orShould()
+                        .callMethod(LocalDate.class, "now")
+                        .orShould()
+                        .callMethod(LocalDate.class, "now", ZoneId.class)
+                        .orShould()
+                        .callMethod(LocalTime.class, "now")
+                        .orShould()
+                        .callMethod(LocalTime.class, "now", ZoneId.class)
+                        .orShould()
+                        .callMethod(ZonedDateTime.class, "now")
+                        .orShould()
+                        .callMethod(ZonedDateTime.class, "now", ZoneId.class)
+                        .orShould()
+                        .callMethod(OffsetDateTime.class, "now")
+                        .orShould()
+                        .callMethod(OffsetDateTime.class, "now", ZoneId.class)
+                        .orShould()
+                        .callMethod(Instant.class, "now")
+                        .orShould()
+                        .callMethod(Year.class, "now")
+                        .orShould()
+                        .callMethod(Year.class, "now", ZoneId.class)
+                        .orShould()
+                        .callMethod(YearMonth.class, "now")
+                        .orShould()
+                        .callMethod(YearMonth.class, "now", ZoneId.class)
+                        .orShould()
+                        .callMethod(System.class, "currentTimeMillis")
+                        .orShould()
+                        .callMethod(Clock.class, "systemDefaultZone")
+                        .orShould()
+                        .callMethod(Clock.class, "systemUTC")
+                        .because("시각은 주입받은 Clock으로만 얻는다")
+                        .allowEmptyShould(true))
+                .and(noClasses().that()
+                        .resideOutsideOfPackage("bayes.app.*.config")
+                        .should()
+                        .callMethod(Clock.class, "system", ZoneId.class)
+                        .because("Clock 빈은 실행 단위의 ClockConfig에서만 만든다 (REQ-BASE-09)")
+                        .allowEmptyShould(true));
     }
 
     // REQ-ARCH-18

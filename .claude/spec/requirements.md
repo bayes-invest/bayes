@@ -322,7 +322,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DIS-01 | SHORT 문구: "※ 과거 통계와 공시 사실이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다." | 기획 §4 F8, 명세 v1 §9.4, 충돌 결정 | 단위 | DONE |
 | REQ-DIS-02 | LONG 문구는 웹 하단과 `/disclaimer` 페이지에 쓴다 (OQ-14) | 명세 §12.1 | 수동 | TODO |
 | REQ-DIS-03 | 통계 고지 문구 `Disclaimer.STAT_NOTICE`: "과거 결과는 미래 수익을 보장하지 않습니다" | 명세 v1 §9.4, 명세 §12.1 | 단위 | DONE |
-| REQ-DIS-04 | 면책과 고지 문구는 common의 `Disclaimer` 상수 한 곳에서 관리하고 문장을 복사하지 않는다 | 명세 §12.1 | 단위 | DONE |
+| REQ-DIS-04 | 면책과 고지 문구는 common의 `Disclaimer` 상수 한 곳에서 관리하고 문장을 복사하지 않는다 | 명세 §12.1 | 센서(`check-compliance.sh`) + 단위 | DONE |
 | REQ-DIS-05 | 채널과 개인 공시 알림 메시지는 SHORT로 끝난다. `/start`, `/help`, 오류 안내, 관리자 봇 알림은 대상이 아니다 | 명세 §12.1 | 단위 | TODO |
 | REQ-DIS-06 | 웹 모든 페이지 푸터에 SHORT와 `/disclaimer` 링크 | 명세 §12.1 | 통합 | TODO |
 | REQ-DIS-07 | 통계 블록 바로 아래 `Disclaimer.STAT_NOTICE`를 붙인다(메시지, 웹) | 명세 §12.1 | 단위 | TODO |

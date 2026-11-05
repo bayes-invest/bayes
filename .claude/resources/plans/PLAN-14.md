@@ -60,3 +60,4 @@
 - ArchitectureTest: REQ 태그는 ArchUnit 엔진이 읽는 `@ArchTag`로 단다
 - 통합 테스트: Clock 빈 하나에 더해, 각 진입 클래스가 다른 진입 클래스를 스캔하지 않는지(`@SpringBootApplication` 빈이 자기 하나) 확인한다 (REQ-ARCH-21)
 - spotlessApply가 확인받은 먼저 테스트의 줄바꿈을 바꿨다. 내용 변경은 없다
+- 리뷰 반영(사용자 승인): REQ-ARCH-04에 java.sql, java.net.http 금지 추가, REQ-ARCH-15에 now(ZoneId) 금지와 Clock.system을 bayes.app.*.config로 제한, rootPackages의 allowEmptyShould 제거. 확인받은 테스트 파일에 위반 케이스 4건만 추가하고 기존 케이스는 그대로 둠

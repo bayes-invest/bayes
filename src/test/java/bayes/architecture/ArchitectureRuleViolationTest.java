@@ -93,6 +93,18 @@ class ArchitectureRuleViolationTest {
             // when & then
             assertThat(violates(BayesArchitectureRules::domainPurity, DomainFixtures.UsesPersistence.class)).isTrue();
         }
+
+        @Test
+        void JDBC를_참조하면_실패한다() {
+            // when & then
+            assertThat(violates(BayesArchitectureRules::domainPurity, DomainFixtures.UsesJdbc.class)).isTrue();
+        }
+
+        @Test
+        void JDK_HTTP_클라이언트를_참조하면_실패한다() {
+            // when & then
+            assertThat(violates(BayesArchitectureRules::domainPurity, DomainFixtures.UsesJdkHttpClient.class)).isTrue();
+        }
     }
 
     @Nested
@@ -248,7 +260,9 @@ class ArchitectureRuleViolationTest {
                 CollectorFixtures.CallsLocalDateNow.class,
                 CollectorFixtures.CallsInstantNow.class,
                 CollectorFixtures.CallsCurrentTimeMillis.class,
-                CollectorFixtures.CallsSystemUtcClock.class})
+                CollectorFixtures.CallsSystemUtcClock.class,
+                CollectorFixtures.CallsNowWithZone.class,
+                CollectorFixtures.CreatesSystemClock.class})
         void 시스템_시계를_직접_읽으면_실패한다(Class<?> fixture) {
             // when & then
             assertThat(violates(BayesArchitectureRules::noImplicitNow, fixture)).isTrue();

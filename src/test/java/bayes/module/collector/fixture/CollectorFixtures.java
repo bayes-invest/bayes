@@ -11,6 +11,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 public final class CollectorFixtures {
 
@@ -93,6 +94,20 @@ public final class CollectorFixtures {
 
         Clock clock() {
             return Clock.systemUTC();
+        }
+    }
+
+    public static class CallsNowWithZone {
+
+        LocalDateTime seenAt() {
+            return LocalDateTime.now(ZoneId.of("Asia/Seoul"));
+        }
+    }
+
+    public static class CreatesSystemClock {
+
+        Clock clock() {
+            return Clock.system(ZoneId.of("Asia/Seoul"));
         }
     }
 }

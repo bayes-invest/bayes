@@ -28,6 +28,16 @@ public final class DomainFixtures {
         }
     }
 
+    public static class UsesJdbc {
+
+        java.sql.Connection connection;
+    }
+
+    public static class UsesJdkHttpClient {
+
+        java.net.http.HttpClient client;
+    }
+
     public static class UsesPersistence {
 
         PersistenceFixtures.Target target;
