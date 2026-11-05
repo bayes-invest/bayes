@@ -5,31 +5,58 @@ import java.util.Optional;
 
 public class ExternalSourceException extends BayesException {
 
+    private final ExternalSource source;
+    private final boolean retryable;
+    private final Duration retryAfter;
+    private final String externalStatus;
+
     public ExternalSourceException(
             ErrorCode errorCode,
             ExternalSource source,
             boolean retryable,
             Duration retryAfter,
             String externalStatus) {
-        super(errorCode);
-        throw new UnsupportedOperationException();
+        this(errorCode, source, retryable, retryAfter, externalStatus, null);
+    }
+
+    public ExternalSourceException(
+            ErrorCode errorCode,
+            ExternalSource source,
+            boolean retryable,
+            Duration retryAfter,
+            String externalStatus,
+            String detail) {
+        super(errorCode, describe(source, externalStatus, detail));
+        this.source = source;
+        this.retryable = retryable;
+        this.retryAfter = retryAfter;
+        this.externalStatus = externalStatus;
+    }
+
+    private static String describe(ExternalSource source, String externalStatus, String detail) {
+        StringBuilder sb = new StringBuilder("source=").append(source);
+        if (externalStatus != null) {
+            sb.append(", status=").append(externalStatus);
+        }
+        if (detail != null) {
+            sb.append(", detail=").append(detail);
+        }
+        return sb.toString();
     }
 
     public ExternalSource getSource() {
-        throw new UnsupportedOperationException();
+        return source;
     }
 
     public boolean isRetryable() {
-        throw new UnsupportedOperationException();
+        return retryable;
     }
 
-    /** 상대가 알려준 경우만 값이 있다. */
     public Optional<Duration> getRetryAfter() {
-        throw new UnsupportedOperationException();
+        return Optional.ofNullable(retryAfter);
     }
 
-    /** 외부 응답 본문의 상태 코드(DART status). 없으면 empty. */
     public Optional<String> getExternalStatus() {
-        throw new UnsupportedOperationException();
+        return Optional.ofNullable(externalStatus);
     }
 }

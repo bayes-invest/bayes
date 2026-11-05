@@ -1,16 +1,36 @@
 package bayes.module.collector.service;
 
 import bayes.domain.disclosure.DisclosurePage;
+import bayes.domain.disclosure.RawDisclosure;
 import bayes.module.collector.dto.PageStep;
 
+import java.util.List;
 import java.util.Set;
 
-/** 회차 하나의 페이지 진행 상태. 회차마다 새로 만든다. */
 public class PageScan {
 
-    public static final int MAX_PAGES = 5; // REQ-COL-08
+    public static final int MAX_PAGES = 5;
+    private static final int ALL_SEEN_PAGES_TO_STOP = 2;
+    private int pagesRead;
+    private int consecutiveAllSeen;
 
     public PageStep next(DisclosurePage page, Set<String> unseenRceptNos) {
-        throw new UnsupportedOperationException();
+        List<RawDisclosure> rows = page.rows();
+        if (rows.isEmpty()) {
+            return new PageStep(List.of(), false);
+        }
+        pagesRead++;
+
+        boolean allSeen = rows.stream().noneMatch(row -> unseenRceptNos.contains(row.rceptNo()));
+        consecutiveAllSeen = allSeen ? consecutiveAllSeen + 1 : 0;
+
+        List<RawDisclosure> toRegister = rows.stream()
+                .filter(row -> unseenRceptNos.contains(row.rceptNo()))
+                .filter(RawDisclosure::isListed)
+                .toList();
+        boolean hasNext = pagesRead < MAX_PAGES
+                && consecutiveAllSeen < ALL_SEEN_PAGES_TO_STOP
+                && page.pageNo() < page.totalPage();
+        return new PageStep(toRegister, hasNext);
     }
 }

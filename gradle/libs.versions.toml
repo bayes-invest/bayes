@@ -3,9 +3,13 @@
 spring-boot = "4.1.2"
 archunit = "1.5.1"
 spotless = "8.11.0"
+resilience4j = "2.4.0"
+wiremock = "3.13.2"
 
 [libraries]
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
+resilience4j-retry = { module = "io.github.resilience4j:resilience4j-retry", version.ref = "resilience4j" }
+wiremock-standalone = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock" }
 
 [plugins]
 spring-boot = { id = "org.springframework.boot", version.ref = "spring-boot" }

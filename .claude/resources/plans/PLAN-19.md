@@ -63,7 +63,7 @@ API 키를 셸 환경변수(`DART_API_KEY`)로 넣고 아래를 실행해 `src/t
 
 ## 검증
 
-> 먼저 테스트 확인: 아직
+> 먼저 테스트 확인: 완료
 
 | REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
 |---|---|---|---|---|
@@ -79,3 +79,7 @@ API 키를 셸 환경변수(`DART_API_KEY`)로 넣고 아래를 실행해 `src/t
 - 뼈대: `common/error/{ExternalSource,ExternalSourceException}.java`, `domain/disclosure/{RawDisclosure,DisclosurePage}.java`, `domain/disclosure/port/DisclosureSource.java`, `module/collector/config/CollectorPollProperties.java`, `module/collector/dto/{CollectFailureReaction,PageStep}.java`, `module/collector/scheduler/{PollIntervalPolicy,PollTrigger}.java`, `module/collector/service/{PageScan,CollectFailurePolicy}.java`
 - `PageScan`: 계획의 `shouldContinue(page, unseenCount)` 대신 `PageStep next(page, unseenRceptNos)`. 이유: 개수만 받으면 REQ-COL-07과 09(필터 전 판정, 상장만 등록)를 한 곳에서 검증할 수 없다
 - `CollectFailureReaction`, `PageStep`은 모듈 규칙에 따라 `service`가 아닌 `dto`에 둔다. 하한 없음은 `Duration.ZERO`
+- `ExternalSourceException`: `detail` 인자를 받는 생성자 추가 - 이유: client 전송 오류에서 cause 대신 예외 종류, HTTP 상태를 메시지에 남기기 위해 (계획 3의 "예외 종류만 detail로")
+- `DartDisclosureSource`: 4xx(5xx 아님)는 BAD_RESPONSE(false), 본문이 비었거나 `total_page`, `list`가 없거나 `rcept_dt` 형식이 틀리면 BAD_RESPONSE(false) - 이유: 계획에 없는 경우를 역직렬화 실패와 같은 범주로 처리
+- `DartClientConfiguration`: `RestClient`는 Boot 자동 구성 빌더 대신 `RestClient.builder()` + `JdkClientHttpRequestFactory`(연결, 읽기 타임아웃)로 만든다. 재시도 대상은 `retryable && externalStatus 없음`(전송 오류만)
+- 의존성: `spring-boot-starter-restclient`, `spring-boot-starter-jackson`, `resilience4j-retry` 2.4.0, `wiremock-standalone` 3.13.2(테스트)

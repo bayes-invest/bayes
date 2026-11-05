@@ -1,6 +1,7 @@
 package bayes.domain.disclosure;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 public record RawDisclosure(
         String rceptNo,
@@ -13,7 +14,9 @@ public record RawDisclosure(
         LocalDate rceptDt,
         String rm) {
 
+    private static final Set<String> LISTED_CORP_CLS = Set.of("Y", "K");
+
     public boolean isListed() {
-        throw new UnsupportedOperationException();
+        return corpCls != null && LISTED_CORP_CLS.contains(corpCls);
     }
 }
