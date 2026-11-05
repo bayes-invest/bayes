@@ -90,6 +90,17 @@
   - 추천: 운영진 답에 따른다. 알림 규칙 생성 권한이 없거나 다른 멤버가 우리 로그를 볼 수 있으면 **B**. 답이 오기 전까지 ADR-0004에 두 안을 남기고 "운영진 확인 후 확정"으로 둔다
   - **결정: 운영진 확인 후 확정. OQ-20(열림)으로 등록, ADR-0004에 두 안 기록**
 
+### 리뷰 반영 결정 (2026-11-05, logic, spec, security 리뷰 후)
+- [x] **K1. Kafka 접근 통제** - 전용 Docker 네트워크만 / SASL + ACL, 추천 전용 네트워크
+  - **결정: 전용 Docker 네트워크만. docker 권한자는 root와 같아 SASL로 막을 수 없다. ADR-0005**
+- [x] **K2. 호스트 장애 때 유실** - fsync 강제 / 범위 밖 명시, 추천 범위 밖
+  - **결정: 호스트 장애는 REQ-SND-28 범위 밖으로 명시. ADR-0005**
+- [x] **K3. Kafka 장기 장애 때 FAILED 소진** - 그대로 두고 수동 재처리 / 발행 실패는 retry_count에서 빼고 나이 상한으로, 추천 후자
+  - **결정: 발행 실패는 retry_count를 올리지 않고 OQ-12 나이 상한으로 끊는다. ADR-0005**
+- [x] **K4. 공용 Alloy 로그 수집** - OQ-20과 배포 전제 조건에 포함
+- 문서 보완: 시크릿 경계 절(파일 마운트, 서비스별 분리, 회전 절차, LLM 지출 한도), 네트워크와 노출 절(Webhook 검증, actuator 내부, app-sender 인바운드 없음), 메모리 예산에 app-batch와 리버스 프록시, `MaxRAMPercentage`, 지연 큐 재발행 순서(발행 확인 후 ZREM), 독성 메시지와 DLT 대상, `retry_attempt`, 순서 표현 정정, 트랜잭션 밖 발행, 컬럼 단위 GRANT, 에이전트 제안 값에 **(제안)** 표시, ADR 상태 "명세 반영 대기", OQ-21 신설, 백업 암호화
+- 운영 배포 이슈는 ADR-0004 전제 조건 표가 모두 "확인"일 때만 연다 (`gate-check` 항목)
+
 ## 검증
 
 > 먼저 테스트 잠금: 해당 없음 (문서 작업. 먼저 쓸 순수 로직 테스트가 없다)
@@ -116,18 +127,23 @@
 - 메시지 단위 예외로 소비 루프가 멈추지 않는다 (REQ-SND-06 유지)
 - app-sender가 재시작하면 커밋되지 않은 오프셋부터 다시 처리한다 (← REQ-SND-07)
 - 토큰이 없으면 지연 큐(`notify:delayed` ZSET, score = 재시도 시각)로 옮기고 오프셋을 커밋한다 (REQ-SND-12 문구 보완)
-- 1초마다 만기된 지연 메시지를 `notify.outbound`로 다시 발행한다 (← REQ-SND-13)
+- 1초마다 만기된 지연 메시지를 `notify.outbound`로 다시 발행하고, 브로커 확인 뒤 지연 큐에서 지운다 (← REQ-SND-13)
 - EXTERNAL_RATE_LIMITED, EXTERNAL_UNAVAILABLE 재시도는 지연 큐를 쓴다 (REQ-SND-18, 21 유지, "스트림" 표현만 수정)
 - 영구 실패 메시지는 `notify.outbound.dlt`로 보낸다 (신규)
-- app-server 또는 app-sender를 강제 종료한 뒤 재시작해도 미발송 메시지가 빠짐없이 전송되고, 중복은 SENDING 상태였던 건에서만 생긴다 (← REQ-SND-28, app-server 쪽 추가)
+- app-server 또는 app-sender를 강제 종료한 뒤 재시작해도 미발송 메시지가 빠짐없이 전송되고, 중복은 SENDING 상태였던 건에서만 생긴다. 호스트 장애는 범위 밖 (← REQ-SND-28)
+- 역직렬화에 실패한 메시지와 재시도를 소진한 메시지는 DLT로 보내고 오프셋을 커밋한다 (REQ-SND-06 보완)
+- Kafka 발행 실패는 재시도 횟수를 올리지 않는다 (신규, OQ-12와 연결)
 - app-sender는 전용 DB 계정으로 접속하고 `send_log` 읽기와 쓰기, `subscriber.active` 갱신만 허용한다 (신규)
 
 **§15 운영**
-- 운영은 동아리 공용 서버의 Docker Compose(app-server, app-sender, postgres, redis, kafka, schema-registry, 리버스 프록시). 컨테이너마다 메모리 한도를 두고, kafka, schema-registry, postgres, redis는 외부 포트를 열지 않는다 (← REQ-OPS-11, 관측 구성은 OQ-20 확정 후)
+- 운영은 동아리 공용 서버의 Docker Compose(app-server, app-sender, postgres, redis, kafka, schema-registry, 리버스 프록시). 컨테이너마다 메모리 한도를 두고, 우리 전용 Docker 네트워크에 두며, kafka, schema-registry, postgres, redis는 외부 포트를 열지 않는다 (← REQ-OPS-11, 관측 구성은 OQ-20 확정 후)
+- 시크릿은 서비스별 파일로 나눠 파일 마운트로 주입하고(권한 600), 레포에는 예시 파일만 둔다 (← REQ-OPS-17)
+- PostgreSQL 백업은 암호화해 서버 밖에 보관한다 (REQ-OPS-14 보완)
 - 배포는 이미지 교체(`docker compose pull && up -d app-server app-sender`) (← REQ-OPS-13)
 - `notifier.queue.pending` → `sender.consumer.lag`(소비자 지연)과 `sender.delayed.size`(지연 큐 크기), 합계 500건 초과 시 알림 (← REQ-OPS-06)
-- 월 운영비 기준은 LLM 월 예산 상한(REQ-PRE-08)과 함께 정한다. 서버 비용은 0 (← REQ-NFR-05)
+- 월 운영비 기준은 LLM 월 예산 상한(REQ-PRE-08)과 함께 정한다. 서버 비용은 0 (← REQ-NFR-05, OQ-21)
 - REQ-OPS-10(알림 경로), REQ-OPS-12(배치 실행)는 OQ-20 확정 후 수정
 
 ## Deviation Log
 > 작업 중 계획을 벗어난 지점을 기록한다.
+- 2026-11-05: 첫 PR 리뷰(logic 사용자 결정 필요 9, spec 수정 필요 6, security 사용자 결정 필요 7/높음 2)에서 결정 K1~K4와 문서 보완이 추가됐다. ADR-0004 영향에 REQ-OPS-14, REQ-OPS-17이 더해졌다
