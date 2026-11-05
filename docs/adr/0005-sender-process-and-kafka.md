@@ -1,6 +1,6 @@
 # 0005. 발송기 분리와 Kafka 발송 큐
 
-- 상태: 채택
+- 상태: 일부 대체됨(→ 0007): 세 bootJar
 - 날짜: 2026-11-05
 - 관련: OQ-12, OQ-16, OQ-17, OQ-18, OQ-19, ADR-0002, ADR-0003, ADR-0004, ADR-0006, REQ-ARCH-01, REQ-SND-04~07, REQ-SND-12, REQ-SND-13, REQ-SND-18, REQ-SND-21, REQ-SND-28, REQ-OPS-06, REQ-OPS-15, #10
 

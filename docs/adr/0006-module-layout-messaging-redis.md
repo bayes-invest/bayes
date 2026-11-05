@@ -1,6 +1,6 @@
 # 0006. 모듈 구성 확장: messaging 계층, Redis 위치, 아키텍처 테스트 모듈
 
-- 상태: 채택
+- 상태: 일부 대체됨(→ 0007): 모듈 디렉터리, architecture-test 모듈
 - 날짜: 2026-11-05
 - 관련: ADR-0002, ADR-0005, REQ-ARCH-03, REQ-ARCH-05, REQ-ARCH-07, REQ-ARCH-09, REQ-TEST-03, REQ-TEST-04, REQ-TEST-05, REQ-TEST-06, #10
 

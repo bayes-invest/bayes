@@ -50,7 +50,7 @@ run $P allow "$(file_op Read '/repo/.env.example')"
 run $P ask   "$(file_op Edit 'C:\repo\.claude\settings.json')"
 run $P ask   "$(file_op Write '/repo/.claude/hooks/x.sh')"
 run $P ask   "$(file_op Edit '/x/.claude/Hooks/a.sh')"
-run $P ask   "$(file_op Edit '/repo/common/src/main/resources/compliance/forbidden-words.txt')"
+run $P ask   "$(file_op Edit '/repo/src/main/resources/compliance/forbidden-words.txt')"
 run $P allow "$(file_op Read '/repo/.claude/hooks/x.sh')"
 run $P allow "$(file_op Edit '/repo/src/main/java/A.java')"
 

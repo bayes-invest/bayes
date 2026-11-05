@@ -1,7 +1,7 @@
 ---
 description: persistence 모듈의 저장소 구현, JPA, QueryDSL, JDBC 쿼리 작성 규칙
 paths:
-  - "persistence/src/main/java/**/*.java"
+  - "src/main/java/bayes/persistence/**"
 ---
 
 # Persistence

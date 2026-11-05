@@ -9,7 +9,7 @@ paths:
 
 ## 파일
 
-- 위치: `persistence/src/main/resources/db/migration/` (OQ-04)
+- 위치: `src/main/resources/db/migration/` (OQ-04)
 - 파일명: `V{N}__{snake_case}.sql` (언더스코어 2개)
 - 첫 줄에 파일명 주석 (`-- V2__add_stage_to_disclosure.sql`), 문장마다 목적 주석
 - `origin/main`에 있는 파일은 수정, 삭제하지 않는다. 변경은 새 버전 파일로 (`protect-files.sh`가 확인을 요청한다)
