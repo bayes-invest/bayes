@@ -85,3 +85,12 @@ API 키를 셸 환경변수(`DART_API_KEY`)로 넣고 아래를 실행해 `src/t
 - 의존성: `spring-boot-starter-restclient`, `spring-boot-starter-jackson`, `resilience4j-retry` 2.4.0, `wiremock-standalone` 3.13.2(테스트)
 - `DartDisclosureSource`: 본문 수신 중 IO 오류(연결 끊김, `RestClientException`의 원인이 `IOException`, `JacksonIOException`)는 UNAVAILABLE(true)로 분류해 재시도한다. 계약 테스트에서 발견한 결함 수정 - 이유: 계획 3은 "연결 실패 → UNAVAILABLE(true)"인데, 본문 읽기 도중 끊김이 BAD_RESPONSE(false)로 분류돼 재시도되지 않았다
 - 계약 테스트: 녹화 응답은 보류하고 `src/test/resources/dart/list/synthetic-ok-page1.json`(공식 개발가이드 필드로 합성)과 코드 안 status 응답으로 작성했다. 실제 녹화로 한 번 더 확인하기 전까지 REQ-COL-01, 19, BASE-11~16은 WIP로 둔다
+- `DartProperties`: `toString`을 재정의해 `apiKey`를 가린다 - 이유: record 기본 `toString`이 인증키를 그대로 출력한다 (security 리뷰, 절대 규칙 F)
+- `DartDisclosureSource`: 목록 항목이 null이거나 `rcept_no`, `rcept_dt`가 없으면 BAD_RESPONSE(false)로 던진다 - 이유: `NullPointerException`이 `ExternalSourceException` 계약을 벗어나 `CollectFailurePolicy`를 거치지 않는다 (logic 리뷰)
+
+## 다음 이슈로 넘기는 것
+- 회차 서비스 계획서의 "결정 필요": 자정 전후 공백. 평일 23:55 회차와 00:05 회차 사이에 당일만 조회하면 23:55~24:00 접수 공시를 놓칠 수 있다. 선택지는 (a) 자정 직후 한 회차는 전날도 조회, (b) 그대로 둠. 추천 (a)
+- REQ-COL-22의 "5분 후"는 D2의 `max(정책 간격, 5분)`이라 평일 피크에서만 5분이다. 비피크는 10분, 주말은 30분 뒤에 다시 시도한다
+- 요청과 응답 로깅을 도입하는 이슈에서 인증 값 마스킹 인터셉터와 단위 테스트(`client.md`)를 완료 조건으로 둔다. `ExternalSourceException`에는 원본 cause를 붙이지 않는다
+- 설정 연결(`application.yml`) 이슈에서 `DartProperties` 검증(apiKey 비어 있음, baseUrl https, `maxAttempts` 상한)과 백오프 상한, jitter를 같이 본다. 호출 한도 RateLimiter는 REQ-PRE-01 확인 뒤에 정한다
+- 외부 문자열(`corpName`, `reportNm`, `rm`)을 텔레그램 HTML로 보낼 때는 이스케이프한다 (발송 이슈 점검 항목)
