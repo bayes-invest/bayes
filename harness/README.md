@@ -97,6 +97,7 @@ Gravit 하네스(이슈 기반 흐름, 경로 규칙, 자기보호 훅)의 구�
 - 판단 실수 → 해당 경로의 `.claude/rules/*.md`에 한 줄
 - 리뷰어가 같은 지적을 반복 → 센서로 승격하고 리뷰어의 "볼 것"에서 뺀다
 - 훅을 고치면 `test-hooks.sh`에 케이스를 추가한다
+- 센서 스크립트를 추가하면 `settings.json` allow에 정확한 파일 이름으로 넣는다(와일드카드 금지). 확인 없이 실행되는 스크립트는 자기보호 대상이어야 하며, `test-hooks.sh`가 둘의 일치를 검사한다
 - "예정" 장치가 생기면 `check-enforcement.sh`에 한 줄, CLAUDE.md 표기를 `강제`로
 
 뺄 때: 한 달에 한 번 `harness/scripts/harness-stats.sh {YYYY-MM}`를 본다.
