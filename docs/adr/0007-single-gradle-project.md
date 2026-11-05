@@ -35,6 +35,6 @@ ADR-0006대로 골격을 만들자 Gradle 프로젝트 19개, 공통 설정용 `
 ## 영향
 - ADR-0006: 모듈 디렉터리, `architecture-test` 모듈, 프로젝트 이름 접두사 결정을 대체한다. messaging 계층, Redis 위치는 패키지 기준으로 유지
 - ADR-0005: "세 bootJar"를 "jar 하나, 진입 클래스 셋"으로 대체한다. 프로세스 분리는 유지
-- REQ: ARCH-09 루트 패키지(`bayes`, `module.<이름>`), ARCH-12 폐기(모듈 빌드 파일 없음), ARCH-17 폐기 → ARCH-21 신설, TEST-02, 04~07, 12, SUM-10, DB-01의 경로를 단일 프로젝트 경로로
+- REQ: ARCH-09 루트 패키지(`bayes`, `module.<이름>`), ARCH-12 폐기(모듈 빌드 파일 없음), ARCH-17 폐기 → ARCH-21 신설, TEST-01, 02, 04~07, 12, SUM-10, DB-01, BASE-29의 경로를 단일 프로젝트 경로로
 - 규칙 파일의 `paths`를 패키지 경로로(`src/main/java/bayes/{패키지}/**`)
 - 명세 §3, §4, §7.6 수정 (Notion, 사용자) 후 `sync-spec`

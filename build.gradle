@@ -79,6 +79,7 @@ tasks.named('bootJar') {
     manifest {
         attributes 'Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher'
     }
+    archiveFileName = 'bayes.jar'
 }
 
 tasks.named('jar') {

@@ -148,7 +148,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-26 | 웹: 그 밖의 예외는 500 템플릿으로 응답한다 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-27 | 웹과 API 오류 응답 본문에 스택트레이스가 없다(`include-stacktrace=never`, whitelabel 끔) | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-28 | `/api/**` 오류는 `ProblemDetail`에 `code` 속성을 담는다 | 명세 §6.3 | 통합 | TODO |
-| REQ-BASE-29 | ErrorCode → HTTP 매핑은 module-web 한 곳에서만 한다 | 명세 §6.3 | 아키텍처 | TODO |
+| REQ-BASE-29 | ErrorCode → HTTP 매핑은 `bayes.module.web` 한 곳에서만 한다 | 명세 §6.3 | 아키텍처 | TODO |
 | REQ-BASE-30 | DISCLOSURE_NOT_FOUND, STOCK_NOT_FOUND, 경로 변수 INVALID_INPUT → 404 | 명세 §6.3 | 단위 | TODO |
 | REQ-BASE-31 | EXTERNAL_\* → 503 | 명세 §6.3 | 단위 | TODO |
 | REQ-BASE-32 | 그 밖의 ErrorCode → 500 | 명세 §6.3 | 단위 | TODO |
@@ -503,7 +503,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-TEST-01 | 단위 테스트는 Spring 컨텍스트 없이 각 모듈 `src/test`에 둔다 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-01 | 단위 테스트는 Spring 컨텍스트 없이 `src/test`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-02 | 골든 테스트는 실제 공시 응답 스냅샷으로 `src/test/resources/golden/`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-03 | 모든 client는 녹화한 실제 응답(인증 값 제거)으로 WireMock 계약 테스트를 `src/test`에 둔다 | 명세 §7.6 | 계약 | TODO |
 | REQ-TEST-04 | 아키텍처 테스트는 `src/test/java/bayes/architecture`에 둔다 (ADR-0007) | 명세 §7.6 | 수동 | TODO |
