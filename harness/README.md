@@ -44,6 +44,7 @@ Gravit 하네스(이슈 기반 흐름, 경로 규칙, 자기보호 훅)의 구�
 - **경로**: Claude Code는 Windows에서 파일 경로를 역슬래시로 넘긴다. 모든 경로 훅은 `_lib.sh`로 정규화한 뒤 비교한다
 - **PowerShell 도구**: 설정에서 끈다(`CLAUDE_CODE_USE_POWERSHELL_TOOL=0`, 권한 deny). 켜져 있으면 셸 명령이 PowerShell로 가서 Bash용 가드를 우회한다
 - **샌드박스**: Claude Code의 OS 수준 샌드박스는 네이티브 Windows를 지원하지 않는다(WSL2만). 그래서 시크릿 보호는 훅과 권한 deny로 한다. WSL2로 옮기면 `sandbox.filesystem.denyRead`로 바꾸는 것을 검토한다
+- **훅이 깨졌을 때**: `pre-file`, `pre-bash`는 `onFailure: "block"`이라 훅이 죽거나 10초를 넘기면 Bash와 Edit가 모두 막힌다. 훅 파일을 고치는 Edit도 막히므로 에이전트가 스스로 복구할 수 없다. 사람이 에디터에서 훅을 고치거나 `git checkout -- .claude/hooks .claude/settings.json`으로 되돌린다
 - **훅 비용**: Git Bash는 프로세스 생성이 느리다. 이벤트마다 디스패처 하나만 둔다. 훅을 추가할 때 새 파일을 만들지 말고 디스패처에 검사 함수를 넣는다
 
 ## 구성

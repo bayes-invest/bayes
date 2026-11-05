@@ -8,20 +8,24 @@
 |---|---|---|
 | `check-spec-trace.sh`, `check-doc-code.sh` | 추적표 한 줄마다 `echo \| xargs` (119초, 98초) | awk 한 번으로 파싱 |
 | `verify-fast.sh` 전체 | 4분 11초. Stop 훅 제한(120초)을 넘겨 턴 종료 검사가 결과를 내지 못했다 | 2.2초 |
-| `pre-bash.sh` | 모든 명령에 검사 20여 개 (약 0.9초) | 한 줄짜리 git 조회, `ls`, `pwd`는 바로 통과. 연결, 리다이렉트, 치환, 줄바꿈, `--output`, `.env`가 있으면 전체 검사 |
-| 마이그레이션 셸 검사 | 명령 어딘가에 `db/migration`과 `>`가 있으면 확인 요청 | 쓰기 연산 바로 뒤에 마이그레이션 경로가 올 때만 |
-| 하네스 자기보호 | `harness/scripts/` 전체 | 센서(`check-*`, `verify-fast`)와 `lock-tests`만. `sync-notion.py` 등 도구는 제외 (하루 11번 확인 요청) |
-| `pre-file`, `pre-bash` 훅 설정 | 훅이 죽거나 시간을 넘기면 통과 | `onFailure: "block"`, 제한 10초 |
+| `pre-bash.sh` | 모든 명령에 검사 20여 개 (약 0.9초) | 한 줄짜리 `git status/log/diff/show/branch/rev-parse`, `ls`, `pwd`는 바로 통과 (0.16초). 연결, 리다이렉트, 치환, 줄바꿈, 파일 쓰기나 외부 실행 옵션(`--output`, `--no-index`, `--ext-diff`, `--upload-pack`의 앞부분), `.env`가 있으면 전체 검사. `git fetch`는 `--upload-pack`이 셸 명령을 실행하므로 제외 |
+| 마이그레이션 셸 검사 | 명령 어딘가에 `db/migration`과 `>`가 있으면 확인 요청 | 쓰기 연산 바로 뒤에 마이그레이션 경로가 올 때, 또는 `cd`로 마이그레이션 폴더에 들어간 뒤 쓰기 연산이 있을 때 |
+| 하네스 자기보호 | `harness/scripts/` 전체 | 센서(`check-*`, `verify-fast`), `lock-tests`, 확인 없이 실행되는 `log-review`, `harness-stats`. `sync-notion.py`는 제외 (하루 11번 확인 요청이 모두 이 파일) |
+| 스크립트 실행 허용 (settings allow) | `harness/scripts/*` 와일드카드 | `verify-fast`, `check-*`, `log-review`, `harness-stats`만. 원칙: 확인 없이 실행되는 스크립트는 반드시 자기보호 대상이다. 보호하지 않는 스크립트에 훅 수정 명령을 넣고 실행하는 우회를 막는다 |
+| `pre-file`, `pre-bash` 훅 설정 | 훅이 죽거나 시간을 넘기면 통과 | `onFailure: "block"`, 제한 10초. 출처: Claude Code hooks 문서 "Block the action when a hook fails" (v2.1.295 이상, 설치 2.1.318). 깨졌을 때 복구 방법은 README |
 | `log-review.sh` | 아무 값이나 기록 (`logic`과 `logic-reviewer`, `수정필요`와 `수정 필요`가 섞임) | 에이전트 이름과 review-format 판정만 받음 |
-| `run-test` 스킬 | 메인 대화에서 실행 | `context: fork`로 실행하고 보고만 받음 |
+| `run-test` 스킬 | 메인 대화에서 실행 | `context: fork`로 실행하고 보고만 받음 (출처: Claude Code skills 문서 frontmatter. `background: false`는 요약으로만 확인해, 첫 사용 때 결과를 기다리는지 본다) |
+| `check-doc-code.sh` (기존 버그) | 검사할 파일이 하나뿐이면 `grep`이 파일명을 빼고 출력 | `grep -H`로 항상 파일명 표시 |
 | 월간 점검 (README) | `harness-stats.sh` | `/doctor prompt-audit`와 훅, 센서 속도 기준 추가 |
 
-- `test-hooks.sh`에 빠른 통과와 우회 시도, 오탐, 보호 범위, 센서 파싱(공백, CRLF, 폐기), 리뷰 기록 검증 케이스를 추가했다
+- `test-hooks.sh`에 빠른 통과와 우회 시도, 오탐, 보호 범위, 센서 파싱(공백, CRLF, 폐기), 리뷰 기록 검증 케이스를 추가했다. PR 리뷰(logic, security)에서 나온 회귀(`git fetch --upload-pack`, `cd` 후 마이그레이션 쓰기)도 케이스로 남겼다
 
 ### 하지 않은 것
 
 - **Stop 훅의 `asyncRewake`**: 공식 문서가 Stop 이벤트에서의 동작을 설명하지 않고, `asyncRewake`에도 timeout은 그대로 적용된다. 센서가 2초로 줄어 동기 실행으로 충분하다
-- **자기보호에서 센서 제외**: 이슈 초안은 `harness/scripts/` 전체 보호 해제였다. 센서를 약하게 고치면 CI도 같은 스크립트를 쓰므로 함께 약해진다. 확인 요청 11건은 모두 `sync-notion.py`였으므로 도구만 뺐다
+- **자기보호에서 센서 제외**: 이슈 초안은 `harness/scripts/` 전체 보호 해제였다. 센서를 약하게 고치면 CI도 같은 스크립트를 쓰므로 함께 약해진다. 확인 요청 11건은 모두 `sync-notion.py`였으므로 그 파일만 뺐다
+- **`sync-notion.py` 재보호**: security 리뷰가 CI에서 Notion 토큰을 다룬다는 이유로 제안했다. 다시 보호하면 이번 변경의 효과가 없어진다. 이 파일은 확인 없이 실행되지 않고, 토큰을 유출하는 변경은 PR diff와 security 리뷰에서 드러나므로 보호하지 않는다
+- **빠른 통과의 `git branch -D/-m/-f`**: 이전 전체 검사도 잡지 않던 명령이라 이번 범위에서 다루지 않았다
 
 ## 2026-09-30 점검 반영
 
