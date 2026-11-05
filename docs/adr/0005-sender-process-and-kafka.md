@@ -20,7 +20,7 @@ MQ가 실제로 일하는 곳은 발송 큐다(생산과 소비 속도 차이, �
   - `modules/module-sender` (app-sender): 소비, 토큰 버킷, 전송, `send_log` 기록(REQ-SND-05~21)
 - `messaging`: Avro 스키마(.avsc), 생성 클래스, 직렬화, 발행 포트 구현 (위치는 ADR-0006. 초안의 `clients/kafka`에서 옮김)
 - domain에는 발행 포트와 일반 record(수신자별 메시지)만 둔다. Avro 타입은 domain과 module에 들어가지 않는다 (REQ-ARCH-04, REQ-ARCH-05)
-- 수신 리스너는 app-sender에 둔다. messaging이 Avro → domain record로 바꾸고, app-sender가 module-sender 서비스를 부른다 (어댑터 계층은 module을 참조하지 않는다, REQ-ARCH-07)
+- 수신 리스너(`@KafkaListener`, 수동 커밋)는 app-sender에 둔다. messaging이 Avro → domain record로 바꾸고 역직렬화 실패와 DLT를 처리하며, app-sender가 module-sender 서비스를 부르고 처리가 끝나면 커밋한다 (어댑터 계층은 module을 참조하지 않는다, REQ-ARCH-07, ADR-0006)
 - 루트 패키지: `com.bayes.sender`, `com.bayes.messaging`, `com.bayes.app.sender`
 - `harness/boundaries.conf`는 ADR-0006에서 messaging 줄을 더한다
 

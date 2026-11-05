@@ -3,12 +3,12 @@
 > 이슈: #10
 > 브랜치: docs/10-notifier-split-kafka
 > 크기: L
-> 요구사항: REQ-ARCH-01, REQ-SND-04, REQ-SND-05, REQ-SND-06, REQ-SND-07, REQ-SND-12, REQ-SND-13, REQ-SND-18, REQ-SND-21, REQ-SND-28, REQ-OPS-06, REQ-OPS-10, REQ-OPS-11, REQ-OPS-12, REQ-OPS-13, REQ-OPS-14, REQ-OPS-15, REQ-OPS-17, REQ-NFR-05, REQ-ARCH-03, REQ-TEST-04, REQ-TEST-05, REQ-TEST-06
-> 진행: write-plan ✔ 11-05 / 다음: 사용자 Notion 명세 수정 → sync-spec → 규칙, CLAUDE.md 갱신
+> 요구사항: REQ-ARCH-01, REQ-SND-04, REQ-SND-05, REQ-SND-06, REQ-SND-07, REQ-SND-12, REQ-SND-13, REQ-SND-18, REQ-SND-21, REQ-SND-28, REQ-OPS-06, REQ-OPS-10, REQ-OPS-11, REQ-OPS-12, REQ-OPS-13, REQ-OPS-14, REQ-OPS-15, REQ-OPS-17, REQ-NFR-05, REQ-ARCH-03, REQ-ARCH-05, REQ-ARCH-07, REQ-ARCH-09, REQ-TEST-04, REQ-TEST-05, REQ-TEST-06
+> 진행: write-plan ✔ 11-05 / PR #11 머지 / 다음: 사용자 Notion 명세 수정 → sync-spec → 규칙, CLAUDE.md 갱신
 
 ## 목표
 배포처가 동아리 공용 서버로 정해지고 학습과 실서비스를 함께 목표로 하면서, 발송기를 별도 실행 단위로 떼고 app-server와의 사이를 Kafka로 잇는다.
-이 이슈는 코드를 쓰지 않는다. 구현 전에 결정을 ADR, 열린 질문, 명세 수정안, 규칙 파일로 고정한다. 구현은 골격과 발송 단계의 feat 이슈가 맡는다.
+이 결정에 따른 모듈 구성 확장(ADR-0006: messaging 계층, Redis 위치, architecture-test)도 함께 다룬다. 이 이슈는 코드를 쓰지 않는다. 구현 전에 결정을 ADR, 열린 질문, 명세 수정안, 규칙 파일로 고정한다. 구현은 골격과 발송 단계의 feat 이슈가 맡는다.
 
 ## 영향 범위
 ### 신규 파일
@@ -122,6 +122,9 @@
 **§3 구성, §4 모듈 구조**
 - 레포 구조에 `messaging`(Kafka 어댑터, Avro 스키마)과 `architecture-test`(테스트 전용) 추가, Redis 포트 구현은 persistence (ADR-0006)
 - 의존 방향: apps → (modules, persistence, messaging, clients), modules → domain, persistence → domain, messaging → domain, clients → domain. 모두 common을 참조할 수 있다 (← REQ-ARCH-03)
+- module-*은 clients, persistence, messaging, 다른 module을 참조하지 않는다 (← REQ-ARCH-05)
+- clients, persistence, messaging은 modules를 참조하지 않고, persistence와 messaging은 서로 참조하지 않는다 (← REQ-ARCH-07)
+- 루트 패키지에 `com.bayes.messaging` 추가 (← REQ-ARCH-09)
 - 배포 단위는 app-server(상시), app-sender(상시), app-batch(cron) 세 bootJar다. app-sender는 발송 큐를 소비해 텔레그램으로 전송한다 (← REQ-ARCH-01)
 
 **§13 발송**
@@ -154,4 +157,5 @@
 ## Deviation Log
 > 작업 중 계획을 벗어난 지점을 기록한다.
 - 2026-11-05: 첫 PR 리뷰(logic 사용자 결정 필요 9, spec 수정 필요 6, security 사용자 결정 필요 7/높음 2)에서 결정 K1~K4와 문서 보완이 추가됐다. ADR-0004 영향에 REQ-OPS-14, REQ-OPS-17, ADR-0005 영향에 REQ-OPS-15, REQ-SND-06이 더해졌다
-- 2026-11-05: 레포 구조 검토에서 사용자가 Redis는 persistence, Kafka는 새 messaging 계층, ArchUnit은 architecture-test 모듈로 정했다(ADR-0006). F6 개인 봇은 미루지 않고 유지(검토 후 C안). `boundaries.conf`를 바꾸게 되어 REQ-ARCH-03, REQ-TEST-04, 05, 06이 더해졌다
+- 2026-11-05: 레포 구조 검토에서 사용자가 Redis는 persistence, Kafka는 새 messaging 계층, ArchUnit은 architecture-test 모듈로 정했다(ADR-0006). F6 개인 봇은 미루지 않고 유지(검토 후 C안). `boundaries.conf`를 바꾸게 되어 REQ-ARCH-03, 05, 07, 09, REQ-TEST-04, 05, 06이 더해졌다
+- 2026-11-05: 세 번째 리뷰(logic 수정 필요 2, spec 수정 필요 3)의 문구 누락을 반영하고, 사용자 결정으로 추가 리뷰 없이 머지한다

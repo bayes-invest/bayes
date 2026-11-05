@@ -2,7 +2,7 @@
 
 - 상태: 채택 (명세 반영 대기: #10)
 - 날짜: 2026-11-05
-- 관련: ADR-0002, ADR-0005, REQ-ARCH-03, REQ-ARCH-05, REQ-ARCH-07, REQ-TEST-03, REQ-TEST-04, REQ-TEST-05, REQ-TEST-06, #10
+- 관련: ADR-0002, ADR-0005, REQ-ARCH-03, REQ-ARCH-05, REQ-ARCH-07, REQ-ARCH-09, REQ-TEST-03, REQ-TEST-04, REQ-TEST-05, REQ-TEST-06, #10
 
 ## 맥락
 ADR-0005로 Kafka와 app-sender가 생기면서 ADR-0002의 모듈 구성에 세 가지 빈자리가 드러났다.
@@ -12,7 +12,8 @@ ADR-0005로 Kafka와 app-sender가 생기면서 ADR-0002의 모듈 구성에 세
 
 ## 결정
 - **Redis 포트 구현은 persistence에 둔다.** Redis도 우리가 소유하는 상태 저장소로 본다. 저장소 테스트(REQ-TEST-05)의 Testcontainers에 Redis를 더한다
-- **새 어댑터 계층 `messaging`을 둔다.** persistence와 같은 층이며 common과 domain만 참조한다. Kafka 발행과 수신 어댑터, Avro 스키마(.avsc), 생성 클래스, Schema Registry 직렬화를 담는다. 루트 패키지는 `com.bayes.messaging`
+- **새 어댑터 계층 `messaging`을 둔다.** persistence와 같은 층이며 common과 domain만 참조한다. Kafka 발행 포트 구현, Avro 스키마(.avsc), 생성 클래스, Schema Registry 직렬화, Avro → domain record 변환, 역직렬화 실패 처리(`ErrorHandlingDeserializer`)와 DLT 설정을 담는다. 루트 패키지는 `com.bayes.messaging`
+- 수신 리스너(`@KafkaListener`, 수동 커밋)는 app-sender에 둔다. messaging이 바꾼 domain record로 module-sender 서비스를 부르고, 처리가 끝나면 커밋한다 (messaging은 module을 참조할 수 없다)
 - persistence와 messaging은 서로 참조하지 않는다. 지연 큐(ZSET)는 persistence가 domain record를 JSON으로 직렬화해 저장하고, Avro 타입을 쓰지 않는다
 - clients는 외부 HTTP API(DART, KIS, 텔레그램, LLM)만 담는다. REQ-TEST-03의 대상이 그대로 맞는다
 - **아키텍처 테스트는 테스트 전용 모듈 `architecture-test`에 둔다.** 모든 프로젝트를 의존해 ArchUnit 규칙을 한 곳에서 검사한다. 실행 단위가 늘어도 자동으로 덮인다
@@ -45,6 +46,6 @@ build-logic/  gradle/libs.versions.toml  research/  infra/
 - ADR-0002: 모듈 목록과 의존 허용표 확장 (대체하지 않음)
 - ADR-0005: Kafka 구현 위치를 `clients/kafka`에서 `messaging`으로, 지연 큐 직렬화 주체를 persistence로 정정
 - `harness/boundaries.conf`: `messaging :common,:domain`, `architecture-test *` 추가
-- REQ: ARCH-03(의존 방향에 messaging), TEST-04(위치를 `architecture-test/src/test`로), TEST-05(Redis 추가), TEST-06(`app-sender/src/integrationTest` 추가, Kafka와 Schema Registry Testcontainers)
+- REQ: ARCH-03(의존 방향에 messaging), ARCH-05(module은 messaging도 참조하지 않는다), ARCH-07(messaging도 modules를 참조하지 않고, persistence와 messaging은 서로 참조하지 않는다), ARCH-09(루트 패키지에 `com.bayes.messaging`), TEST-04(위치를 `architecture-test/src/test`로), TEST-05(Redis 추가), TEST-06(`app-sender/src/integrationTest` 추가, Kafka와 Schema Registry Testcontainers)
 - 규칙: `.claude/rules/persistence.md`에 Redis 포함 여부 반영, messaging 규칙 파일은 골격 이슈에서 만든다
 - 명세 §3, §4, §7.6 수정 (Notion, 사용자) 후 `sync-spec`
