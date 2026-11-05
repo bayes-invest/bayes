@@ -96,22 +96,22 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 |---|---|---|---|---|
 | REQ-ARCH-01 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-batch(cron) 두 bootJar → REQ-ARCH-17 | 명세 §3, 충돌 결정 | 수동 | 폐기 |
 | REQ-ARCH-02 | `research/`는 Gradle 빌드에 포함하지 않는다 | 명세 §3 | 수동 | TODO |
-| REQ-ARCH-03 | 의존 방향: apps → (modules, persistence, messaging, clients), modules → domain, persistence → domain, messaging → domain, clients → domain. 모두 common을 참조할 수 있다 (ADR-0006) | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-04 | domain은 `jakarta.persistence`와 common만 참조한다. Spring Web, HTTP 클라이언트, Spring Data, JDBC 금지 (OQ-02 해결) | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-05 | module-\*은 clients, persistence, messaging, 다른 module을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-06 | client끼리 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-07 | client, persistence, messaging은 modules를 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-08 | common은 다른 bayes 모듈을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-09 | 루트 패키지는 `bayes` 아래 common, domain, persistence, messaging, `client.<이름>`, `module.<이름>`, `app.<이름>` (ADR-0002, ADR-0006, ADR-0007) | 명세 §4.3 | 아키텍처 | TODO |
+| REQ-ARCH-03 | 의존 방향: apps → (modules, persistence, messaging, clients), modules → domain, persistence → domain, messaging → domain, clients → domain. 모두 common을 참조할 수 있다 (ADR-0006) | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-04 | domain은 `jakarta.persistence`와 common만 참조한다. Spring Web, HTTP 클라이언트, Spring Data, JDBC 금지 (OQ-02 해결) | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-05 | module-\*은 clients, persistence, messaging, 다른 module을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-06 | client끼리 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-07 | client, persistence, messaging은 modules를 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-08 | common은 다른 bayes 모듈을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-09 | 루트 패키지는 `bayes` 아래 common, domain, persistence, messaging, `client.<이름>`, `module.<이름>`, `app.<이름>` (ADR-0002, ADR-0006, ADR-0007) | 명세 §4.3 | 아키텍처 | DONE |
 | REQ-ARCH-10 | 기능 모듈 내부 패키지는 service, scheduler, listener, dto, config | 명세 §4.3 | 수동 | TODO |
 | REQ-ARCH-11 | 스케줄러와 리스너에는 비즈니스 로직을 두지 않고 서비스 호출만 한다 | 명세 §4.3 | 수동 | TODO |
 | REQ-ARCH-12 | module-\*의 빌드 파일에 client, persistence, messaging 의존을 넣지 않는다. 단일 프로젝트라 모듈 빌드 파일이 없다 (ADR-0007) | 명세 §4.4 | 아키텍처 | 폐기 |
-| REQ-ARCH-13 | ArchUnit 규칙은 일부러 위반하는 클래스로 실제 실패하는지 확인한다 | 명세 §4.4 | 아키텍처 | TODO |
+| REQ-ARCH-13 | ArchUnit 규칙은 일부러 위반하는 클래스로 실제 실패하는지 확인한다 | 명세 §4.4 | 아키텍처 | DONE |
 | REQ-ARCH-14 | 모듈이 생기면 ArchUnit 규칙의 `allowEmptyShould`를 지운다 | 명세 §4.4 | 아키텍처 | TODO |
-| REQ-ARCH-15 | 인자 없는 `now()`를 부르지 않고 주입한 `Clock`으로만 시각을 얻는다 | 명세 §7.1 | 아키텍처 | TODO |
+| REQ-ARCH-15 | 인자 없는 `now()`를 부르지 않고 주입한 `Clock`으로만 시각을 얻는다 | 명세 §7.1 | 아키텍처 | DONE |
 | REQ-ARCH-16 | Spring Boot 4.x 최신 부 버전을 쓰고 버전은 `libs.versions.toml` 한 곳에서 고정한다 (ADR-0001) | 명세 §4.1 | 수동 | TODO |
 | REQ-ARCH-17 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-sender(상시), app-batch(cron) 세 bootJar (ADR-0005) → REQ-ARCH-21 | 명세 §3 | 수동 | 폐기 |
-| REQ-ARCH-18 | persistence와 messaging은 서로 참조하지 않는다 (ADR-0006) | 명세 §4.2 | 아키텍처 | TODO |
+| REQ-ARCH-18 | persistence와 messaging은 서로 참조하지 않는다 (ADR-0006) | 명세 §4.2 | 아키텍처 | DONE |
 | REQ-ARCH-19 | Redis 포트 구현은 persistence에 둔다 (ADR-0006) | 명세 §3 | 아키텍처 | TODO |
 | REQ-ARCH-20 | Kafka 어댑터, Avro 스키마와 변환, DLT 설정은 messaging에 둔다 (ADR-0006) | 명세 §3 | 아키텍처 | TODO |
 | REQ-ARCH-21 | 단일 Gradle 프로젝트, bootJar 하나. 실행 단위 app-server(상시), app-sender(상시), app-batch(cron)는 진입 클래스(`-Dloader.main`)로 고른다. 계층은 패키지로 나누고 ArchUnit으로 지킨다 (ADR-0007) | 명세 §3 | 수동 | TODO |
@@ -128,8 +128,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-06 | `RestClient`는 빈으로 노출하지 않고 client 설정 안에서 만들어 포트 구현에 넘긴다 | 명세 §5.2 | 수동 | TODO |
 | REQ-BASE-07 | `@EnableScheduling`은 app-server에만 둔다. app-batch에서 폴링 스케줄러가 돌지 않는다 | 명세 §5.2 | 통합 | TODO |
 | REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다 | 명세 §5.3 | 단위 | TODO |
-| REQ-BASE-09 | `Clock` 빈은 하나, 기준 시간대는 Asia/Seoul | 명세 §5.4 | 단위 | TODO |
-| REQ-BASE-10 | 공통 예외는 `BayesException(ErrorCode)`. `ErrorCode`는 코드와 내부용 메시지만 가진다 | 명세 §6.1 | 단위 | TODO |
+| REQ-BASE-09 | `Clock` 빈은 하나, 기준 시간대는 Asia/Seoul | 명세 §5.4 | 단위 | DONE |
+| REQ-BASE-10 | 공통 예외는 `BayesException(ErrorCode)`. `ErrorCode`는 코드와 내부용 메시지만 가진다 | 명세 §6.1 | 단위 | DONE |
 | REQ-BASE-11 | 외부 오류는 client가 `ExternalSourceException(source, retryable, retryAfter)`로 바꿔 올린다. retryAfter는 상대가 알려준 경우만 | 명세 §6.1, §6.2 | 계약 | TODO |
 | REQ-BASE-12 | DART status 010, 011 → EXTERNAL_AUTH_FAILED, retryable false | 명세 §6.2 | 계약 | TODO |
 | REQ-BASE-13 | DART status 020 → EXTERNAL_RATE_LIMITED, retryable false | 명세 §6.2 | 계약 | TODO |
@@ -319,10 +319,10 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-DIS-01 | SHORT 문구: "※ 과거 통계와 공시 사실이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다." | 기획 §4 F8, 명세 v1 §9.4, 충돌 결정 | 단위 | TODO |
+| REQ-DIS-01 | SHORT 문구: "※ 과거 통계와 공시 사실이며 투자 권유가 아닙니다. 투자 판단과 책임은 본인에게 있습니다." | 기획 §4 F8, 명세 v1 §9.4, 충돌 결정 | 단위 | DONE |
 | REQ-DIS-02 | LONG 문구는 웹 하단과 `/disclaimer` 페이지에 쓴다 (OQ-14) | 명세 §12.1 | 수동 | TODO |
-| REQ-DIS-03 | 통계 고지 문구 `Disclaimer.STAT_NOTICE`: "과거 결과는 미래 수익을 보장하지 않습니다" | 명세 v1 §9.4, 명세 §12.1 | 단위 | TODO |
-| REQ-DIS-04 | 면책과 고지 문구는 common의 `Disclaimer` 상수 한 곳에서 관리하고 문장을 복사하지 않는다 | 명세 §12.1 | 단위 | TODO |
+| REQ-DIS-03 | 통계 고지 문구 `Disclaimer.STAT_NOTICE`: "과거 결과는 미래 수익을 보장하지 않습니다" | 명세 v1 §9.4, 명세 §12.1 | 단위 | DONE |
+| REQ-DIS-04 | 면책과 고지 문구는 common의 `Disclaimer` 상수 한 곳에서 관리하고 문장을 복사하지 않는다 | 명세 §12.1 | 단위 | DONE |
 | REQ-DIS-05 | 채널과 개인 공시 알림 메시지는 SHORT로 끝난다. `/start`, `/help`, 오류 안내, 관리자 봇 알림은 대상이 아니다 | 명세 §12.1 | 단위 | TODO |
 | REQ-DIS-06 | 웹 모든 페이지 푸터에 SHORT와 `/disclaimer` 링크 | 명세 §12.1 | 통합 | TODO |
 | REQ-DIS-07 | 통계 블록 바로 아래 `Disclaimer.STAT_NOTICE`를 붙인다(메시지, 웹) | 명세 §12.1 | 단위 | TODO |
