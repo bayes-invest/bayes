@@ -7,7 +7,12 @@ description: |
 allowed-tools: Bash(./gradlew *), Bash(harness/scripts/*), Read, Grep
 model: sonnet
 effort: medium
+context: fork
+background: false
 ---
+
+<!-- 별도 컨텍스트에서 돌고 보고만 돌려준다. Gradle 로그가 메인 대화를 채우지 않게 한다 (#8).
+     사용자 확인이 필요 없는 스킬이라 fork해도 흐름이 끊기지 않는다. 대화형 스킬은 fork하지 않는다. -->
 
 # 테스트 실행
 

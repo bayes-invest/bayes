@@ -94,7 +94,8 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-bash.sh\"",
-            "timeout": 5
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       },
@@ -104,7 +105,8 @@
           {
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/pre-file.sh\"",
-            "timeout": 5
+            "timeout": 10,
+            "onFailure": "block"
           }
         ]
       }
