@@ -1,7 +1,7 @@
 ---
 description: 웹 모듈(컨트롤러, 화면용 View, 템플릿) 작성 규칙
 paths:
-  - "modules/module-web/**"
+  - "src/main/java/bayes/module/web/**"
 ---
 
 # Web

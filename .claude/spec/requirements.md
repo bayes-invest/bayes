@@ -102,18 +102,19 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-ARCH-06 | client끼리 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
 | REQ-ARCH-07 | client, persistence, messaging은 modules를 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
 | REQ-ARCH-08 | common은 다른 bayes 모듈을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | TODO |
-| REQ-ARCH-09 | 루트 패키지는 `com.bayes` 아래 common, domain, persistence, messaging, `client.<이름>`, `<모듈이름>`, `app.<이름>` (ADR-0002, ADR-0006) | 명세 §4.3 | 아키텍처 | TODO |
+| REQ-ARCH-09 | 루트 패키지는 `bayes` 아래 common, domain, persistence, messaging, `client.<이름>`, `module.<이름>`, `app.<이름>` (ADR-0002, ADR-0006, ADR-0007) | 명세 §4.3 | 아키텍처 | TODO |
 | REQ-ARCH-10 | 기능 모듈 내부 패키지는 service, scheduler, listener, dto, config | 명세 §4.3 | 수동 | TODO |
 | REQ-ARCH-11 | 스케줄러와 리스너에는 비즈니스 로직을 두지 않고 서비스 호출만 한다 | 명세 §4.3 | 수동 | TODO |
-| REQ-ARCH-12 | module-\*의 빌드 파일에 client, persistence, messaging 의존을 넣지 않는다 | 명세 §4.4 | 아키텍처 | TODO |
+| REQ-ARCH-12 | module-\*의 빌드 파일에 client, persistence, messaging 의존을 넣지 않는다. 단일 프로젝트라 모듈 빌드 파일이 없다 (ADR-0007) | 명세 §4.4 | 아키텍처 | 폐기 |
 | REQ-ARCH-13 | ArchUnit 규칙은 일부러 위반하는 클래스로 실제 실패하는지 확인한다 | 명세 §4.4 | 아키텍처 | TODO |
 | REQ-ARCH-14 | 모듈이 생기면 ArchUnit 규칙의 `allowEmptyShould`를 지운다 | 명세 §4.4 | 아키텍처 | TODO |
 | REQ-ARCH-15 | 인자 없는 `now()`를 부르지 않고 주입한 `Clock`으로만 시각을 얻는다 | 명세 §7.1 | 아키텍처 | TODO |
 | REQ-ARCH-16 | Spring Boot 4.x 최신 부 버전을 쓰고 버전은 `libs.versions.toml` 한 곳에서 고정한다 (ADR-0001) | 명세 §4.1 | 수동 | TODO |
-| REQ-ARCH-17 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-sender(상시), app-batch(cron) 세 bootJar (ADR-0005) | 명세 §3 | 수동 | TODO |
+| REQ-ARCH-17 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-sender(상시), app-batch(cron) 세 bootJar (ADR-0005) → REQ-ARCH-21 | 명세 §3 | 수동 | 폐기 |
 | REQ-ARCH-18 | persistence와 messaging은 서로 참조하지 않는다 (ADR-0006) | 명세 §4.2 | 아키텍처 | TODO |
 | REQ-ARCH-19 | Redis 포트 구현은 persistence에 둔다 (ADR-0006) | 명세 §3 | 아키텍처 | TODO |
 | REQ-ARCH-20 | Kafka 어댑터, Avro 스키마와 변환, DLT 설정은 messaging에 둔다 (ADR-0006) | 명세 §3 | 아키텍처 | TODO |
+| REQ-ARCH-21 | 단일 Gradle 프로젝트, bootJar 하나. 실행 단위 app-server(상시), app-sender(상시), app-batch(cron)는 진입 클래스(`-Dloader.main`)로 고른다. 계층은 패키지로 나누고 ArchUnit으로 지킨다 (ADR-0007) | 명세 §3 | 수동 | TODO |
 
 ### BASE 골격 공통 기반 (의존성 주입, 예외, 이벤트, 설정, 로깅)
 
@@ -157,7 +158,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-36 | 설정은 `@Validated` `@ConfigurationProperties` record. 필수 키가 없거나 값이 틀리면 기동이 실패한다 | 명세 §6.3, §7.1 | 통합 | TODO |
 | REQ-BASE-37 | 관리자 알림(`AdminAlert`) 실패는 예외로 올리지 않고 WARN으로만 남긴다 | 명세 §6.5 | 단위 | TODO |
 | REQ-BASE-38 | 같은 제목의 관리자 알림은 10분(설정값)에 한 번만 보낸다 | 명세 §6.5 | 단위 | TODO |
-| REQ-BASE-39 | 모듈 간 이벤트 record는 `com.bayes.domain.event`에 두고 식별자만 담는다 (ADR-0003) | 명세 §7.2 | 아키텍처 | TODO |
+| REQ-BASE-39 | 모듈 간 이벤트 record는 `bayes.domain.event`에 두고 식별자만 담는다 (ADR-0003) | 명세 §7.2 | 아키텍처 | TODO |
 | REQ-BASE-40 | 이벤트는 `@Async` + `@TransactionalEventListener(AFTER_COMMIT)`으로 받는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
 | REQ-BASE-41 | 이벤트 발행은 트랜잭션 안에서 한다. `fallbackExecution`을 켜지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
 | REQ-BASE-42 | 리스너는 멱등이다. 서비스가 처리 단계를 확인해 이미 지난 단계면 아무것도 하지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
@@ -307,7 +308,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-SUM-07 | 출력 숫자가 확정 값에 없으면 폴백하고 로그를 남긴다 | 명세 §12 | 단위 | TODO |
 | REQ-SUM-08 | 숫자 비교 전 단위를 정규화한다(쉼표, 억, 조, 만, %) (OQ-15) | 명세 §12 | 단위 | TODO |
 | REQ-SUM-09 | LLM 응답 대기는 5초에서 끊고, 넘으면 폴백 문장으로 발송 경로를 잇는다 | 명세 §12, 충돌 결정 | 단위 | TODO |
-| REQ-SUM-10 | 유형별 폴백 템플릿은 `module-summary/src/main/resources/templates/fallback.yml` | 명세 §12 | 단위 | TODO |
+| REQ-SUM-10 | 유형별 폴백 템플릿은 `src/main/resources/templates/fallback.yml` | 명세 §12 | 단위 | TODO |
 | REQ-SUM-11 | 월 토큰 사용량을 Redis 카운터(`llm:cost:{yyyyMM}`)에 더한다 | 명세 §12 | 단위 | TODO |
 | REQ-SUM-12 | 월 사용량이 설정 한도를 넘으면 client가 서킷을 열어 폴백만 쓴다 | 명세 §12 | 단위 | TODO |
 | REQ-SUM-13 | 모델은 Spring AI `ChatClient` 설정으로 바꾼다 | 명세 §12 | 수동 | TODO |
@@ -435,7 +436,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-DB-01 | PostgreSQL 16, Flyway. 마이그레이션은 `persistence/src/main/resources/db/migration/` (ADR-0002) | 명세 §16 | 저장소 | TODO |
+| REQ-DB-01 | PostgreSQL 16, Flyway. 마이그레이션은 `src/main/resources/db/migration/` (ADR-0002, ADR-0007) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-02 | 시각 컬럼은 `timestamptz`, 애플리케이션에서 KST로 바꾼다 | 명세 §16 | 저장소 | TODO |
 | REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 통계, V5 분류 뷰, V6 요약, V7 발송 | 명세 §16 | 수동 | TODO |
 | REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | TODO |
@@ -503,17 +504,17 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
 | REQ-TEST-01 | 단위 테스트는 Spring 컨텍스트 없이 각 모듈 `src/test`에 둔다 | 명세 §7.6 | 수동 | TODO |
-| REQ-TEST-02 | 골든 테스트는 실제 공시 응답 스냅샷으로 `module-classifier/src/test/resources/golden/`에 둔다 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-02 | 골든 테스트는 실제 공시 응답 스냅샷으로 `src/test/resources/golden/`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-03 | 모든 client는 녹화한 실제 응답(인증 값 제거)으로 WireMock 계약 테스트를 `src/test`에 둔다 | 명세 §7.6 | 계약 | TODO |
-| REQ-TEST-04 | 아키텍처 테스트는 테스트 전용 모듈 `architecture-test/src/test`에 둔다 (ADR-0006) | 명세 §7.6 | 수동 | TODO |
-| REQ-TEST-05 | 저장소 테스트는 Testcontainers PostgreSQL, Redis로 `persistence/src/integrationTest`에 둔다. H2 금지 | 명세 §7.6 | 수동 | TODO |
-| REQ-TEST-06 | 통합 테스트는 Testcontainers(PostgreSQL, Redis, Kafka, Schema Registry) + WireMock으로 `app-server/src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
-| REQ-TEST-07 | 배치 테스트는 spring-batch-test + Testcontainers로 `app-batch/src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-04 | 아키텍처 테스트는 `src/test/java/bayes/architecture`에 둔다 (ADR-0007) | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-05 | 저장소 테스트는 Testcontainers PostgreSQL, Redis로 `src/integrationTest`에 둔다. H2 금지 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-06 | 통합 테스트는 Testcontainers(PostgreSQL, Redis, Kafka, Schema Registry) + WireMock으로 `src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-07 | 배치 테스트는 spring-batch-test + Testcontainers로 `src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-08 | 교차검증은 `research/tests`의 pytest로 하고 빌드에 넣지 않는다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-09 | `./gradlew test`는 도커 없이, `./gradlew integrationTest`는 도커가 있어야 돈다 | 명세 §4.1 | 수동 | TODO |
 | REQ-TEST-10 | 명세 임계값은 바로 위와 아래를 모두 테스트한다 | 명세 §7.6 | 수동 | TODO |
 | REQ-TEST-11 | 실제 LLM 호출 테스트는 기본 빌드에서 뺀다 | 명세 §7.6 | 수동 | TODO |
-| REQ-TEST-12 | 발송 통합 테스트는 Testcontainers(Kafka, Schema Registry, PostgreSQL, Redis) + WireMock으로 `app-sender/src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
+| REQ-TEST-12 | 발송 통합 테스트는 Testcontainers(Kafka, Schema Registry, PostgreSQL, Redis) + WireMock으로 `src/integrationTest`에 둔다 | 명세 §7.6 | 수동 | TODO |
 
 ### CI CI, 배포
 
