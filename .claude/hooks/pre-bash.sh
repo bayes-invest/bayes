@@ -65,6 +65,11 @@ has 'find .*-delete|xargs .*rm' && decide ask dangerous "$SHORT" "find/xargs를 
 has 'git push .*[[:space:]]\+[a-z0-9]|git push .*(--force|-f( |$))|git push .*:(main|develop)( |$)' \
   && decide ask dangerous "$SHORT" "force push 또는 main/develop 직접 푸시로 보입니다. 서버 브랜치 보호가 최종 방어선이지만 먼저 확인합니다."
 has 'git clean' && decide ask dangerous "$SHORT" "git clean은 추적되지 않는 파일을 지웁니다."
+# 빠른 통과에서 뺀 옵션을 여기서 실제로 확인한다 (#8). allow의 git diff*, git log*, git fetch*가
+# 이 옵션까지 확인 없이 실행하기 때문이다. 앞부분만 써도 git이 받아 주므로 앞부분으로 거른다.
+#   --output: 파일 쓰기 / --upload-pack: 셸 명령 실행 / --ext-diff: 외부 diff 명령 실행 / --no-index: 저장소 밖 파일 읽기
+has '(^|[;&|[:space:]])git( +[^;&|]*)? +--(ou|upl|ext|no-i)' \
+  && decide ask dangerous "$SHORT" "파일을 쓰거나 외부 명령을 실행하는 git 옵션(--output, --upload-pack, --ext-diff, --no-index)입니다."
 has 'flyway ?(clean|repair)' && decide ask dangerous "$SHORT" "Flyway 파괴적 태스크(clean/repair)입니다."
 
 # 쓰기 연산의 "대상"으로 경로가 올 때만 확인한다 (verify-fast.sh 2>&1 처럼 실행만 하는 '>'는 통과)
@@ -75,7 +80,11 @@ writes_to() { grep -qE "${WRITE_OPS}[^|;&]*($1)" <<<"$CMD"; }
 # 쓰기 연산 바로 뒤에 마이그레이션 경로가 올 때만 확인한다.
 writes_to 'db/migration' && decide ask migration "$SHORT" "적용된 마이그레이션은 불변입니다. 새 버전 파일로 추가하세요."
 # 폴더로 먼저 들어간 뒤 상대 경로로 쓰는 경우 (cd .../db/migration && sed -i ... V1__x.sql)
-if grep -qE '(^|[;&|[:space:]])(cd|pushd) +[^;&|]*db/migration' <<<"$CMD" && grep -qE "$WRITE_OPS" <<<"$CMD"; then
+# 2>/dev/null, 2>&1은 쓰기가 아니므로 빼고 본다. 역슬래시 경로도 받는다.
+# 한계: 같은 명령 안의 cd만 본다. 이전 호출에서 cd한 위치에서 쓰는 경우, cd 뒤 다른 폴더로 나가서 쓰는 경우는
+# 구분하지 못한다. 파일 편집은 pre-file.sh가 막고, 운영에서는 Flyway 체크섬이 마지막에 잡는다.
+if grep -qE '(^|[;&|[:space:]])(cd|pushd) +[^;&|]*db[/\\]migration' <<<"$CMD" \
+   && grep -qE "$WRITE_OPS" <<<"$(sed -E 's/[0-9]?>(&[0-9]|[[:space:]]*\/dev\/null)//g' <<<"$CMD")"; then
   decide ask migration "$SHORT" "마이그레이션 폴더에서 쓰기 명령을 실행합니다. 적용된 마이그레이션은 불변입니다. 새 버전 파일로 추가하세요."
 fi
 

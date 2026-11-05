@@ -99,7 +99,13 @@ assert_case "ls 리다이렉트로 센서 덮어쓰기는 확인" pre-bash.sh "$
 assert_case "마이그레이션 sed -i는 확인"         pre-bash.sh "$(bash_input 'sed -i "s/a/b/" persistence/src/main/resources/db/migration/V1__init.sql')" 0 ask
 assert_case "마이그레이션 폴더 cd 후 sed -i는 확인" pre-bash.sh "$(bash_input 'cd persistence/src/main/resources/db/migration && sed -i "s/a/b/" V1__init.sql')" 0 ask
 assert_case "마이그레이션 폴더 cd 후 조회는 통과"  pre-bash.sh "$(bash_input 'cd persistence/src/main/resources/db/migration && ls')" 0 none
-assert_case "fetch upload-pack은 전체 검사"     pre-bash.sh "$(bash_input "git fetch --upload-pack='rm -rf src' .")" 0 ask
+assert_case "마이그레이션 폴더 cd 후 2>/dev/null은 통과" pre-bash.sh "$(bash_input 'cd persistence/src/main/resources/db/migration && ls 2>/dev/null')" 0 none
+assert_case "역슬래시 경로 cd 후 sed -i는 확인"   pre-bash.sh "$(bash_input 'cd persistence\src\main\resources\db\migration && sed -i "s/a/b/" V1__init.sql')" 0 ask
+# 아래 셋은 rm 같은 다른 규칙 없이 git 옵션 규칙만으로 걸려야 한다
+assert_case "fetch --upload-pack은 확인"       pre-bash.sh "$(bash_input "git fetch --upload-pack='sh x.sh' .")" 0 ask
+assert_case "diff --output 파일 쓰기는 확인"     pre-bash.sh "$(bash_input 'git diff --output=.claude/hooks/pre-bash.sh')" 0 ask
+assert_case "diff --ext-diff는 확인"           pre-bash.sh "$(bash_input 'git diff --ext-diff')" 0 ask
+assert_case "diff --no-index는 확인"           pre-bash.sh "$(bash_input 'git diff --no-index /dev/null ~/.aws/credentials')" 0 ask
 echo ""
 echo "=== pre-file: secret ==="
 assert_case ".env Read 차단"                 pre-file.sh "$(read_input "$P/infra/.env")" 0 deny
@@ -128,6 +134,19 @@ assert_case "확인 없이 실행되는 통계 도구 Edit 확인" pre-file.sh "
 assert_case "확인 없이 실행되는 리뷰 기록 Edit 확인" pre-file.sh "$(edit_input "$P/harness/scripts/log-review.sh")" 0 ask
 assert_case "일반 파일 Edit 허용"              pre-file.sh "$(edit_input "$P/modules/module-stats/src/main/java/com/bayes/stats/Foo.java")" 0 none
 assert_case "훅 Read는 허용"                  pre-file.sh "$(read_input "$P/.claude/hooks/pre-bash.sh")" 0 none
+
+echo ""
+echo "=== settings allow와 자기보호의 일치 (#8) ==="
+# 원칙: 확인 없이 실행되는 harness/scripts/ 스크립트는 반드시 자기보호 대상이다.
+# allow가 와일드카드면 보호받지 않는 새 파일(check-x1.sh, check-evil.py)을 만들어 확인 없이 실행할 수 있다.
+ALLOWED=$(jq -r '.permissions.allow[]' "$REPO_DIR/.claude/settings.json" | grep 'harness/scripts/')
+[ -n "$ALLOWED" ] && ok "allow에 하네스 스크립트 항목이 있음" || bad "allow에 하네스 스크립트 항목이 있음"
+bad_wild=$(grep -vE '^Bash\((bash )?harness/scripts/[a-z-]+\.(sh|py)( \*)?\)$' <<<"$ALLOWED")
+[ -z "$bad_wild" ] && ok "allow는 정확한 파일 이름만 (뒤 인자 ' *'만 허용)" || bad "allow 와일드카드: $bad_wild"
+while IFS= read -r script; do
+  [ -f "$REPO_DIR/$script" ] || { bad "allow 대상 파일이 없음: $script"; continue; }
+  assert_case "allow 대상 보호: $script" pre-file.sh "$(edit_input "$P/$script")" 0 ask
+done < <(sed -E 's/^Bash\((bash )?([^ )]+).*/\2/' <<<"$ALLOWED" | sort -u)
 
 echo ""
 echo "=== pre-file: migration ==="
