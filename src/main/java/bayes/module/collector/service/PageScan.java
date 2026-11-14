@@ -14,6 +14,10 @@ public class PageScan {
     private int pagesRead;
     private int consecutiveAllSeen;
 
+    public static PageScan fullSweep() {
+        throw new UnsupportedOperationException();
+    }
+
     public PageStep next(DisclosurePage page, Set<String> unseenRceptNos) {
         List<RawDisclosure> rows = page.rows();
         if (rows.isEmpty()) {

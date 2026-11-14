@@ -173,4 +173,74 @@ class PageScanTest {
             assertThat(scan.next(new DisclosurePage(1, 2, rows), 전부_신규(rows)).hasNext()).isTrue();
         }
     }
+
+    @Nested
+    @DisplayName("안전망으로 목록 전체를 읽을 때")
+    @Tag("REQ-COL-32")
+    class FullSweep {
+
+        private static final int SWEEP_TOTAL_PAGES = 8;
+
+        private final PageScan sweep = PageScan.fullSweep();
+
+        private static DisclosurePage sweepPage(int pageNo) {
+            return new DisclosurePage(pageNo, SWEEP_TOTAL_PAGES, 신규_코스피_한_페이지(pageNo));
+        }
+
+        @Test
+        void 전부_본_페이지가_연속_두_번이어도_계속_읽는다() {
+            // when
+            sweep.next(sweepPage(1), Set.of());
+            PageStep second = sweep.next(sweepPage(2), Set.of());
+
+            // then
+            assertThat(second.hasNext()).isTrue();
+        }
+
+        @Test
+        void 다섯_페이지를_넘어도_계속_읽는다() {
+            // given
+            for (int pageNo = 1; pageNo <= 5; pageNo++) {
+                sweep.next(sweepPage(pageNo), Set.of());
+            }
+
+            // when
+            PageStep sixth = sweep.next(sweepPage(6), Set.of());
+
+            // then
+            assertThat(sixth.hasNext()).isTrue();
+        }
+
+        @Test
+        void 마지막_페이지에서_멈춘다() {
+            // given
+            for (int pageNo = 1; pageNo < SWEEP_TOTAL_PAGES; pageNo++) {
+                sweep.next(sweepPage(pageNo), Set.of());
+            }
+
+            // when
+            PageStep last = sweep.next(sweepPage(SWEEP_TOTAL_PAGES), Set.of());
+
+            // then
+            assertThat(last.hasNext()).isFalse();
+        }
+
+        @Test
+        void 빈_페이지면_멈춘다() {
+            // when & then
+            assertThat(sweep.next(new DisclosurePage(1, 0, List.of()), Set.of()).hasNext()).isFalse();
+        }
+
+        @Test
+        void 처음_본_상장사_행만_등록_대상이다() {
+            // given
+            List<RawDisclosure> rows = List.of(코스피("1"), 코넥스("2"), 코스닥("3"));
+
+            // when
+            PageStep step = sweep.next(new DisclosurePage(1, SWEEP_TOTAL_PAGES, rows), Set.of("1", "2"));
+
+            // then
+            assertThat(step.toRegister()).extracting(RawDisclosure::rceptNo).containsExactly("1");
+        }
+    }
 }

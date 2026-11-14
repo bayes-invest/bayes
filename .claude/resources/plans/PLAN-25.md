@@ -72,7 +72,7 @@
 
 ## 검증
 
-> 먼저 테스트 확인: 아직
+> 먼저 테스트 확인: 완료 (2026-11-14)
 
 | REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
 |---|---|---|---|---|
@@ -86,3 +86,9 @@
 | REQ-COL-14, 15, 17, BASE-04, 05, 07 | 통합 | 나중 | `src/integrationTest/java/bayes/module/collector/CollectRoundIntegrationTest.java` | WireMock DART + Testcontainers: 회차 두 번 → 저장과 이벤트 한 번 / 회차 두 개 동시 실행 → 이벤트 한 번 / ShedLock 잠금 중이면 회차가 돌지 않음 / app-server 컨텍스트에만 스케줄링, app-batch에는 수집 스케줄러 없음 |
 
 ## Deviation Log
+- 뼈대: `domain/disclosure/{Disclosure, ProcessingStage}.java`, `domain/disclosure/port/{DisclosureRepository, SeenFilter}.java`, `domain/event/DisclosureCollectedEvent.java`, `domain/notify/AlertLevel.java`, `domain/notify/port/AdminAlert.java`, `module/collector/config/CollectorRoundProperties.java`, `module/collector/dto/{RoundPlan, RoundTarget, CollectResult}.java`, `module/collector/service/{RoundPlanner, CollectRoundService}.java`, `PageScan.fullSweep()`
+- 설정: 회차 상한, 안전망 간격, 안전망 상한은 `CollectorPollProperties`에 더하지 않고 새 `CollectorRoundProperties`(`collector.round`)로 뒀다 - 이유: #19의 주기 설정과 픽스처, 먼저 테스트를 건드리지 않는다
+- 의존성: 뼈대 컴파일을 위해 `spring-tx`만 먼저 추가했다. JDBC, JPA, Flyway, Redis 스타터는 구현에서 추가한다(자동 구성이 기존 기동 테스트를 바꾸므로)
+- `CollectResult.failure`는 `Optional<CollectFailureReaction>`
+- 본 것 표시 범위: 저장했거나 이미 있거나 비상장인 행 모두. 비상장 행을 표시하지 않으면 늘 신규로 보여 REQ-COL-12 종료 판정이 서지 않는다. 저장 중 예외는 회차 밖으로 던지고 그 행은 표시하지 않는다
+- 아키텍처 규칙(사용자 승인 2026-11-14): `Disclosure`의 Lombok `@Getter`, `@NoArgsConstructor`가 바이트코드에 `@lombok.Generated`를 남겨 REQ-ARCH-04 규칙이 실패했다. domain 순수성 규칙의 허용 패키지에 `lombok..`을 더했다(#14에서 확인받은 규칙 파일 한 줄). Lombok은 컴파일 때만 쓰여 실행 시 의존이 없다. `domain.md`, REQ-ARCH-04 문구도 함께 고쳤다
