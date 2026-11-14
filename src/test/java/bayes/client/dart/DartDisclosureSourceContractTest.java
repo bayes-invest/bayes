@@ -86,6 +86,10 @@ class DartDisclosureSourceContractTest {
         return new ClassPathResource("dart/list/synthetic-ok-page1.json").getContentAsString(StandardCharsets.UTF_8);
     }
 
+    private static String 녹화_응답(String fileName) throws IOException {
+        return new ClassPathResource("dart/list/" + fileName).getContentAsString(StandardCharsets.UTF_8);
+    }
+
     private void 응답한다(int httpStatus, String body) {
         wireMock.stubFor(get(urlPathEqualTo(LIST_PATH)).willReturn(aResponse()
                 .withStatus(httpStatus)
@@ -199,6 +203,85 @@ class DartDisclosureSourceContractTest {
             assertThat(page.rows()).filteredOn(RawDisclosure::isListed)
                     .extracting(RawDisclosure::rceptNo)
                     .containsExactly("20261105000001", "20261105000002");
+        }
+    }
+
+    @Nested
+    @DisplayName("녹화한 실제 응답(2026-11-13, 2026-01-01 녹화)을 받으면")
+    class Recorded {
+
+        @Test
+        @Tag("REQ-COL-01")
+        @Tag("REQ-COL-07")
+        void 정상_응답의_페이지와_행을_도메인_타입으로_바꾼다() throws IOException {
+            // given
+            응답한다(200, 녹화_응답("ok-page1.json"));
+
+            // when
+            DisclosurePage page = source.fetchPage(DATE, 1);
+
+            // then
+            RawDisclosure first = page.rows().get(0);
+            assertSoftly(s -> {
+                s.assertThat(page.pageNo()).isEqualTo(1);
+                s.assertThat(page.totalPage()).isEqualTo(18);
+                s.assertThat(page.rows()).hasSize(100);
+                s.assertThat(first.rceptNo()).isEqualTo("20261113802072");
+                s.assertThat(first.corpCode()).isEqualTo("00459871");
+                s.assertThat(first.corpName()).isEqualTo("농심홀딩스");
+                s.assertThat(first.stockCode()).isEqualTo("072710");
+                s.assertThat(first.corpCls()).isEqualTo("Y");
+                s.assertThat(first.reportNm()).startsWith("[기재정정]감사보고서제출(자회사의 주요경영사항)");
+                s.assertThat(first.flrNm()).isEqualTo("농심홀딩스");
+                s.assertThat(first.rceptDt()).isEqualTo(LocalDate.of(2026, 11, 13));
+                s.assertThat(first.rm()).isEqualTo("유");
+            });
+        }
+
+        @Test
+        @Tag("REQ-COL-07")
+        void 비상장_행이_섞여도_코스피와_코스닥_75건만_상장으로_판정된다() throws IOException {
+            // given
+            응답한다(200, 녹화_응답("ok-page1.json"));
+
+            // when
+            DisclosurePage page = source.fetchPage(DATE, 1);
+
+            // then
+            assertThat(page.rows()).filteredOn(RawDisclosure::isListed).hasSize(75);
+        }
+
+        @Test
+        @Tag("REQ-COL-19")
+        void 데이터_없음_응답은_빈_페이지가_된다() throws IOException {
+            // given
+            응답한다(200, 녹화_응답("no-data-013.json"));
+
+            // when
+            DisclosurePage page = source.fetchPage(DATE, 1);
+
+            // then
+            assertThat(page.rows()).isEmpty();
+        }
+
+        @Test
+        @Tag("REQ-BASE-11")
+        @Tag("REQ-BASE-12")
+        void 인증_실패_응답은_재시도하지_않는_인증_실패로_던진다() throws IOException {
+            // given
+            응답한다(200, 녹화_응답("auth-010.json"));
+
+            // when
+            ExternalSourceException e = 실패를_받는다();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(e.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_AUTH_FAILED);
+                s.assertThat(e.getSource()).isEqualTo(ExternalSource.DART);
+                s.assertThat(e.isRetryable()).isFalse();
+                s.assertThat(e.getExternalStatus()).contains("010");
+            });
+            호출_횟수를_확인한다(1);
         }
     }
 

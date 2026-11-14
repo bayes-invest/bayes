@@ -130,12 +130,12 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다 | 명세 §5.3 | 단위 | TODO |
 | REQ-BASE-09 | `Clock` 빈은 하나, 기준 시간대는 Asia/Seoul | 명세 §5.4 | 단위 | DONE |
 | REQ-BASE-10 | 공통 예외는 `BayesException(ErrorCode)`. `ErrorCode`는 코드와 내부용 메시지만 가진다 | 명세 §6.1 | 단위 | DONE |
-| REQ-BASE-11 | 외부 오류는 client가 `ExternalSourceException(source, retryable, retryAfter)`로 바꿔 올린다. retryAfter는 상대가 알려준 경우만 | 명세 §6.1, §6.2 | 계약 | WIP |
-| REQ-BASE-12 | DART status 010, 011 → EXTERNAL_AUTH_FAILED, retryable false | 명세 §6.2 | 계약 | WIP |
-| REQ-BASE-13 | DART status 020 → EXTERNAL_RATE_LIMITED, retryable false | 명세 §6.2 | 계약 | WIP |
-| REQ-BASE-14 | DART status 800 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | WIP |
-| REQ-BASE-15 | 타임아웃, 5xx, 연결 실패 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | WIP |
-| REQ-BASE-16 | 응답 역직렬화 실패 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | WIP |
+| REQ-BASE-11 | 외부 오류는 client가 `ExternalSourceException(source, retryable, retryAfter)`로 바꿔 올린다. retryAfter는 상대가 알려준 경우만 | 명세 §6.1, §6.2 | 계약 | DONE |
+| REQ-BASE-12 | DART status 010, 011 → EXTERNAL_AUTH_FAILED, retryable false | 명세 §6.2 | 계약 | DONE |
+| REQ-BASE-13 | DART status 020 → EXTERNAL_RATE_LIMITED, retryable false | 명세 §6.2 | 계약 | DONE |
+| REQ-BASE-14 | DART status 800 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | DONE |
+| REQ-BASE-15 | 타임아웃, 5xx, 연결 실패 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | DONE |
+| REQ-BASE-16 | 응답 역직렬화 실패 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-17 | 텔레그램 429 → EXTERNAL_RATE_LIMITED, retryable true, retryAfter = 응답의 `retry_after` | 명세 §6.2 | 계약 | TODO |
 | REQ-BASE-18 | 텔레그램 403 → RECIPIENT_BLOCKED, retryable false | 명세 §6.2 | 계약 | TODO |
 | REQ-BASE-19 | 텔레그램 400 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | TODO |
@@ -179,7 +179,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-COL-01 | OpenDART `list.json`의 당일(KST) 목록을 `sort=date`, `sort_mth=desc`, `page_count=100`으로 읽는다 | 기획 §4 F1, 명세 §8 | 계약 | WIP |
+| REQ-COL-01 | OpenDART `list.json`의 당일(KST) 목록을 `sort=date`, `sort_mth=desc`, `page_count=100`으로 읽는다 | 기획 §4 F1, 명세 §8 | 계약 | DONE |
 | REQ-COL-02 | 평일 07:00 이상 20:00 미만은 60초 주기 | 명세 §8.2 | 단위 | DONE |
 | REQ-COL-03 | 평일 그 밖의 시간은 10분 주기 | 명세 §8.2 | 단위 | DONE |
 | REQ-COL-04 | 토, 일은 30분 주기 | 명세 §8.2 | 단위 | DONE |
@@ -197,7 +197,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-16 | 수집 시 `first_seen_at`(Clock)과 `processing_stage = COLLECTED`를 기록한다 | 명세 §8.1 | 단위 | TODO |
 | REQ-COL-17 | ShedLock으로 인스턴스가 둘이어도 폴링은 한 번만 돈다 | 명세 §8.2 | 통합 | TODO |
 | REQ-COL-18 | 회차 시간 상한(기본 45초, 설정값)을 넘으면 남은 페이지는 다음 회차로 미룬다. `lockAtMostFor`는 상한보다 길다 | 명세 §8.2 | 단위 | TODO |
-| REQ-COL-19 | DART status 013은 빈 목록으로 보고 정상 종료한다 | 명세 §8.3 | 계약 | WIP |
+| REQ-COL-19 | DART status 013은 빈 목록으로 보고 정상 종료한다 | 명세 §8.3 | 계약 | DONE |
 | REQ-COL-20 | DART status 020이면 회차를 중단하고 다음 주기를 10분으로 늘리고 관리자 알림 | 명세 §8.3 | 단위 | WIP |
 | REQ-COL-21 | DART status 010, 011이면 즉시 관리자 알림 후 수집을 중단한다 | 명세 §8.3 | 단위 | WIP |
 | REQ-COL-22 | DART status 800이면 5분 후 다시 시도한다 | 명세 §8.3 | 단위 | DONE |
@@ -210,6 +210,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-29 | 백필은 5년치 목록을 일자 단위 청크로 적재하고 `processing_stage = BACKFILLED`로 저장한다 | 명세 §8.6 | 배치 | TODO |
 | REQ-COL-30 | 백필 경로는 이벤트를 발행하지 않는다 | 명세 §5.2, §8.6 | 통합 | TODO |
 | REQ-COL-31 | 수집 지연(`first_seen_at − 실제 게시`)을 Micrometer 타이머로 남긴다 | 명세 §8 | 통합 | TODO |
+| REQ-COL-32 | 평일 07:00 이상 20:00 미만에는 10분(설정값)마다 당일 목록을 마지막 페이지(`total_page`)까지 읽어 앞선 회차가 놓친 공시를 등록한다. 이 회차는 REQ-COL-08의 5페이지 상한과 REQ-COL-12의 본 것 페이지 종료를 적용하지 않는다 (PRE-02 결과 전 안전망) | 사용자 결정 2026-11-14 (#32) | 단위 | TODO |
 
 ### CLS 공시 분류
 
@@ -532,8 +533,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-PRE-01 | OpenDART 일일 호출 한도와 백필, 폴링, 상세 조회 호출 수 추정, `pblntf_ty`로 백필 범위 축소 가능 여부 (1단계 전) | 기획 §10, 명세 §18 | 수동 | TODO |
-| REQ-PRE-02 | `list.json`의 같은 날 안 정렬이 접수 순인지 (1단계 전) | 명세 §18 | 수동 | TODO |
+| REQ-PRE-01 | OpenDART 일일 호출 한도와 백필, 폴링, 상세 조회 호출 수 추정, `pblntf_ty`로 백필 범위 축소 가능 여부 (1단계 전). 결과(2026-11-14, #32): 한도는 하루 약 20,000건(개발가이드 020 설명, 키마다 다를 수 있음). 평일 하루 목록 18페이지(2026-11-13, 1,725건). 실시간 수집 약 1,700~2,500회/일(평일 회차 846회 × 2~3호출), 안전망(REQ-COL-32, 78회 × 약 18페이지) 포함 약 3,100~3,900회/일. 백필 전체 약 22,500회로 하루 한도 초과, `pblntf_ty` B, D, I로 좁히면 하루 5페이지로 약 6,250회. 대상 7개 유형은 B(유상증자, CB, 자사주, 무상증자), D(대량보유), I(주식소각, 공급계약)에 있고 표본 11건이 모두 B, D, I 안에 있었다. 상세 조회 호출 수는 4단계 계획에서 정한다 | 기획 §10, 명세 §18 | 수동 | DONE |
+| REQ-PRE-02 | `list.json`의 같은 날 안 정렬이 접수 순인지 (1단계 전). 중간 결과(2026-11-14, #32): 하루치 1,725건을 18페이지로 받으면 중복, 누락이 없다. 순서는 접수번호 순이 아니다(출처별 앞자리 00, 10, 60, 80, 90 안에서도 역전이 있다). 새 공시가 맨 앞에만 붙는지는 평일 실측이 남았다. REQ-COL-32가 있어 1단계를 막지 않는다 | 명세 §18 | 수동 | TODO |
 | REQ-PRE-03 | KIS 수정주가 범위, 초당 한도, 상장폐지 조회, 토큰 발급 제한, 일자별 상장주식수, 오류 코드 (2단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-04 | 공시서류원본 API가 거래소 공시(공급계약, 주식소각) 원문을 주는지, 유형별 샘플 10건 파싱 가능 여부 (4단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-05 | 주요사항보고서(DS005), 지분공시(DS004) 엔드포인트와 필드명 매핑표 (4단계 전) | 명세 §18 | 수동 | TODO |
