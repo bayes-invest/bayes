@@ -14,12 +14,13 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 @Validated
 @ConfigurationProperties("client.dart")
 public record DartProperties(
         @NotBlank String baseUrl,
-        @NotBlank String apiKey,
+        @NotBlank @Pattern(regexp = "[0-9A-Za-z]{40}", message = "OpenDART 인증키는 영숫자 40자리다") String apiKey,
         @NotNull @DurationMin(millis = 1) Duration connectTimeout,
         @NotNull @DurationMin(millis = 1) Duration readTimeout,
         @NotNull @Valid Retry retry) {

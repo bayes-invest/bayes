@@ -1,7 +1,7 @@
 # [PLAN-25] 수집 회차 서비스와 공시 저장
 
 > 이슈: #25 / 브랜치: feat/25-collect-round-service
-> 요구사항: REQ-COL-10, REQ-COL-11, REQ-COL-13, REQ-COL-14, REQ-COL-15, REQ-COL-16, REQ-COL-17, REQ-COL-18, REQ-COL-24, REQ-COL-32, REQ-COL-33, REQ-COL-34, REQ-BASE-04, REQ-BASE-05, REQ-BASE-07, REQ-BASE-36, REQ-BASE-44, REQ-BASE-45, REQ-DB-01, REQ-DB-02, REQ-DB-04, REQ-DB-07, REQ-DB-08, REQ-DB-20, REQ-DB-21
+> 요구사항: REQ-COL-10, REQ-COL-11, REQ-COL-13, REQ-COL-14, REQ-COL-15, REQ-COL-16, REQ-COL-17, REQ-COL-18, REQ-COL-24, REQ-COL-32, REQ-COL-33, REQ-COL-34, REQ-COL-35, REQ-BASE-04, REQ-BASE-05, REQ-BASE-07, REQ-BASE-36, REQ-BASE-44, REQ-BASE-45, REQ-DB-01, REQ-DB-02, REQ-DB-04, REQ-DB-07, REQ-DB-08, REQ-DB-20, REQ-DB-21
 
 ## 목표
 #19의 부품(주기 정책, 트리거, DART 목록 조회, 페이지 판정, 오류 대응)을 이어 app-server에서 실제로 도는 수집 회차를 만든다. 새 공시를 DB에 한 번만 저장하고 이벤트를 한 번만 발행한다. 저장에 필요한 스키마(V1, V2)와 저장소, Redis 본 것 판정, ShedLock, 안전망(REQ-COL-32), 자정 직후 전날 읽기(REQ-COL-33)를 함께 다룬다.
@@ -114,3 +114,13 @@
 - 나중 테스트: 테스트 사이에 `shedlock` 행을 지우지 않고 만료만 시킨다 - 이유: ShedLock이 한 번 본 잠금 행은 있다고 기억하고 UPDATE만 해서, 행을 지우면 잠금을 얻지 못한다. 운영에서는 행을 지우지 않는다
 - 상태: REQ-DB-20(JPA 연관관계 미사용)은 검증 방법이 "아키텍처"인데 ArchUnit 규칙이 없어 WIP로 남긴다. 지금 코드에 연관관계 애노테이션은 없다
 - 상태: REQ-COL-18의 "`lockAtMostFor`는 상한보다 길다"는 코드에서 `max(상한) + 3분`으로 계산해 성립시키고, 테스트는 회차 시간 상한 쪽만 본다
+
+## 리뷰 반영 (2026-11-14, 사용자 승인)
+- L1 (REQ-COL-17): `lockAtLeastFor`를 0에서 "다음 회차까지의 최소 간격 - 5초"로 바꿨다. 간격은 `PollIntervalPolicy.nextAfter`로 구해 피크 경계 당김(06:55 → 07:00)도 반영한다. `lockAtMostFor`는 `max(긴 쪽 상한, lockAtLeastFor) + 3분`. 이유: 0이면 인스턴스 둘이 엇갈려 한 주기에 두 번 폴링한다. 남는 한계: 020, 010 반응(`PollTrigger.apply`)은 회차를 돈 인스턴스에만 걸린다
+- L2 (REQ-COL-33): 전날 대상을 끝까지 읽었을 때만 직전 회차 날짜를 넘긴다. 실패나 시간 상한으로 못 끝내면 다음 회차에서 다시 읽는다. 앞의 "전날 읽기는 한 번만" 결정을 뒤집는다 - 이유: 한 번의 점검이나 시간 초과로 자정 직전 접수분이 영구히 빠진다
+- L3 (REQ-COL-35 신설): `Disclosure.collect`의 `BayesException`(필수 값 누락)과 저장의 `DataIntegrityViolationException`은 그 행만 건너뛰고 관리자 알림 후 본 것으로 둔다. 그 밖의 `DataAccessException`(연결 장애 등)은 관리자 알림 후 회차 밖으로 던진다. 확인받은 먼저 테스트(저장 실패는 표시하지 않는다)는 일시 오류 쪽 시나리오라 그대로 통과한다. 알림 중복 제거(REQ-BASE-38)는 #34
+- L4 (REQ-COL-18): `CollectorPollSchedulerTest`에 `lockAtMostFor`가 "안전망 상한 + DART 호출 한 번의 최악 70초"보다 긴지 검증을 더했다
+- S1 (보안): 마스킹 인터셉터(REQ-BASE-53)는 요청 로깅을 도입하는 이슈로 넘기고, 그때까지 `application.yml`에서 `org.springframework.web.client`, `org.springframework.http.client`를 INFO, `jdk.httpclient`를 OFF로 고정한다
+- S2 (보안): `DartProperties.apiKey`에 `@Pattern("[0-9A-Za-z]{40}")`. 키에 `{` 같은 문자가 있으면 URI 템플릿 예외 메시지로 키 조각이 새어 나갈 수 있다. 테스트용 가짜 키도 40자리 영숫자로 바꿨다
+- S3 (보안): 로컬호스트 http 허용은 운영에서도 그대로 둔다. 루프백이라 키가 밖으로 나가지 않는다
+- 테스트: 확인받은 먼저 테스트는 바꾸지 않았다. `CollectRoundServiceTest`에는 새 묶음(전날 재시도, 저장할 수 없는 행)만 더했고, 가짜 저장소에 던질 예외를 고르는 메서드를 더했다(기존 `failOn(rceptNo)` 동작은 같다)

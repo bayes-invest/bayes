@@ -1,5 +1,6 @@
 package bayes.module.collector.service;
 
+import bayes.common.error.BayesException;
 import bayes.common.error.ExternalSourceException;
 import bayes.domain.disclosure.Disclosure;
 import bayes.domain.disclosure.DisclosurePage;
@@ -19,6 +20,8 @@ import bayes.module.collector.dto.RoundTarget;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -37,6 +40,8 @@ import java.util.Set;
 public class CollectRoundService {
 
     private static final String ALERT_TITLE_PREFIX = "공시 수집: ";
+    private static final String ROW_SKIPPED_TITLE = ALERT_TITLE_PREFIX + "저장할 수 없는 행을 건너뜀";
+    private static final String STORAGE_FAILED_TITLE = ALERT_TITLE_PREFIX + "저장소 오류로 회차 중단";
 
     private final DisclosureSource source;
     private final DisclosureRepository repository;
@@ -62,11 +67,17 @@ public class CollectRoundService {
 
         try {
             for (RoundTarget target : plan.targets()) {
-                collectTarget(target, startedAt, timeLimit, tally);
+                boolean finished = collectTarget(target, startedAt, timeLimit, tally);
+                if (finished && isPreviousDay(target, startedAt)) {
+                    markRoundDate(today(startedAt));
+                }
             }
             return new CollectResult(tally.registered, tally.pagesRead, Optional.empty());
         } catch (ExternalSourceException e) {
             return new CollectResult(tally.registered, tally.pagesRead, Optional.of(reactTo(e)));
+        } catch (DataAccessException e) {
+            adminAlert.send(AlertLevel.ERROR, STORAGE_FAILED_TITLE, e.getClass().getSimpleName());
+            throw e;
         }
     }
 
@@ -77,8 +88,23 @@ public class CollectRoundService {
         if (plan.targets().contains(new RoundTarget(today, true))) {
             lastSweepAt = now;
         }
-        lastRoundDate = today;
+        boolean readsPreviousDay = plan.targets().stream().anyMatch(target -> target.date().isBefore(today));
+        if (!readsPreviousDay) {
+            lastRoundDate = today;
+        }
         return plan;
+    }
+
+    private boolean isPreviousDay(RoundTarget target, Instant startedAt) {
+        return target.date().isBefore(today(startedAt));
+    }
+
+    private LocalDate today(Instant startedAt) {
+        return LocalDate.ofInstant(startedAt, clock.getZone());
+    }
+
+    private synchronized void markRoundDate(LocalDate today) {
+        lastRoundDate = today;
     }
 
     private Duration timeLimitOf(RoundPlan plan) {
@@ -86,7 +112,7 @@ public class CollectRoundService {
         return sweeping ? properties.sweepTimeLimit() : properties.roundTimeLimit();
     }
 
-    private void collectTarget(RoundTarget target, Instant startedAt, Duration timeLimit, Tally tally) {
+    private boolean collectTarget(RoundTarget target, Instant startedAt, Duration timeLimit, Tally tally) {
         PageScan scan = target.fullSweep() ? PageScan.fullSweep() : new PageScan();
         boolean hasNext = true;
 
@@ -95,6 +121,7 @@ public class CollectRoundService {
             tally.pagesRead++;
             hasNext = registerPage(target.date(), page, scan, tally);
         }
+        return !hasNext;
     }
 
     private boolean isWithin(Duration timeLimit, Instant startedAt) {
@@ -107,12 +134,23 @@ public class CollectRoundService {
         PageStep step = scan.next(page, unseen);
 
         for (RawDisclosure row : step.toRegister()) {
-            if (register(row)) {
+            if (registerOrSkip(row)) {
                 tally.registered++;
             }
         }
         seenFilter.markSeen(date, unseen);
         return step.hasNext();
+    }
+
+    // 입력이 잘못됐거나 제약을 어긴 행은 다시 시도해도 실패하므로 건너뛰고 본 것으로 둔다. 일시 장애는 회차 밖으로 던진다
+    private boolean registerOrSkip(RawDisclosure row) {
+        try {
+            return register(row);
+        } catch (BayesException | DataIntegrityViolationException e) {
+            log.warn("collect skipped row rceptNo={} cause={}", row.rceptNo(), e.getClass().getSimpleName());
+            adminAlert.send(AlertLevel.ERROR, ROW_SKIPPED_TITLE, "rceptNo=" + row.rceptNo());
+            return false;
+        }
     }
 
     private boolean register(RawDisclosure row) {

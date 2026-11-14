@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDateTime;
 
 @Component
 @RequiredArgsConstructor
@@ -18,10 +20,12 @@ public class CollectorPollScheduler implements SchedulingConfigurer {
 
     private static final String LOCK_NAME = "collector-poll";
     private static final Duration LOCK_MARGIN = Duration.ofMinutes(3);
+    private static final Duration LOCK_SKEW = Duration.ofSeconds(5);
 
     private final CollectRoundService collectRoundService;
 
     private final PollTrigger pollTrigger;
+    private final PollIntervalPolicy pollIntervalPolicy;
     private final LockingTaskExecutor lockingTaskExecutor;
 
     private final Clock clock;
@@ -40,10 +44,19 @@ public class CollectorPollScheduler implements SchedulingConfigurer {
         collectRoundService.collectRound().failure().ifPresent(pollTrigger::apply);
     }
 
-    private LockConfiguration lockConfiguration() {
-        Duration longestRound = properties.sweepTimeLimit().compareTo(properties.roundTimeLimit()) > 0
-                ? properties.sweepTimeLimit()
-                : properties.roundTimeLimit();
-        return new LockConfiguration(clock.instant(), LOCK_NAME, longestRound.plus(LOCK_MARGIN), Duration.ZERO);
+    // 다른 인스턴스가 같은 주기에 한 번 더 돌지 않게, 다음 회차까지의 최소 간격 동안 잠금을 남긴다 (REQ-COL-17)
+    LockConfiguration lockConfiguration() {
+        Instant now = clock.instant();
+        LocalDateTime startedAt = LocalDateTime.ofInstant(now, clock.getZone());
+        Duration untilNextRound = Duration.between(startedAt, pollIntervalPolicy.nextAfter(startedAt));
+        Duration atLeast = max(untilNextRound.minus(LOCK_SKEW), Duration.ZERO);
+
+        Duration longestRound = max(properties.roundTimeLimit(), properties.sweepTimeLimit());
+        Duration atMost = max(longestRound.plus(LOCK_MARGIN), atLeast.plus(LOCK_MARGIN));
+        return new LockConfiguration(now, LOCK_NAME, atMost, atLeast);
+    }
+
+    private static Duration max(Duration a, Duration b) {
+        return a.compareTo(b) >= 0 ? a : b;
     }
 }
