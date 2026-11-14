@@ -47,6 +47,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.get;
 import static com.github.tomakehurst.wiremock.client.WireMock.getRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 @BayesIntegrationTest
@@ -215,17 +216,32 @@ class CollectRoundIntegrationTest {
         }
 
         @Test
-        void 잠금이_없으면_회차를_돌고_끝나면_잠금을_푼다() {
+        void 잠금이_없으면_회차를_돌고_다음_회차_전까지_잠금을_남긴다() {
             // when
             scheduler.pollOnce();
 
             // then
             assertSoftly(s -> {
                 s.assertThat(저장된_공시_수()).isEqualTo(LISTED_ROWS);
-                s.assertThat(jdbc.queryForObject(
-                        "SELECT lock_until <= now() FROM shedlock WHERE name = 'collector-poll'", Boolean.class))
-                        .isTrue();
+                s.assertThat(jdbc.queryForObject("""
+                        SELECT lock_until > now() AND lock_until <= now() + interval '30 minutes'
+                        FROM shedlock WHERE name = 'collector-poll'
+                        """, Boolean.class)).isTrue();
             });
+        }
+
+        @Test
+        @Tag("REQ-COL-17")
+        void 회차가_끝난_직후_다른_인스턴스가_다시_불러도_같은_주기에는_돌지_않는다() {
+            // given
+            scheduler.pollOnce();
+            int callsAfterFirst = dart.findAll(getRequestedFor(urlPathEqualTo(LIST_PATH))).size();
+
+            // when
+            scheduler.pollOnce();
+
+            // then
+            assertThat(dart.findAll(getRequestedFor(urlPathEqualTo(LIST_PATH)))).hasSize(callsAfterFirst);
         }
     }
 

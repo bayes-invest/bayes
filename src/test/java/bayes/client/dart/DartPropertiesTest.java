@@ -15,7 +15,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class DartPropertiesTest {
 
-    private static final String API_KEY = "TEST-KEY-NOT-REAL";
+    private static final String API_KEY = "TESTKEYNOTREAL00000000000000000000000000";
     private static final String BASE_URL = "https://opendart.fss.or.kr";
 
     private static final Validator VALIDATOR = Validation.buildDefaultValidatorFactory().getValidator();
@@ -70,6 +70,14 @@ class DartPropertiesTest {
         void 인증키가_없으면_실패한다() {
             // when & then
             assertThat(유효한가(설정(BASE_URL, null, 4))).isFalse();
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"TESTKEYNOTREAL000000000000000000000000", "TESTKEYNOTREAL00000000000000000000000000X",
+                "TESTKEY{NOTREAL}000000000000000000000000", "TESTKEY-NOTREAL-00000000000000000000000"})
+        void 인증키가_영숫자_40자리가_아니면_실패한다(String apiKey) {
+            // when & then
+            assertThat(유효한가(설정(BASE_URL, apiKey, 4))).isFalse();
         }
 
         @Test

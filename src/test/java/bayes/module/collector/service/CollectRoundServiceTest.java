@@ -21,6 +21,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.Duration;
@@ -296,6 +298,98 @@ class CollectRoundServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("전날 읽기가 끝나지 못하면")
+    @Tag("REQ-COL-33")
+    class PreviousDayRetry {
+
+        @Test
+        void 다음_회차에서_전날_목록을_다시_읽고_끝까지_읽은_뒤에는_당일만_읽는다() {
+            // given: 월 23:55 회차 뒤, 화 00:05 회차의 전날 읽기가 DART 점검으로 실패
+            clock.setTo(MONDAY.atTime(23, 55));
+            source.pages(MONDAY, 1, List.of(코스피("M")));
+            source.pages(TUESDAY, 1, List.of(코스피("T")));
+            service.collectRound();
+            source.calls.clear();
+            clock.setTo(TUESDAY.atTime(0, 5));
+            source.failAt(1, DART_실패(EXTERNAL_UNAVAILABLE, true, "800"));
+            service.collectRound();
+
+            // when
+            source.calls.clear();
+            source.clearFailures();
+            clock.setTo(TUESDAY.atTime(0, 15));
+            service.collectRound();
+            List<String> retried = List.copyOf(source.calls);
+            source.calls.clear();
+            clock.setTo(TUESDAY.atTime(0, 25));
+            service.collectRound();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(retried).containsExactly(MONDAY + "#1", TUESDAY + "#1");
+                s.assertThat(source.calls).containsExactly(TUESDAY + "#1");
+            });
+        }
+    }
+
+    @Nested
+    @DisplayName("저장할 수 없는 행을 만나면")
+    @Tag("REQ-COL-35")
+    class UnstorableRow {
+
+        @Test
+        void 필수_값이_빠진_행은_건너뛰고_알린_뒤_본_것으로_두고_나머지는_저장한다() {
+            // given
+            RawDisclosure noCorpName = new RawDisclosure("X", "00126380", null, "005930", "Y", "주요사항보고서(유상증자결정)",
+                    "테스트회사", MONDAY, "유");
+            source.pages(MONDAY, 1, List.of(코스피("A"), noCorpName, 코스피("C")));
+
+            // when
+            CollectResult result = service.collectRound();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(result.registered()).isEqualTo(2);
+                s.assertThat(repository.stored).containsExactlyInAnyOrder("A", "C");
+                s.assertThat(alerts).hasSize(1);
+                s.assertThat(seenFilter.seen).contains("X");
+            });
+        }
+
+        @Test
+        void DB_제약을_어긴_행은_건너뛰고_알린_뒤_본_것으로_두고_나머지는_저장한다() {
+            // given
+            source.pages(MONDAY, 1, List.of(코스피("A"), 코스피("C"), 코스피("D")));
+            repository.failOn("C", new DataIntegrityViolationException("value too long"));
+
+            // when
+            CollectResult result = service.collectRound();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(result.registered()).isEqualTo(2);
+                s.assertThat(repository.stored).containsExactlyInAnyOrder("A", "D");
+                s.assertThat(alerts).hasSize(1);
+                s.assertThat(seenFilter.seen).contains("C");
+            });
+        }
+
+        @Test
+        void DB_연결_장애는_회차를_멈추고_알린다() {
+            // given
+            source.pages(MONDAY, 1, List.of(코스피("A"), 코스피("C")));
+            repository.failOn("C", new DataAccessResourceFailureException("connection refused"));
+
+            // when & then
+            assertThatThrownBy(service::collectRound).isInstanceOf(DataAccessResourceFailureException.class);
+            assertSoftly(s -> {
+                s.assertThat(alerts).hasSize(1);
+                s.assertThat(seenFilter.seen).doesNotContain("C");
+            });
+        }
+    }
+
     private static final class FakeSource implements DisclosureSource {
 
         private final MutableClock clock;
@@ -319,6 +413,10 @@ class CollectRoundServiceTest {
 
         void failAt(int callNo, ExternalSourceException e) {
             failures.put(callNo, e);
+        }
+
+        void clearFailures() {
+            failures.clear();
         }
 
         void eachCallTakes(Duration duration) {
@@ -348,6 +446,7 @@ class CollectRoundServiceTest {
 
         private final Set<String> stored = new HashSet<>();
         private String failOn;
+        private RuntimeException failure;
 
         void alreadyStored(String rceptNo) {
             stored.add(rceptNo);
@@ -358,13 +457,18 @@ class CollectRoundServiceTest {
         }
 
         void failOn(String rceptNo) {
+            failOn(rceptNo, new IllegalStateException("저장 실패"));
+        }
+
+        void failOn(String rceptNo, RuntimeException e) {
             failOn = rceptNo;
+            failure = e;
         }
 
         @Override
         public boolean insertIfAbsent(Disclosure disclosure) {
             if (disclosure.getRceptNo().equals(failOn)) {
-                throw new IllegalStateException("저장 실패");
+                throw failure;
             }
             return stored.add(disclosure.getRceptNo());
         }

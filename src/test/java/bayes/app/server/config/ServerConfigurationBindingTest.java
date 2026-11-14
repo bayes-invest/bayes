@@ -34,7 +34,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 // application.yml을 읽어 수집 모듈을 조립한다. DB, Redis, 잠금은 가짜로 바꿔 도커 없이 돈다
 class ServerConfigurationBindingTest {
 
-    private static final String API_KEY = "DART_API_KEY=TEST-KEY-NOT-REAL";
+    private static final String API_KEY = "DART_API_KEY=TESTKEYNOTREAL00000000000000000000000000";
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withInitializer(new ConfigDataApplicationContextInitializer())
