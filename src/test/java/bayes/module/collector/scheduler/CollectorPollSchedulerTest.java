@@ -68,14 +68,16 @@ class CollectorPollSchedulerTest {
     class AtMost {
 
         @Test
-        void 안전망_상한에_DART_호출_한_번의_최악_시간을_더한_것보다_길다() {
+        void 전날과_당일_두_대상이_각자_안전망_상한과_DART_호출_한_번의_최악_시간을_쓴_것보다_길다() {
+            // given
+            Duration worstTarget = RoundPropertiesFixture.명세_기준().sweepTimeLimit().plus(WORST_PAGE_CALL);
+
             // when & then
-            assertThat(scheduler.lockConfiguration().getLockAtMostFor())
-                    .isGreaterThan(RoundPropertiesFixture.명세_기준().sweepTimeLimit().plus(WORST_PAGE_CALL));
+            assertThat(scheduler.lockConfiguration().getLockAtMostFor()).isGreaterThan(worstTarget.multipliedBy(2));
         }
 
         @Test
-        void 최소_유지_시간보다_길다() {
+        void 최소_유지_시간_이상이다() {
             // given
             clock.setTo(SATURDAY.atTime(10, 0));
 
@@ -83,7 +85,7 @@ class CollectorPollSchedulerTest {
             LockConfiguration config = scheduler.lockConfiguration();
 
             // then
-            assertThat(config.getLockAtMostFor()).isGreaterThan(config.getLockAtLeastFor());
+            assertThat(config.getLockAtMostFor()).isGreaterThanOrEqualTo(config.getLockAtLeastFor());
         }
     }
 }

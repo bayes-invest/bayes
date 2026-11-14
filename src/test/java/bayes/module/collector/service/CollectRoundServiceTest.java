@@ -390,6 +390,97 @@ class CollectRoundServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("전날 읽기가 실패해도")
+    @Tag("REQ-COL-33")
+    class PreviousDayIsolation {
+
+        private void 월요일_밤_회차를_마친다() {
+            clock.setTo(MONDAY.atTime(23, 55));
+            service.collectRound();
+            source.calls.clear();
+            alerts.clear();
+        }
+
+        @Test
+        void 다시_해도_안_되는_오류면_알리고_전날을_포기한_채_당일을_읽는다() {
+            // given
+            source.pages(MONDAY, 1, List.of(코스피("M")));
+            source.pages(TUESDAY, 1, List.of(코스피("T")));
+            월요일_밤_회차를_마친다();
+            source.failAt(1, DART_실패(ErrorCode.EXTERNAL_BAD_RESPONSE, false, null));
+
+            // when
+            clock.setTo(TUESDAY.atTime(0, 5));
+            CollectResult result = service.collectRound();
+            List<String> firstCalls = List.copyOf(source.calls);
+            source.calls.clear();
+            source.clearFailures();
+            clock.setTo(TUESDAY.atTime(0, 15));
+            service.collectRound();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(firstCalls).containsExactly(MONDAY + "#1", TUESDAY + "#1");
+                s.assertThat(result.failure()).isEmpty();
+                s.assertThat(repository.stored).contains("T");
+                s.assertThat(alerts).hasSize(1);
+                s.assertThat(source.calls).containsExactly(TUESDAY + "#1");
+            });
+        }
+
+        @Test
+        void 일시_장애면_당일을_읽고_다음_회차에서_전날을_다시_읽는다() {
+            // given
+            source.pages(MONDAY, 1, List.of(코스피("M")));
+            source.pages(TUESDAY, 1, List.of(코스피("T")));
+            월요일_밤_회차를_마친다();
+            source.failAt(1, DART_실패(EXTERNAL_UNAVAILABLE, true, null));
+
+            // when
+            clock.setTo(TUESDAY.atTime(0, 5));
+            service.collectRound();
+            List<String> firstCalls = List.copyOf(source.calls);
+            source.calls.clear();
+            source.clearFailures();
+            clock.setTo(TUESDAY.atTime(0, 15));
+            service.collectRound();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(firstCalls).containsExactly(MONDAY + "#1", TUESDAY + "#1");
+                s.assertThat(alerts).isEmpty();
+                s.assertThat(source.calls).startsWith(MONDAY + "#1");
+            });
+        }
+
+        @Test
+        void 전날이_시간_상한에_걸려도_당일은_자기_시간으로_읽고_다음_회차에서_전날을_다시_읽는다() {
+            // given: 월요일 목록 20페이지, 호출마다 20초라 전날 전체 읽기는 120초 상한에서 끊긴다
+            source.pages(MONDAY, 20, IntStream.rangeClosed(1, 20)
+                    .mapToObj(CollectRoundServiceTest::신규_코스피_두_건)
+                    .toArray(List[]::new));
+            source.pages(TUESDAY, 1, List.of(코스피("T")));
+            월요일_밤_회차를_마친다();
+            source.eachCallTakes(Duration.ofSeconds(20));
+
+            // when
+            clock.setTo(TUESDAY.atTime(0, 5));
+            service.collectRound();
+            List<String> firstCalls = List.copyOf(source.calls);
+            source.calls.clear();
+            clock.setTo(TUESDAY.atTime(0, 15));
+            service.collectRound();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(firstCalls).hasSize(7).endsWith(TUESDAY + "#1");
+                s.assertThat(repository.stored).contains("T");
+                s.assertThat(source.calls).startsWith(MONDAY + "#1");
+            });
+        }
+    }
+
     private static final class FakeSource implements DisclosureSource {
 
         private final MutableClock clock;
