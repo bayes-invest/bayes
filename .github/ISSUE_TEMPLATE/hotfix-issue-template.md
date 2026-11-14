@@ -27,7 +27,7 @@ assignees:
 ### 3. Related Module
 
 ---
-<!-- 모듈 목록은 추적표 ARCH 영역을 따른다. 명세 확정 후 맞춘다. -->
+<!-- 모듈 목록은 추적표 ARCH 영역을 따른다. -->
 
 - [ ] common, domain
 - [ ] persistence

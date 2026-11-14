@@ -56,6 +56,6 @@ bash .claude/hooks/test-hooks.sh              # 훅 자가 테스트
 ## 참조 지도
 
 - `.claude/rules/` - 작업하는 파일 경로에 맞는 규칙이 자동으로 로드된다
-- `.claude/spec/` - 필요할 때만 읽는다: 추적표 `requirements.md`, 열린 질문 `open-questions.md`, 원본 문서 `README.md`, Git `git-convention.md`, 시크릿 `secret-convention.md`
+- `.claude/spec/` - 필요할 때만 읽는다: 추적표 `requirements.md`, 열린 질문 `open-questions.md`, 명세 출처와 결정 기록 `README.md`, Git `git-convention.md`, 시크릿 `secret-convention.md`
 - `.claude/resources/plans/` - 계획서 `PLAN-{번호}.md`
 - `docs/adr/` - 구조에 영향을 준 결정 기록
