@@ -207,7 +207,7 @@ class DartDisclosureSourceContractTest {
     }
 
     @Nested
-    @DisplayName("녹화한 실제 응답을 받으면 (2026-11-13, 2026-01-01 조회)")
+    @DisplayName("녹화한 실제 응답(2026-11-13, 2026-01-01 녹화)을 받으면")
     class Recorded {
 
         @Test

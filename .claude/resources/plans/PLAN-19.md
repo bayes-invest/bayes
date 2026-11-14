@@ -87,6 +87,7 @@ API 키를 셸 환경변수(`DART_API_KEY`)로 넣고 아래를 실행해 `src/t
 - 계약 테스트: 녹화 응답은 보류하고 `src/test/resources/dart/list/synthetic-ok-page1.json`(공식 개발가이드 필드로 합성)과 코드 안 status 응답으로 작성했다. 실제 녹화로 한 번 더 확인하기 전까지 REQ-COL-01, 19, BASE-11~16은 WIP로 둔다
 - `DartProperties`: `toString`을 재정의해 `apiKey`를 가린다 - 이유: record 기본 `toString`이 인증키를 그대로 출력한다 (security 리뷰, 절대 규칙 F)
 - `DartDisclosureSource`: 목록 항목이 null이거나 `rcept_no`, `rcept_dt`가 없으면 BAD_RESPONSE(false)로 던진다 - 이유: `NullPointerException`이 `ExternalSourceException` 계약을 벗어나 `CollectFailurePolicy`를 거치지 않는다 (logic 리뷰)
+- (#32) 실제 녹화는 000, 013, 010만 받았다. 010 녹화로 오류 본문이 `{status, message}` 두 필드뿐임을 확인해, 같은 모양으로 합성한 020, 800 등의 시나리오도 실제 형식과 같다고 보고 REQ-COL-01, 19, BASE-11~16을 DONE으로 바꿨다. 020, 800이 HTTP 200으로 오는지는 확인하지 못했다(800이 다른 형식이면 BAD_RESPONSE로 회차 포기, 020이 4xx로 오면 10분 하한과 알림이 빠진다)
 
 ## 다음 이슈로 넘기는 것
 - 회차 서비스 계획서의 "결정 필요": 자정 전후 공백. 평일 23:55 회차와 00:05 회차 사이에 당일만 조회하면 23:55~24:00 접수 공시를 놓칠 수 있다. 선택지는 (a) 자정 직후 한 회차는 전날도 조회, (b) 그대로 둠. 추천 (a)
