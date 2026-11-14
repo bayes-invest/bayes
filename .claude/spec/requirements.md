@@ -97,7 +97,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-ARCH-01 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-batch(cron) 두 bootJar → REQ-ARCH-17 | 명세 §3, 충돌 결정 | 수동 | 폐기 |
 | REQ-ARCH-02 | `research/`는 Gradle 빌드에 포함하지 않는다 | 명세 §3 | 수동 | TODO |
 | REQ-ARCH-03 | 의존 방향: apps → (modules, persistence, messaging, clients), modules → domain, persistence → domain, messaging → domain, clients → domain. 모두 common을 참조할 수 있다 (ADR-0006) | 명세 §4.2 | 아키텍처 | DONE |
-| REQ-ARCH-04 | domain은 `jakarta.persistence`와 common만 참조한다. Spring Web, HTTP 클라이언트, Spring Data, JDBC 금지 (OQ-02 해결) | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-04 | domain은 `jakarta.persistence`와 common만 참조한다(컴파일 때만 쓰는 Lombok의 `@lombok.Generated` 표시는 허용, PLAN-25). Spring Web, HTTP 클라이언트, Spring Data, JDBC 금지 (OQ-02 해결) | 명세 §4.2 | 아키텍처 | DONE |
 | REQ-ARCH-05 | module-\*은 clients, persistence, messaging, 다른 module을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
 | REQ-ARCH-06 | client끼리 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
 | REQ-ARCH-07 | client, persistence, messaging은 modules를 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
