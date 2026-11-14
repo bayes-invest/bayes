@@ -92,3 +92,25 @@
 - `CollectResult.failure`는 `Optional<CollectFailureReaction>`
 - 본 것 표시 범위: 저장했거나 이미 있거나 비상장인 행 모두. 비상장 행을 표시하지 않으면 늘 신규로 보여 REQ-COL-12 종료 판정이 서지 않는다. 저장 중 예외는 회차 밖으로 던지고 그 행은 표시하지 않는다
 - 아키텍처 규칙(사용자 승인 2026-11-14): `Disclosure`의 Lombok `@Getter`, `@NoArgsConstructor`가 바이트코드에 `@lombok.Generated`를 남겨 REQ-ARCH-04 규칙이 실패했다. domain 순수성 규칙의 허용 패키지에 `lombok..`을 더했다(#14에서 확인받은 규칙 파일 한 줄). Lombok은 컴파일 때만 쓰여 실행 시 의존이 없다. `domain.md`, REQ-ARCH-04 문구도 함께 고쳤다
+- 의존성: JPA 스타터(Hibernate)는 넣지 않았다 - 이유: 이 작업의 저장은 JDBC뿐이고 JPA로 읽는 코드가 없다. `Disclosure`에는 JPA 표준 애노테이션만 붙였고(`jakarta.persistence-api`), 런타임은 JPA 조회가 처음 생기는 분류 단계에서 추가한다. `PersistenceConfiguration`도 포트 구현 스캔만 한다
+- 의존성: `spring-boot-starter-validation` 추가 - 이유: `@Validated` 설정 검증(REQ-BASE-36)에 Bean Validation 구현이 필요하다. 뼈대용 `spring-tx`는 `spring-boot-starter-jdbc`가 가져오므로 뺐다
+- 의존성: ShedLock은 `shedlock-spring`(애노테이션) 대신 `shedlock-provider-jdbc-template`만 쓴다 - 이유: 폴링이 `@Scheduled`가 아니라 `PollTrigger`로 등록돼 애노테이션 방식이 맞지 않는다. `CollectorPollScheduler`가 `LockingTaskExecutor`로 회차를 감싼다. `lockAtMostFor`는 설정값이 아니라 `max(회차 상한, 안전망 상한) + 3분`으로 코드에서 계산해 REQ-COL-18의 "상한보다 길다"가 항상 성립한다. 버전은 7.11.0(Spring Boot 4.1.2 기준 빌드)
+- `DartProperties`: base-url은 https만 허용하되 로컬호스트(`localhost`, `127.0.0.1`, `[::1]`)는 http를 허용한다 - 이유: 통합 테스트가 WireMock(http)을 쓴다. 인증키가 쿼리에 실리므로 원격 http는 막는다. 검증 표의 "http 주소 → 실패"는 원격 주소 기준으로 쓴다
+- `CollectRoundService`: 본 것 표시는 그 페이지에서 처음 본 것으로 판정된 행에만 한다(이미 표시된 행은 다시 보내지 않는다)
+- `CollectRoundService`: 회차에 전체 읽기 대상이 하나라도 있으면 안전망 상한(120초)을 회차 전체에 적용한다. 일반 대상만 있으면 45초다. 상한은 회차 시작부터 잰다
+- `CollectRoundService`: 직전 회차 날짜와 직전 안전망 시각은 회차를 시작할 때 갱신한다 - 이유: 전날 읽기(REQ-COL-33)와 안전망이 실패하거나 상한에 걸려도 다음 회차에 곧바로 되풀이하지 않는다(전날 읽기는 한 번, 안전망은 10분 뒤). 두 값은 인스턴스 메모리에 있어 재기동 직후 첫 회차에는 전날 읽기가 없다
+- `CollectRoundService`: `ExternalSourceException`을 잡아 결과로 돌려주는 자리에서 WARN으로 한 번 기록한다 - 이유: 예외가 여기서 끝나 경계 처리기까지 올라가지 않는다
+- `Disclosure.collect`: 접수번호, 회사코드, 회사명, 보고서명이 null이면 `BayesException(INVALID_INPUT)` - 이유: `domain.md`의 "필수 값 검증은 팩토리 안에서"
+- #19 부품(`PollIntervalPolicy`, `PollTrigger`, `CollectFailurePolicy`)과 `RoundPlanner`에 `@Component`, `CollectRoundService`에 `@Service`를 붙였다. 설정 record 등록은 `module/collector/config/CollectorConfig` (REQ-BASE-04)
+- `LoggingAdminAlert`: 수준별로 ERROR, WARN, INFO 로그를 남긴다 (#34에서 텔레그램 구현으로 교체)
+- V2: `disclosure` 인덱스는 넣지 않았다 - 이유: REQ-DB-09는 이 계획의 요구사항이 아니고 아직 그 인덱스를 쓰는 조회가 없다
+- `application-local.yml`: DB 주소와 Redis 호스트의 로컬 기본값만 둔다. 계정과 DART 키는 환경변수(`.env.example`)
+- 통합 테스트 기반: `@BayesIntegrationTest`(`@SpringBootTest` + `test` 프로필 + 컨테이너 설정), `TestcontainersConfig`(PostgreSQL 16, Redis 7 컨테이너를 JVM에서 한 번만 띄워 세 컨텍스트가 공유), `StoppedPollingConfig`(app-server 컨텍스트가 뜨자마자 실제 DART를 부르지 않게 멈춘 `PollTrigger`를 `@Primary`로 등록), `application-test.yml`. 기존 기동 테스트 3개는 애노테이션만 바꿨고 검증 내용은 그대로다
+- `application.yml`: 필수 값은 `${DART_API_KEY:}`처럼 빈 기본값을 둔다 - 이유: 기본값 없이 `${이름}`만 쓰면 Spring Boot 설정 바인딩이 못 푼 자리표시자를 문자 그대로 값으로 넣어, 환경변수가 없어도 기동이 실패하지 않는다(임시 조립 테스트로 확인). 빈 값이 되면 `@NotBlank`와 DataSource, Redis 구성에서 기동이 실패한다 (REQ-BASE-36)
+- 환경변수 이름: `DART_API_KEY`, `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT` - 이유: 시크릿 출력 차단 훅이 `DART_`, `DB_` 접두사를 기준으로 막는다
+- 나중 테스트에 더할 시나리오(검증 표에 없음): 기본 `application.yml`로 수집 모듈이 조립되고 값이 바인딩됨, 인증키가 없으면 기동 실패, 원격 http 주소면 기동 실패, 로컬호스트 http는 허용. 구현 중 임시 테스트로 확인했고 `write-test`(나중)에서 정식 테스트로 넣는다
+- 나중 테스트: 검증 표 외에 `ServerConfigurationBindingTest`(기본 `application.yml`로 수집 모듈 조립, 값 바인딩, 인증키 없음과 원격 http면 기동 실패, 로컬호스트 http 허용)와 세 실행 단위 기동 테스트의 스케줄링 확인(REQ-BASE-07)을 더했다. 이 테스트의 조립용 설정 클래스에는 `@Configuration`을 붙이지 않는다 - 이유: integrationTest 클래스패스에서 `ServerApplication`의 컴포넌트 스캔(`bayes.app.server`)이 가짜 빈을 집어 간다
+- 나중 테스트: 회차 통합 테스트는 WireMock 서버를 정적 필드로 한 번만 띄운다 - 이유: JUnit 확장은 `@Nested` 클래스마다 다른 포트로 다시 띄워 캐시된 컨텍스트의 DART 주소와 어긋난다
+- 나중 테스트: 테스트 사이에 `shedlock` 행을 지우지 않고 만료만 시킨다 - 이유: ShedLock이 한 번 본 잠금 행은 있다고 기억하고 UPDATE만 해서, 행을 지우면 잠금을 얻지 못한다. 운영에서는 행을 지우지 않는다
+- 상태: REQ-DB-20(JPA 연관관계 미사용)은 검증 방법이 "아키텍처"인데 ArchUnit 규칙이 없어 WIP로 남긴다. 지금 코드에 연관관계 애노테이션은 없다
+- 상태: REQ-COL-18의 "`lockAtMostFor`는 상한보다 길다"는 코드에서 `max(상한) + 3분`으로 계산해 성립시키고, 테스트는 회차 시간 상한 쪽만 본다
