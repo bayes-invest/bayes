@@ -21,6 +21,7 @@ public class CollectorPollScheduler implements SchedulingConfigurer {
     private static final String LOCK_NAME = "collector-poll";
     private static final Duration LOCK_MARGIN = Duration.ofMinutes(3);
     private static final Duration LOCK_SKEW = Duration.ofSeconds(5);
+    private static final int MAX_TARGETS_PER_ROUND = 2;
 
     private final CollectRoundService collectRoundService;
 
@@ -51,8 +52,10 @@ public class CollectorPollScheduler implements SchedulingConfigurer {
         Duration untilNextRound = Duration.between(startedAt, pollIntervalPolicy.nextAfter(startedAt));
         Duration atLeast = max(untilNextRound.minus(LOCK_SKEW), Duration.ZERO);
 
-        Duration longestRound = max(properties.roundTimeLimit(), properties.sweepTimeLimit());
-        Duration atMost = max(longestRound.plus(LOCK_MARGIN), atLeast.plus(LOCK_MARGIN));
+        // 회차는 전날 읽기와 당일 읽기 두 대상까지 갖고, 대상마다 자기 상한을 따로 쓴다
+        Duration longestTarget = max(properties.roundTimeLimit(), properties.sweepTimeLimit());
+        Duration roundBudget = longestTarget.multipliedBy(MAX_TARGETS_PER_ROUND);
+        Duration atMost = max(roundBudget.plus(LOCK_MARGIN), atLeast);
         return new LockConfiguration(now, LOCK_NAME, atMost, atLeast);
     }
 

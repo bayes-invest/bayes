@@ -33,6 +33,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @Slf4j
 @Service
@@ -42,6 +43,9 @@ public class CollectRoundService {
     private static final String ALERT_TITLE_PREFIX = "공시 수집: ";
     private static final String ROW_SKIPPED_TITLE = ALERT_TITLE_PREFIX + "저장할 수 없는 행을 건너뜀";
     private static final String STORAGE_FAILED_TITLE = ALERT_TITLE_PREFIX + "저장소 오류로 회차 중단";
+    private static final String PREVIOUS_DAY_GIVEN_UP_TITLE = ALERT_TITLE_PREFIX + "전날 목록을 읽지 못해 포기";
+    private static final Pattern RCEPT_NO_FORMAT = Pattern.compile("\\d{14}");
+    private static final String INVALID_RCEPT_NO = "invalid";
 
     private final DisclosureSource source;
     private final DisclosureRepository repository;
@@ -61,15 +65,16 @@ public class CollectRoundService {
 
     public CollectResult collectRound() {
         Instant startedAt = clock.instant();
+        LocalDate today = LocalDate.ofInstant(startedAt, clock.getZone());
         RoundPlan plan = nextPlan(LocalDateTime.ofInstant(startedAt, clock.getZone()));
-        Duration timeLimit = timeLimitOf(plan);
         Tally tally = new Tally();
 
         try {
             for (RoundTarget target : plan.targets()) {
-                boolean finished = collectTarget(target, startedAt, timeLimit, tally);
-                if (finished && isPreviousDay(target, startedAt)) {
-                    markRoundDate(today(startedAt));
+                if (target.date().isBefore(today)) {
+                    collectPreviousDay(target, today, tally);
+                } else {
+                    collectTarget(target, tally);
                 }
             }
             return new CollectResult(tally.registered, tally.pagesRead, Optional.empty());
@@ -95,25 +100,37 @@ public class CollectRoundService {
         return plan;
     }
 
-    private boolean isPreviousDay(RoundTarget target, Instant startedAt) {
-        return target.date().isBefore(today(startedAt));
-    }
-
-    private LocalDate today(Instant startedAt) {
-        return LocalDate.ofInstant(startedAt, clock.getZone());
+    // 전날 읽기의 실패가 당일 읽기를 막지 않는다. 회차를 멈춰야 하는 반응(한도, 인증, 점검)만 밖으로 던진다
+    private void collectPreviousDay(RoundTarget target, LocalDate today, Tally tally) {
+        try {
+            if (collectTarget(target, tally)) {
+                markRoundDate(today);
+            }
+        } catch (ExternalSourceException e) {
+            CollectFailureReaction reaction = failurePolicy.react(e);
+            if (reaction.stopCollection() || !reaction.minNextInterval().isZero()) {
+                throw e;
+            }
+            if (e.isRetryable()) {
+                log.warn("previous day read deferred code={} detail={}", e.getErrorCode().getCode(), e.getMessage());
+                return;
+            }
+            log.warn("previous day read given up code={} detail={}", e.getErrorCode().getCode(), e.getMessage());
+            adminAlert.send(AlertLevel.ERROR, PREVIOUS_DAY_GIVEN_UP_TITLE,
+                    "date=" + target.date() + ", " + e.getMessage());
+            markRoundDate(today);
+        }
     }
 
     private synchronized void markRoundDate(LocalDate today) {
         lastRoundDate = today;
     }
 
-    private Duration timeLimitOf(RoundPlan plan) {
-        boolean sweeping = plan.targets().stream().anyMatch(RoundTarget::fullSweep);
-        return sweeping ? properties.sweepTimeLimit() : properties.roundTimeLimit();
-    }
-
-    private boolean collectTarget(RoundTarget target, Instant startedAt, Duration timeLimit, Tally tally) {
+    // 대상마다 자기 시간 상한을 따로 쓴다 (일반 45초, 전체 읽기 120초)
+    private boolean collectTarget(RoundTarget target, Tally tally) {
         PageScan scan = target.fullSweep() ? PageScan.fullSweep() : new PageScan();
+        Duration timeLimit = target.fullSweep() ? properties.sweepTimeLimit() : properties.roundTimeLimit();
+        Instant startedAt = clock.instant();
         boolean hasNext = true;
 
         for (int pageNo = 1; hasNext && isWithin(timeLimit, startedAt); pageNo++) {
@@ -144,18 +161,32 @@ public class CollectRoundService {
 
     // 입력이 잘못됐거나 제약을 어긴 행은 다시 시도해도 실패하므로 건너뛰고 본 것으로 둔다. 일시 장애는 회차 밖으로 던진다
     private boolean registerOrSkip(RawDisclosure row) {
+        Disclosure disclosure;
         try {
-            return register(row);
-        } catch (BayesException | DataIntegrityViolationException e) {
-            log.warn("collect skipped row rceptNo={} cause={}", row.rceptNo(), e.getClass().getSimpleName());
-            adminAlert.send(AlertLevel.ERROR, ROW_SKIPPED_TITLE, "rceptNo=" + row.rceptNo());
-            return false;
+            disclosure = Disclosure.collect(row, clock);
+        } catch (BayesException e) {
+            return skip(row, e);
+        }
+        try {
+            return insertAndPublish(disclosure);
+        } catch (DataIntegrityViolationException e) {
+            return skip(row, e);
         }
     }
 
-    private boolean register(RawDisclosure row) {
-        Disclosure disclosure = Disclosure.collect(row, clock);
+    private boolean skip(RawDisclosure row, RuntimeException e) {
+        String rceptNo = loggable(row.rceptNo());
+        log.warn("collect skipped row rceptNo={} cause={}", rceptNo, e.getClass().getSimpleName());
+        adminAlert.send(AlertLevel.ERROR, ROW_SKIPPED_TITLE, "rceptNo=" + rceptNo);
+        return false;
+    }
 
+    // 외부 값이라 개행이나 긴 문자열이 로그와 알림에 그대로 들어가지 않게 형식이 맞을 때만 남긴다
+    private static String loggable(String rceptNo) {
+        return rceptNo != null && RCEPT_NO_FORMAT.matcher(rceptNo).matches() ? rceptNo : INVALID_RCEPT_NO;
+    }
+
+    private boolean insertAndPublish(Disclosure disclosure) {
         return Boolean.TRUE.equals(tx.execute(status -> {
             boolean inserted = repository.insertIfAbsent(disclosure);
             if (inserted) {
