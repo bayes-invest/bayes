@@ -4,8 +4,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 # 요구사항 추적표
 
-> 기준 문서: 기획서 2026-09-22T06:11Z, 명세서 2026-11-05T10:50Z (sync-spec 2026-11-05)
-> 단계: 확정 전 - 원본은 Notion, 이 표는 `sync-spec`이 갱신한다
+> 기준 문서: 기획서 2026-09-22T06:11Z, 명세서 2026-11-05T10:50Z (마지막 동기화 2026-11-05)
+> 단계: 확정 (2026-11-14) - 원본은 이 표다. 변경은 이슈 흐름에서 직접 고친다 (`.claude/spec/README.md`)
 
 ## 작성 규칙
 
@@ -30,11 +30,11 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | 상태 | 뜻 | 바꾸는 주체 |
 |---|---|---|
-| TODO | 아직 구현 전 | `sync-spec` (신규 행) |
+| TODO | 아직 구현 전 | 요구사항을 추가한 작업 |
 | WIP | 구현됨, 검증 전 | `implement` |
 | DONE | 검증 방법대로 확인됨 (테스트면 REQ 태그가 붙은 테스트 통과) | `write-test`, 수동과 게이트는 사용자 |
-| 재검토 | 명세가 바뀌어 기존 구현과 테스트가 옛 기준일 수 있음 | `sync-spec` |
-| 폐기 | 더 이상 요구하지 않음. 행은 남긴다 | `sync-spec` |
+| 재검토 | 요구사항이 바뀌어 기존 구현과 테스트가 옛 기준일 수 있음 | 요구사항을 바꾼 작업 |
+| 폐기 | 더 이상 요구하지 않음. 행은 남긴다 | 요구사항을 바꾼 작업 |
 
 ### 영역
 
@@ -169,7 +169,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-47 | 복구 스케줄러는 5분마다 정체된 COLLECTED, CLASSIFIED, SUMMARIZED 건을 단계에 맞는 이벤트로 재발행한다 (OQ-12) | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
 | REQ-BASE-48 | 재시도가 3회를 넘으면 FAILED로 바꾸고 관리자 알림 | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
 | REQ-BASE-49 | BACKFILLED 공시는 복구 스케줄러와 요약, 발송 경로의 대상이 아니다 | 명세 §7.3 | 통합 | TODO |
-| REQ-BASE-50 | 배포 없이 바꿀 값은 설정, 바뀌면 코드와 테스트도 바뀌는 명세 기준값은 `static final` 상수 + REQ 태그 | 명세 §7.1 | 수동 | TODO |
+| REQ-BASE-50 | 배포 없이 바꿀 값은 설정, 바뀌면 코드와 테스트도 바뀌는 명세 기준값은 `static final` 상수 | 명세 §7.1 | 수동 | TODO |
 | REQ-BASE-51 | JSON 구조 로그에 traceId, rceptNo, module, event를 남긴다 | 명세 §7.4 | 통합 | TODO |
 | REQ-BASE-52 | MDC를 비동기 실행기로 전달한다(`MdcTaskDecorator`) | 명세 §7.4 | 통합 | TODO |
 | REQ-BASE-53 | 로깅 인터셉터 하나가 DART `crtfc_key`(쿼리), 텔레그램 토큰(URL 경로), KIS 앱키, 시크릿, 접근 토큰(헤더)을 가린다 | 명세 §7.4 | 단위 | TODO |
@@ -251,7 +251,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-CLS-34 | UNCERTAIN 건은 `classify_review` 뷰로 모은다 | 명세 §11 | 저장소 | TODO |
 | REQ-CLS-35 | 정정 공시는 분류하되 `DisclosureClassifiedEvent.notify = false` | 명세 §11 | 단위 | TODO |
 | REQ-CLS-36 | 유형별 실제 공시 20건씩(총 140건) 골든셋에서 분류 정확도 95% 이상 | 명세 §11 | 골든 | TODO |
-| REQ-CLS-37 | 분류 일정이 늦어지면 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE를 먼저 빼고 4종(유상증자, CB, 자사주, 공급계약)을 유지한다 | 기획 §7, 명세 §2 | 수동 | TODO |
+| REQ-CLS-37 | 분류 일정이 늦어지면 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE를 먼저 빼고 4종(유상증자, CB, 자사주, 공급계약)을 유지한다. 2026-11-14 적용: 4단계 상세 파서는 이 4종부터 구현한다. 구현 순서일 뿐이고 REQ-CLS-02의 7종, REQ-CLS-36과 REQ-SUM-15의 140건, 게이트 1 기준(1차 분류 7종 대상)은 그대로다 | 기획 §7, 명세 §2 | 수동 | TODO |
 | REQ-CLS-38 | 상세 API 엔드포인트와 필드명은 공식 문서 기반 매핑표(PRE-05)에 있는 것만 쓴다 | 명세 §11 | 계약 | TODO |
 
 ### STAT 통계

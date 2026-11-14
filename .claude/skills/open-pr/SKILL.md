@@ -15,8 +15,8 @@ allowed-tools: Read, Grep, Glob, Bash, Agent
 
 1. 푸시되지 않은 커밋이 있으면 `commit-push`를 먼저 하라고 알리고 중단한다.
 2. `git log develop..HEAD --oneline`, `git diff develop...HEAD --stat`으로 변경 요약(이슈, 계획서, REQ, 영역별 파일)을 만든다.
-3. 리뷰어를 병렬로 부르고 프롬프트에 변경 요약을 넣는다.
-   - 항상 logic-reviewer
+3. 바뀐 파일에 해당하는 리뷰어를 병렬로 부르고 프롬프트에 변경 요약을 넣는다. 해당하는 리뷰어가 없으면 리뷰를 건너뛰고 본문의 리뷰어 판정에 `해당 없음`을 적는다.
+   - 메인 코드(`src/main`), `requirements.md`, `open-questions.md` → logic-reviewer
    - 사용자 노출 문구(템플릿, 메시지, 프롬프트, 폴백, 봇 응답, `Disclaimer`) → compliance-reviewer
    - 외부 입력(Webhook, 경로 변수, 봇 명령), 시크릿, client → security-reviewer
 4. 판정이 `수정 필요`나 `사용자 결정 필요`면 지적을 보여주고 PR을 열지 않고 멈춘다. 문구 수준 지적은 사용자 승인 시 반영하고 재리뷰 없이 진행한다.
@@ -24,7 +24,7 @@ allowed-tools: Read, Grep, Glob, Bash, Agent
 ## 본문과 생성
 
 1. `.github/PULL_REQUEST_TEMPLATE.md` 구조를 따른다. Summary 1~2문장, Problem과 Solution(채택 이유, 버린 대안), REQ와 상태, 실제로 확인한 Self Check만 체크.
-2. 제목과 본문은 `git-convention.md` 규칙을 따른다. 보여주고 확인받는다.
+2. 제목과 본문은 `git-convention.md` 규칙을 따른다. 확인을 기다리지 않고 만든다.
 3. `gh pr create --base {대상} --title "{제목}" --body-file {파일} --assignee @me`
 
 ```

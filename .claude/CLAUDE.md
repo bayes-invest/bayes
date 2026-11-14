@@ -3,7 +3,7 @@
 DART 공시가 올라오면 요약과 "과거 같은 유형 공시 이후 주가 반응 통계"를 텔레그램과 웹으로 전달하는 서비스.
 **추천이 아니라 검증 가능한 사실 + 과거 통계**를 준다. 이 한 줄이 법적 안전성과 차별성의 근거이므로 모든 판단에서 우선한다.
 
-기획서와 기능 명세서는 확정 전이다. 기준 숫자, 유형 목록 같은 명세 내용은 `.claude/spec/requirements.md`에 있다.
+기획은 확정됐다. 기준 숫자, 유형 목록 같은 명세 내용의 원본은 `.claude/spec/requirements.md`다.
 
 ## 기술 스택
 
@@ -15,7 +15,8 @@ DART 공시가 올라오면 요약과 "과거 같은 유형 공시 이후 주가
 ## 빌드 & 실행
 
 ```bash
-./gradlew build                               # 빌드와 테스트 (골격 이후)
+./gradlew test                                # 단위, 계약, 아키텍처 테스트 (도커 불필요)
+./gradlew build                               # 전체 빌드. 통합 테스트 포함 (도커 필요)
 bash .claude/scripts/check-compliance.sh      # 금지어, 면책 문구 복사 검사
 bash .claude/hooks/test-hooks.sh              # 훅 자가 테스트
 ```
@@ -48,13 +49,14 @@ bash .claude/hooks/test-hooks.sh              # 훅 자가 테스트
 | M/L | 그 밖 전부 | `open-issue` → `write-plan` → `write-test`(먼저) → `implement` → `write-test`(나중) → `commit-push` → `open-pr` |
 
 - 사용자 확인은 두 곳에서만 받는다: 계획서의 "결정 필요", 먼저 쓴 테스트. 확인받은 먼저 테스트는 구현 중 고치지 않는다.
+  커밋, 푸시, PR 생성은 확인을 기다리지 않고 결과를 보고한다. 머지는 사용자가 한다.
 - 이슈, 계획서, 테스트 태그(`@Tag("REQ-CLS-05")`), PR이 같은 REQ ID로 이어진다.
-- 리뷰어: logic은 항상. 사용자 노출 문구 → compliance, 외부 입력, 시크릿, client → security.
-- 보조 스킬: `run-test`(실행과 분석), `sync-spec`(Notion 명세 → 추적표)
+- 리뷰어: 메인 코드(`src/main`), 추적표, 열린 질문이 바뀌면 logic. 사용자 노출 문구 → compliance, 외부 입력, 시크릿, client → security. 해당이 없으면 리뷰 없이 PR을 연다.
+- 보조 스킬: `run-test`(실행과 분석)
 
 ## 참조 지도
 
 - `.claude/rules/` - 작업하는 파일 경로에 맞는 규칙이 자동으로 로드된다
-- `.claude/spec/` - 필요할 때만 읽는다: 추적표 `requirements.md`, 열린 질문 `open-questions.md`, 원본 문서 `README.md`, Git `git-convention.md`, 시크릿 `secret-convention.md`
+- `.claude/spec/` - 필요할 때만 읽는다: 추적표 `requirements.md`, 열린 질문 `open-questions.md`, 명세 출처와 결정 기록 `README.md`, Git `git-convention.md`, 시크릿 `secret-convention.md`
 - `.claude/resources/plans/` - 계획서 `PLAN-{번호}.md`
 - `docs/adr/` - 구조에 영향을 준 결정 기록

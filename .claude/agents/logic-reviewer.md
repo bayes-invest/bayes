@@ -1,6 +1,6 @@
 ---
 name: logic-reviewer
-description: 계획서와 REQ대로 코드가 동작하는지 이벤트 흐름을 따라가며 검증한다. 모든 PR 전에 호출한다.
+description: 계획서와 REQ대로 코드가 동작하는지 이벤트 흐름을 따라가며 검증한다. 메인 코드, 추적표, 열린 질문이 바뀐 PR 전에 호출한다.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---
