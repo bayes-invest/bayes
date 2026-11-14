@@ -49,8 +49,9 @@ bash .claude/hooks/test-hooks.sh              # 훅 자가 테스트
 | M/L | 그 밖 전부 | `open-issue` → `write-plan` → `write-test`(먼저) → `implement` → `write-test`(나중) → `commit-push` → `open-pr` |
 
 - 사용자 확인은 두 곳에서만 받는다: 계획서의 "결정 필요", 먼저 쓴 테스트. 확인받은 먼저 테스트는 구현 중 고치지 않는다.
+  커밋, 푸시, PR 생성은 확인을 기다리지 않고 결과를 보고한다. 머지는 사용자가 한다.
 - 이슈, 계획서, 테스트 태그(`@Tag("REQ-CLS-05")`), PR이 같은 REQ ID로 이어진다.
-- 리뷰어: logic은 항상. 사용자 노출 문구 → compliance, 외부 입력, 시크릿, client → security.
+- 리뷰어: 메인 코드(`src/main`), 추적표, 열린 질문이 바뀌면 logic. 사용자 노출 문구 → compliance, 외부 입력, 시크릿, client → security. 해당이 없으면 리뷰 없이 PR을 연다.
 - 보조 스킬: `run-test`(실행과 분석)
 
 ## 참조 지도
