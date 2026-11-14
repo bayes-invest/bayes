@@ -188,7 +188,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-07 | corp_cls Y(코스피), K(코스닥)만 저장한다 | 명세 §8 | 단위 | DONE |
 | REQ-COL-08 | 한 회차에 최대 5페이지까지 읽는다 | 명세 §8.1 | 단위 | DONE |
 | REQ-COL-09 | 종료 판정은 상장 필터 전 전체 rcept_no 기준으로 한다. 비상장 행만 있는 페이지 뒤의 상장사 공시를 놓치지 않는다 | 명세 §8.1 | 단위 | DONE |
-| REQ-COL-10 | 본 rcept_no는 Redis 집합(`collector:seen:{날짜}`, TTL 3일)의 `SADD` 결과로 판정한다 | 명세 §8.1 | 통합 | TODO |
+| REQ-COL-10 | 본 rcept_no는 Redis 집합(`collector:seen:{날짜}`, TTL 3일)으로 판정한다. 판정은 `SMISMEMBER`, 표시(`SADD`)는 DB 저장이나 이미 있음 확인이 끝난 뒤에 한다 (PLAN-25 D3) | 명세 §8.1 | 통합 | TODO |
 | REQ-COL-11 | Redis 장애 시 모든 행을 신규로 보고 최대 페이지까지 읽는다 | 명세 §8.1 | 통합 | TODO |
 | REQ-COL-12 | 페이지 전체가 본 것이면 종료한다. PRE-02 확인 전에는 연속 2페이지가 본 것일 때 종료 | 명세 §8.1 | 단위 | DONE |
 | REQ-COL-13 | 저장은 `INSERT … ON CONFLICT DO NOTHING`의 영향 행 수로 판단한다 | 명세 §8.1 | 저장소 | TODO |
@@ -202,7 +202,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-21 | DART status 010, 011이면 즉시 관리자 알림 후 수집을 중단한다 | 명세 §8.3 | 단위 | WIP |
 | REQ-COL-22 | DART status 800이면 5분 후 다시 시도한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-23 | 그 밖의 오류는 client 백오프 3회 후에도 실패하면 그 회차를 포기한다 | 명세 §8.3 | 단위 | DONE |
-| REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[발행조건확정]` 등으로 시작하면 `is_correction = true` | 명세 §8.4 | 단위 | TODO |
+| REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[첨부추가]`, `[변경등록]`, `[연장결정]`, `[발행조건확정]`, `[정정명령부과]`, `[정정제출요구]`로 시작하면 `is_correction = true` (개발가이드 접두 표기, PLAN-25 D7) | 명세 §8.4 | 단위 | TODO |
 | REQ-COL-25 | 정정 공시는 같은 회사, 같은 유형의 원 공시를 찾아 `original_rcept_no`로 잇는다. 못 찾으면 일반 공시처럼 분류만 한다 | 명세 §8.4 | 저장소 | TODO |
 | REQ-COL-26 | 종목 마스터의 corp_code, stock_code, 회사명은 OpenDART `corpCode.xml`에서 가져온다 | 명세 §8.5 | 계약 | TODO |
 | REQ-COL-27 | 종목 마스터의 시장 구분과 상장주식수는 공식 출처에서 가져온다 (PRE-06) | 명세 §8.5 | 계약 | TODO |
@@ -210,7 +210,9 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-29 | 백필은 5년치 목록을 일자 단위 청크로 적재하고 `processing_stage = BACKFILLED`로 저장한다 | 명세 §8.6 | 배치 | TODO |
 | REQ-COL-30 | 백필 경로는 이벤트를 발행하지 않는다 | 명세 §5.2, §8.6 | 통합 | TODO |
 | REQ-COL-31 | 수집 지연(`first_seen_at − 실제 게시`)을 Micrometer 타이머로 남긴다 | 명세 §8 | 통합 | TODO |
-| REQ-COL-32 | 평일 07:00 이상 20:00 미만에는 10분(설정값)마다 당일 목록을 마지막 페이지(`total_page`)까지 읽어 앞선 회차가 놓친 공시를 등록한다. 이 회차는 REQ-COL-08의 5페이지 상한과 REQ-COL-12의 본 것 페이지 종료를 적용하지 않는다 (PRE-02 결과 전 안전망) | 사용자 결정 2026-11-14 (#32) | 단위 | TODO |
+| REQ-COL-32 | 평일 07:00 이상 20:00 미만에는 10분(설정값)마다 당일 목록을 마지막 페이지(`total_page`)까지 읽어 앞선 회차가 놓친 공시를 등록한다. 이 회차는 REQ-COL-08의 5페이지 상한과 REQ-COL-12의 본 것 페이지 종료를 적용하지 않는다. 일반 회차와 같은 잠금을 쓰고, 시간 상한은 따로 둔다(기본 120초, 설정값, PLAN-25 D5) (PRE-02 결과 전 안전망) | 사용자 결정 2026-11-14 (#32) | 단위 | TODO |
+| REQ-COL-33 | 회차의 날짜가 직전 회차보다 뒤면, 그 회차에서 직전 회차 날짜의 목록을 마지막 페이지까지 한 번 읽는다 (자정 전후 접수분, PLAN-25 D4) | 사용자 결정 2026-11-14 (#25) | 단위 | TODO |
+| REQ-COL-34 | 수집 시 `report_nm` 끝 공백을 지워 저장한다 (PLAN-25 D6) | 사용자 결정 2026-11-14 (#25) | 단위 | TODO |
 
 ### CLS 공시 분류
 
@@ -443,7 +445,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | TODO |
 | REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스 | 명세 §16 | 저장소 | TODO |
 | REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | TODO |
-| REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code FK, sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | TODO |
+| REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | TODO |
 | REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, adj_close numeric(14,2), volume | 명세 §16 | 저장소 | TODO |

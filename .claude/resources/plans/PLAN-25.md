@@ -1,0 +1,88 @@
+# [PLAN-25] 수집 회차 서비스와 공시 저장
+
+> 이슈: #25 / 브랜치: feat/25-collect-round-service
+> 요구사항: REQ-COL-10, REQ-COL-11, REQ-COL-13, REQ-COL-14, REQ-COL-15, REQ-COL-16, REQ-COL-17, REQ-COL-18, REQ-COL-24, REQ-COL-32, REQ-COL-33, REQ-COL-34, REQ-BASE-04, REQ-BASE-05, REQ-BASE-07, REQ-BASE-36, REQ-BASE-44, REQ-BASE-45, REQ-DB-01, REQ-DB-02, REQ-DB-04, REQ-DB-07, REQ-DB-08, REQ-DB-20, REQ-DB-21
+
+## 목표
+#19의 부품(주기 정책, 트리거, DART 목록 조회, 페이지 판정, 오류 대응)을 이어 app-server에서 실제로 도는 수집 회차를 만든다. 새 공시를 DB에 한 번만 저장하고 이벤트를 한 번만 발행한다. 저장에 필요한 스키마(V1, V2)와 저장소, Redis 본 것 판정, ShedLock, 안전망(REQ-COL-32), 자정 직후 전날 읽기(REQ-COL-33)를 함께 다룬다.
+
+## 영향 범위
+- 신규: `src/main/resources/db/migration/V1__skeleton.sql`(shedlock, Spring Batch 6 공식 `schema-postgresql.sql` 그대로), `V2__collector.sql`(`disclosure`, D2)
+- 신규: `domain/disclosure/{Disclosure, ProcessingStage}.java`, `domain/disclosure/port/{DisclosureRepository, SeenFilter}.java`, `domain/event/DisclosureCollectedEvent.java`, `domain/notify/{AlertLevel}.java`, `domain/notify/port/AdminAlert.java`
+- 신규: `persistence/` - `PersistenceConfiguration`, `JdbcDisclosureRepository`, `RedisSeenFilter`
+- 신규: `module/collector/service/` - `RoundPlanner`(이번 회차에 무엇을 읽을지), `CollectRoundService`(회차 실행), `dto/{RoundPlan, RoundTarget, CollectResult}`
+- 신규: `module/collector/scheduler/` - `SchedulingConfigurer`로 `PollTrigger` 등록, ShedLock 적용, 결과의 실패 반응을 트리거에 넘김
+- 신규: `app/server/config/` - `@EnableScheduling`, ShedLock `LockProvider`, `@Import(PersistenceConfiguration, DartClientConfiguration)`, 임시 `LoggingAdminAlert` (D1)
+- 신규: `src/main/resources/application.yml`, `application-local.yml`, 레포 루트 `.env.example`
+- 신규: `src/integrationTest/` - Testcontainers(PostgreSQL 16, Redis) 공통 설정. 세 실행 단위의 기존 기동 테스트도 이 설정을 쓴다(단일 클래스패스라 세 앱 모두 DataSource 자동 구성이 붙는다)
+- 수정: `module/collector/service/PageScan.java` - 안전망용 생성 방법 추가. 기존 생성자 동작과 #19의 먼저 테스트는 그대로
+- 수정: `client/dart/DartProperties.java`, `module/collector/config/CollectorPollProperties.java` - `@Validated` 검증, 안전망 간격과 시간 상한 설정 추가
+- 수정: `app/server/ServerApplication.java` - `scanBasePackages`에 `bayes.module.collector`
+- 수정: `gradle/libs.versions.toml`, `build.gradle` - JPA, JDBC, Flyway(PostgreSQL), PostgreSQL 드라이버, Data Redis, ShedLock(Spring, JDBC provider), Testcontainers. Spring Boot 4.1 호환 버전을 확인해 고정한다
+- 수정: `requirements.md` - 결정 반영(아래), 구현 시 WIP, 테스트 통과 시 DONE
+
+이 작업에서 QueryDSL을 쓸 곳은 없다(저장은 JDBC). OQ-05는 이 작업과 무관하다.
+복구 스케줄러(REQ-BASE-47~49)와 처리 단계 전이 규칙(REQ-BASE-46)은 분류 단계에서 다룬다. OQ-12는 그때 정한다.
+관리자 알림의 텔레그램 발송(REQ-BASE-37, 38)은 #34에서 한다. REQ-COL-20, 21은 그때까지 WIP다.
+
+## 구현 계획
+
+1. **domain** (REQ-COL-16, 24, 34, BASE-45, DB-20)
+   - `enum ProcessingStage { COLLECTED, CLASSIFIED, SUMMARIZED, COMPLETED, FAILED, BACKFILLED }` - 값만
+   - `Disclosure` 엔티티
+     - `static Disclosure collect(RawDisclosure row, Clock clock)`: 원본 필드 복사, `reportNm`은 끝 공백 제거(D6), `firstSeenAt`, `stageUpdatedAt` = `Clock`, `processingStage = COLLECTED`, `retryCount = 0`, `isCorrection` = `reportNm`이 정정 접두사 8개 중 하나로 시작(D7)
+     - getter: `getRceptNo()`, `getReportNm()`, `getFirstSeenAt()`, `getStageUpdatedAt()`, `getProcessingStage()`, `getRetryCount()`, `isCorrection()` 등
+   - 포트
+     - `DisclosureRepository { boolean insertIfAbsent(Disclosure d); }`
+     - `SeenFilter { Set<String> unseen(LocalDate date, Collection<String> rceptNos); void markSeen(LocalDate date, Collection<String> rceptNos); }` - 계약: 오류는 던지지 않는다. `unseen` 실패 시 전부 반환, `markSeen` 실패는 무시 (D3, REQ-COL-11)
+     - `AdminAlert { void send(AlertLevel level, String title, String detail); }` - 계약: 실패를 예외로 올리지 않는다
+   - `record DisclosureCollectedEvent(String rceptNo)`
+2. **persistence** (REQ-COL-10, 11, 13, DB-01, 02, 04, 07, 08, 21)
+   - V1, V2 마이그레이션. `disclosure`의 `type_code`는 FK 없이 둔다(D2)
+   - `JdbcDisclosureRepository.insertIfAbsent`: `INSERT … ON CONFLICT (rcept_no) DO NOTHING`, 영향 행 수 1이면 true
+   - `RedisSeenFilter`: 키 `collector:seen:{yyyyMMdd}`, `unseen`은 `SMISMEMBER`, `markSeen`은 `SADD` + TTL 3일
+3. **module.collector.service** (REQ-COL-11, 14, 15, 18, 20, 21, 32, 33, BASE-44)
+   - `RoundPlanner.plan(LocalDateTime now, LocalDateTime lastSweepAt, LocalDate lastRoundDate) → RoundPlan(List<RoundTarget>)`, `RoundTarget(LocalDate date, boolean fullSweep)`
+     - 기본: 당일 일반 읽기 하나
+     - 안전망(REQ-COL-32): 평일 07:00 이상 20:00 미만이고 직전 안전망 후 10분(설정값) 이상이면 당일을 전체 읽기로
+     - 전날 읽기(REQ-COL-33, D4): `lastRoundDate`가 있고 오늘보다 이전이면 그 날짜 전체 읽기를 앞에 더한다
+   - `PageScan.fullSweep()`: 5페이지 상한과 본 것 페이지 종료 없이 `total_page`까지(빈 페이지면 종료)
+   - `CollectRoundService.collectRound() → CollectResult(int registered, int pagesRead, CollectFailureReaction failure)`
+     - `Clock`으로 지금 시각, 서비스가 직전 안전망 시각과 직전 회차 날짜를 기억한다(인스턴스 메모리. 두 인스턴스면 안전망이 조금 더 자주 돌 수 있지만 잠금으로 동시 실행은 없다)
+     - 대상마다 페이지 루프: DART 호출(트랜잭션 밖) → `unseen` → 상장 행만 행마다 짧은 트랜잭션으로 `insertIfAbsent`, 삽입됐으면 같은 트랜잭션에서 이벤트 발행 → 처리한 행 `markSeen`
+     - 시간 상한: 일반 45초, 안전망 120초(설정값, D5). 넘으면 남은 페이지를 읽지 않고 끝낸다
+     - `ExternalSourceException`은 `CollectFailurePolicy`로 반응을 정한다. `alert`이면 `AdminAlert.send`, 반응은 결과에 담아 돌려준다(트리거 적용은 스케줄러)
+4. **module.collector.scheduler** (REQ-COL-17, 18)
+   - `SchedulingConfigurer`로 `PollTrigger` 등록. 실행은 서비스 호출, 결과의 반응을 `PollTrigger.apply`에 넘기기만
+   - ShedLock 하나(`collector-poll`), `lockAtMostFor`는 안전망 상한보다 길게
+5. **app.server** (REQ-BASE-04, 05, 07, 36)
+   - `@EnableScheduling`, `LockProvider`(JDBC), `@Import`, `scanBasePackages` 추가, `LoggingAdminAlert`(ERROR 로그, #34에서 교체)
+   - `application.yml`: DART, 수집 주기, 회차 상한, 안전망 간격과 상한, Redis, DataSource. 시크릿은 환경변수 이름만(`.env.example`)
+   - 설정 검증: `DartProperties`(apiKey 비어 있지 않음, baseUrl https, `maxAttempts` 1~5), `CollectorPollProperties`(간격 양수, peakStart < peakEnd)
+   - app-batch, app-sender에는 `@EnableScheduling`을 두지 않는다
+
+## 결정 필요
+- [x] D1. 관리자 알림 텔레그램 발송 - 별도 이슈(#34). 이 작업은 `AdminAlert` 포트와 호출, 임시 `LoggingAdminAlert`까지. 이유: 봇 이름 선점(REQ-PRE-07) 전이고 토큰 시크릿, URL 경로 토큰 마스킹, 보안 리뷰가 따라온다
+- [x] D2. V2 범위 - `disclosure`만. `type_code` FK와 `disclosure_type`, `stock_master`는 그 단계 마이그레이션에서. 이유: 종목 마스터 출처(PRE-06) 미정, 유형 정규식은 분류 단계의 일
+- [x] D3. Redis 본 것 표시 시점 - `SMISMEMBER`로 판정하고 DB 저장(또는 이미 있음 확인) 뒤 `SADD`. 이유: 먼저 표시하면 DB 저장이 실패한 공시가 영영 빠진다. REQ-COL-10 문구 변경
+- [x] D4. 자정 전후 공백 - 날짜가 바뀐 뒤 첫 회차에서 전날 목록을 끝까지 한 번 읽는다. REQ-COL-33 신설
+- [x] D5. 안전망 잠금과 시간 상한 - 일반 회차와 같은 잠금, 안전망만 별도 상한(기본 120초, 설정값). 이유: 공시가 몰리는 날에도 끝까지 읽는다. REQ-COL-32에 반영
+- [x] D6. `report_nm` 끝 공백 - 저장할 때 지운다. REQ-COL-34 신설
+- [x] D7. 정정 접두사 - 개발가이드의 8개 모두: `[기재정정]`, `[첨부정정]`, `[첨부추가]`, `[변경등록]`, `[연장결정]`, `[발행조건확정]`, `[정정명령부과]`, `[정정제출요구]`. 이유: 모두 이미 나온 보고서를 고치거나 덧붙이는 표기다. REQ-COL-24 문구 변경
+
+## 검증
+
+> 먼저 테스트 확인: 아직
+
+| REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
+|---|---|---|---|---|
+| REQ-COL-16, 24, 34, BASE-45 | 단위 | 먼저 | `src/test/java/bayes/domain/disclosure/DisclosureTest.java` | 고정 Clock으로 collect → firstSeenAt, stageUpdatedAt = Clock, COLLECTED, retryCount 0, 원본 필드 복사 / 접두사 8개 각각 → 정정, 접두사가 가운데에 있거나 없으면 정정 아님 / 끝 공백 제거, 앞과 가운데 공백은 유지 |
+| REQ-COL-32 | 단위 | 먼저 | `src/test/java/bayes/module/collector/service/PageScanTest.java` (시나리오 추가) | 안전망 스캔: 전부 본 페이지가 연속 2개여도 계속, 6페이지 이상 계속, `total_page`에서 종료, 빈 페이지에서 종료. 기존 시나리오는 그대로 |
+| REQ-COL-32, 33 | 단위 | 먼저 | `src/test/java/bayes/module/collector/service/RoundPlannerTest.java` | 평일 06:59:59 → 안전망 없음, 07:00 → 안전망 / 19:59:59 → 안전망, 20:00 → 없음 / 직전 안전망 후 9분 59초 → 없음, 10분 → 있음, 직전 안전망 없음 → 있음 / 토, 일 → 없음 / 직전 회차가 전날 → 전날 전체 + 당일, 직전 회차가 당일 → 당일만, 직전 회차 없음(기동 직후) → 당일만 |
+| REQ-COL-11, 15, 18, 20, 21, BASE-44 | 단위 | 먼저 | `src/test/java/bayes/module/collector/service/CollectRoundServiceTest.java` | 가짜 포트(목록, 저장소, 본 것, 알림, 이벤트)로: 새 상장 행만 저장, 삽입된 건만 이벤트 / 저장 뒤에만 markSeen, 저장 실패 행은 markSeen 안 함 / 본 것 판정이 전부 신규를 돌려줘도 5페이지에서 종료 / 020 → 중단, 알림, 반응 하한 10분 / 010 → 알림, 수집 중단 반응 / 일반 회차 45초 상한 초과 시 남은 페이지를 읽지 않음, 안전망은 120초까지 / 전날 전체 + 당일 계획이면 두 날짜를 순서대로 읽음 |
+| REQ-BASE-36 | 단위 | 나중 | `src/test/java/bayes/client/dart/DartPropertiesTest.java`, `src/test/java/bayes/module/collector/config/CollectorPollPropertiesTest.java` | apiKey 빈 값, http 주소, maxAttempts 0과 6 → 검증 실패, 1과 5 → 통과 / peakStart ≥ peakEnd → 실패 |
+| REQ-COL-13, DB-01, 02, 04, 07, 08, 21 | 저장소 | 나중 | `src/integrationTest/java/bayes/persistence/JdbcDisclosureRepositoryIntegrationTest.java` | Flyway V1, V2 적용 / 처음 삽입 true, 같은 rcept_no 두 번째 false / 시각 컬럼 timestamptz, CHECK가 enum 값과 같음 / shedlock, Batch 메타 테이블 존재 |
+| REQ-COL-10, 11 | 저장소 | 나중 | `src/integrationTest/java/bayes/persistence/RedisSeenFilterIntegrationTest.java` | 키 이름과 TTL 3일 / markSeen 전에는 unseen, 후에는 seen / Redis 중지 시 unseen은 전부, markSeen은 예외 없음 |
+| REQ-COL-14, 15, 17, BASE-04, 05, 07 | 통합 | 나중 | `src/integrationTest/java/bayes/module/collector/CollectRoundIntegrationTest.java` | WireMock DART + Testcontainers: 회차 두 번 → 저장과 이벤트 한 번 / 회차 두 개 동시 실행 → 이벤트 한 번 / ShedLock 잠금 중이면 회차가 돌지 않음 / app-server 컨텍스트에만 스케줄링, app-batch에는 수집 스케줄러 없음 |
+
+## Deviation Log
