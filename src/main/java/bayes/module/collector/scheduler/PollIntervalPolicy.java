@@ -2,6 +2,7 @@ package bayes.module.collector.scheduler;
 
 import bayes.module.collector.config.CollectorPollProperties;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.DayOfWeek;
 import java.time.Duration;
@@ -11,6 +12,7 @@ import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Component
 @RequiredArgsConstructor
 public class PollIntervalPolicy {
 

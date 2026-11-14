@@ -97,7 +97,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-ARCH-01 | 하나의 모노레포, Gradle 멀티모듈. 배포 단위는 app-server(상시), app-batch(cron) 두 bootJar → REQ-ARCH-17 | 명세 §3, 충돌 결정 | 수동 | 폐기 |
 | REQ-ARCH-02 | `research/`는 Gradle 빌드에 포함하지 않는다 | 명세 §3 | 수동 | TODO |
 | REQ-ARCH-03 | 의존 방향: apps → (modules, persistence, messaging, clients), modules → domain, persistence → domain, messaging → domain, clients → domain. 모두 common을 참조할 수 있다 (ADR-0006) | 명세 §4.2 | 아키텍처 | DONE |
-| REQ-ARCH-04 | domain은 `jakarta.persistence`와 common만 참조한다. Spring Web, HTTP 클라이언트, Spring Data, JDBC 금지 (OQ-02 해결) | 명세 §4.2 | 아키텍처 | DONE |
+| REQ-ARCH-04 | domain은 `jakarta.persistence`와 common만 참조한다(컴파일 때만 쓰는 Lombok의 `@lombok.Generated` 표시는 허용, PLAN-25). Spring Web, HTTP 클라이언트, Spring Data, JDBC 금지 (OQ-02 해결) | 명세 §4.2 | 아키텍처 | DONE |
 | REQ-ARCH-05 | module-\*은 clients, persistence, messaging, 다른 module을 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
 | REQ-ARCH-06 | client끼리 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
 | REQ-ARCH-07 | client, persistence, messaging은 modules를 참조하지 않는다 | 명세 §4.2 | 아키텍처 | DONE |
@@ -123,10 +123,10 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-01 | 생성자 주입만 쓴다. 필드 주입, 세터 주입, `@Autowired` 금지 | 명세 §5.1 | 아키텍처 | TODO |
 | REQ-BASE-02 | 순환 의존을 허용하지 않는다(`allow-circular-references=false`). `@Lazy`로 풀지 않는다 | 명세 §5.1 | 통합 | TODO |
 | REQ-BASE-03 | `@Profile`, `@ConditionalOnProperty`는 client 구현 선택에만 쓴다 | 명세 §5.1 | 수동 | TODO |
-| REQ-BASE-04 | 기능 모듈은 앱의 `scanBasePackages`로 등록한다 | 명세 §5.2 | 통합 | TODO |
-| REQ-BASE-05 | persistence와 client는 앱이 `@Import`로 명시해 등록하고, client 패키지는 컴포넌트 스캔하지 않는다 | 명세 §5.2 | 통합 | TODO |
+| REQ-BASE-04 | 기능 모듈은 앱의 `scanBasePackages`로 등록한다 | 명세 §5.2 | 통합 | DONE |
+| REQ-BASE-05 | persistence와 client는 앱이 `@Import`로 명시해 등록하고, client 패키지는 컴포넌트 스캔하지 않는다 | 명세 §5.2 | 통합 | DONE |
 | REQ-BASE-06 | `RestClient`는 빈으로 노출하지 않고 client 설정 안에서 만들어 포트 구현에 넘긴다 | 명세 §5.2 | 수동 | TODO |
-| REQ-BASE-07 | `@EnableScheduling`은 app-server에만 둔다. app-batch에서 폴링 스케줄러가 돌지 않는다 | 명세 §5.2 | 통합 | TODO |
+| REQ-BASE-07 | `@EnableScheduling`은 app-server에만 둔다. app-batch에서 폴링 스케줄러가 돌지 않는다 | 명세 §5.2 | 통합 | DONE |
 | REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다 | 명세 §5.3 | 단위 | TODO |
 | REQ-BASE-09 | `Clock` 빈은 하나, 기준 시간대는 Asia/Seoul | 명세 §5.4 | 단위 | DONE |
 | REQ-BASE-10 | 공통 예외는 `BayesException(ErrorCode)`. `ErrorCode`는 코드와 내부용 메시지만 가진다 | 명세 §6.1 | 단위 | DONE |
@@ -155,7 +155,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-33 | 비동기 리스너 예외는 `EventFailureHandler`가 rceptNo와 함께 기록하고 `pipeline.failures{stage}`를 올린다 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-34 | `@Scheduled` 예외는 `ErrorHandler`가 기록하고 스케줄은 계속 돈다 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-35 | `@Scheduled`에서 EXTERNAL_AUTH_FAILED가 나면 즉시 관리자 알림 | 명세 §6.3 | 통합 | TODO |
-| REQ-BASE-36 | 설정은 `@Validated` `@ConfigurationProperties` record. 필수 키가 없거나 값이 틀리면 기동이 실패한다 | 명세 §6.3, §7.1 | 통합 | TODO |
+| REQ-BASE-36 | 설정은 `@Validated` `@ConfigurationProperties` record. 필수 키가 없거나 값이 틀리면 기동이 실패한다 | 명세 §6.3, §7.1 | 통합 | DONE |
 | REQ-BASE-37 | 관리자 알림(`AdminAlert`) 실패는 예외로 올리지 않고 WARN으로만 남긴다 | 명세 §6.5 | 단위 | TODO |
 | REQ-BASE-38 | 같은 제목의 관리자 알림은 10분(설정값)에 한 번만 보낸다 | 명세 §6.5 | 단위 | TODO |
 | REQ-BASE-39 | 모듈 간 이벤트 record는 `bayes.domain.event`에 두고 식별자만 담는다 (ADR-0003) | 명세 §7.2 | 아키텍처 | TODO |
@@ -163,8 +163,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-41 | 이벤트 발행은 트랜잭션 안에서 한다. `fallbackExecution`을 켜지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
 | REQ-BASE-42 | 리스너는 멱등이다. 서비스가 처리 단계를 확인해 이미 지난 단계면 아무것도 하지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
 | REQ-BASE-43 | 같은 공시의 동시 처리는 `Disclosure`의 `@Version` 낙관적 잠금으로 막는다 | 명세 §7.2 | 통합 | TODO |
-| REQ-BASE-44 | 외부 호출(DART, KIS, LLM, 텔레그램)은 DB 트랜잭션 밖에서 하고 결과만 짧은 트랜잭션으로 저장한다 | 명세 §7.2 | 통합 | TODO |
-| REQ-BASE-45 | 처리 단계는 COLLECTED, CLASSIFIED, SUMMARIZED, COMPLETED, FAILED, BACKFILLED | 명세 §7.3 | 단위 | TODO |
+| REQ-BASE-44 | 외부 호출(DART, KIS, LLM, 텔레그램)은 DB 트랜잭션 밖에서 하고 결과만 짧은 트랜잭션으로 저장한다 | 명세 §7.2 | 통합 | DONE |
+| REQ-BASE-45 | 처리 단계는 COLLECTED, CLASSIFIED, SUMMARIZED, COMPLETED, FAILED, BACKFILLED | 명세 §7.3 | 단위 | DONE |
 | REQ-BASE-46 | 처리 단계의 허용 전이는 enum이 가지고, 허용되지 않은 전이는 `ILLEGAL_STATE_TRANSITION` | 명세 §7.3 | 단위 | TODO |
 | REQ-BASE-47 | 복구 스케줄러는 5분마다 정체된 COLLECTED, CLASSIFIED, SUMMARIZED 건을 단계에 맞는 이벤트로 재발행한다 (OQ-12) | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
 | REQ-BASE-48 | 재시도가 3회를 넘으면 FAILED로 바꾸고 관리자 알림 | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
@@ -188,21 +188,21 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-07 | corp_cls Y(코스피), K(코스닥)만 저장한다 | 명세 §8 | 단위 | DONE |
 | REQ-COL-08 | 한 회차에 최대 5페이지까지 읽는다 | 명세 §8.1 | 단위 | DONE |
 | REQ-COL-09 | 종료 판정은 상장 필터 전 전체 rcept_no 기준으로 한다. 비상장 행만 있는 페이지 뒤의 상장사 공시를 놓치지 않는다 | 명세 §8.1 | 단위 | DONE |
-| REQ-COL-10 | 본 rcept_no는 Redis 집합(`collector:seen:{날짜}`, TTL 3일)의 `SADD` 결과로 판정한다 | 명세 §8.1 | 통합 | TODO |
-| REQ-COL-11 | Redis 장애 시 모든 행을 신규로 보고 최대 페이지까지 읽는다 | 명세 §8.1 | 통합 | TODO |
+| REQ-COL-10 | 본 rcept_no는 Redis 집합(`collector:seen:{날짜}`, TTL 3일)으로 판정한다. 판정은 `SMISMEMBER`, 표시(`SADD`)는 DB 저장이나 이미 있음 확인이 끝난 뒤에 한다 (PLAN-25 D3) | 명세 §8.1 | 통합 | DONE |
+| REQ-COL-11 | Redis 장애 시 모든 행을 신규로 보고 최대 페이지까지 읽는다 | 명세 §8.1 | 통합 | DONE |
 | REQ-COL-12 | 페이지 전체가 본 것이면 종료한다. PRE-02 확인 전에는 연속 2페이지가 본 것일 때 종료 | 명세 §8.1 | 단위 | DONE |
-| REQ-COL-13 | 저장은 `INSERT … ON CONFLICT DO NOTHING`의 영향 행 수로 판단한다 | 명세 §8.1 | 저장소 | TODO |
-| REQ-COL-14 | 같은 공시의 이벤트는 동시 실행에서도 한 번만 발행된다 | 명세 §8.1 | 통합 | TODO |
-| REQ-COL-15 | 저장과 이벤트 발행은 건별 짧은 트랜잭션에서 하고 DART 호출은 트랜잭션 밖에서 한다 | 명세 §8.1 | 통합 | TODO |
-| REQ-COL-16 | 수집 시 `first_seen_at`(Clock)과 `processing_stage = COLLECTED`를 기록한다 | 명세 §8.1 | 단위 | TODO |
-| REQ-COL-17 | ShedLock으로 인스턴스가 둘이어도 폴링은 한 번만 돈다 | 명세 §8.2 | 통합 | TODO |
-| REQ-COL-18 | 회차 시간 상한(기본 45초, 설정값)을 넘으면 남은 페이지는 다음 회차로 미룬다. `lockAtMostFor`는 상한보다 길다 | 명세 §8.2 | 단위 | TODO |
+| REQ-COL-13 | 저장은 `INSERT … ON CONFLICT DO NOTHING`의 영향 행 수로 판단한다 | 명세 §8.1 | 저장소 | DONE |
+| REQ-COL-14 | 같은 공시의 이벤트는 동시 실행에서도 한 번만 발행된다 | 명세 §8.1 | 통합 | DONE |
+| REQ-COL-15 | 저장과 이벤트 발행은 건별 짧은 트랜잭션에서 하고 DART 호출은 트랜잭션 밖에서 한다 | 명세 §8.1 | 통합 | DONE |
+| REQ-COL-16 | 수집 시 `first_seen_at`(Clock)과 `processing_stage = COLLECTED`를 기록한다 | 명세 §8.1 | 단위 | DONE |
+| REQ-COL-17 | ShedLock으로 인스턴스가 둘이어도 폴링은 주기마다 한 번만 돈다. 잠금은 다음 회차까지의 최소 간격에서 5초를 뺀 시간 동안 유지한다 (PLAN-25 리뷰 L1) | 명세 §8.2 | 통합 | DONE |
+| REQ-COL-18 | 회차 시간 상한(기본 45초, 설정값)을 넘으면 남은 페이지는 다음 회차로 미룬다. 상한은 회차 안의 대상(전날, 당일)마다 따로 잰다. `lockAtMostFor`는 대상 두 개의 상한을 합친 것보다 길다 (PLAN-25 재리뷰 1) | 명세 §8.2 | 단위 | DONE |
 | REQ-COL-19 | DART status 013은 빈 목록으로 보고 정상 종료한다 | 명세 §8.3 | 계약 | DONE |
 | REQ-COL-20 | DART status 020이면 회차를 중단하고 다음 주기를 10분으로 늘리고 관리자 알림 | 명세 §8.3 | 단위 | WIP |
 | REQ-COL-21 | DART status 010, 011이면 즉시 관리자 알림 후 수집을 중단한다 | 명세 §8.3 | 단위 | WIP |
 | REQ-COL-22 | DART status 800이면 5분 후 다시 시도한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-23 | 그 밖의 오류는 client 백오프 3회 후에도 실패하면 그 회차를 포기한다 | 명세 §8.3 | 단위 | DONE |
-| REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[발행조건확정]` 등으로 시작하면 `is_correction = true` | 명세 §8.4 | 단위 | TODO |
+| REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[첨부추가]`, `[변경등록]`, `[연장결정]`, `[발행조건확정]`, `[정정명령부과]`, `[정정제출요구]`로 시작하면 `is_correction = true` (개발가이드 접두 표기, PLAN-25 D7) | 명세 §8.4 | 단위 | DONE |
 | REQ-COL-25 | 정정 공시는 같은 회사, 같은 유형의 원 공시를 찾아 `original_rcept_no`로 잇는다. 못 찾으면 일반 공시처럼 분류만 한다 | 명세 §8.4 | 저장소 | TODO |
 | REQ-COL-26 | 종목 마스터의 corp_code, stock_code, 회사명은 OpenDART `corpCode.xml`에서 가져온다 | 명세 §8.5 | 계약 | TODO |
 | REQ-COL-27 | 종목 마스터의 시장 구분과 상장주식수는 공식 출처에서 가져온다 (PRE-06) | 명세 §8.5 | 계약 | TODO |
@@ -210,7 +210,10 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-29 | 백필은 5년치 목록을 일자 단위 청크로 적재하고 `processing_stage = BACKFILLED`로 저장한다 | 명세 §8.6 | 배치 | TODO |
 | REQ-COL-30 | 백필 경로는 이벤트를 발행하지 않는다 | 명세 §5.2, §8.6 | 통합 | TODO |
 | REQ-COL-31 | 수집 지연(`first_seen_at − 실제 게시`)을 Micrometer 타이머로 남긴다 | 명세 §8 | 통합 | TODO |
-| REQ-COL-32 | 평일 07:00 이상 20:00 미만에는 10분(설정값)마다 당일 목록을 마지막 페이지(`total_page`)까지 읽어 앞선 회차가 놓친 공시를 등록한다. 이 회차는 REQ-COL-08의 5페이지 상한과 REQ-COL-12의 본 것 페이지 종료를 적용하지 않는다 (PRE-02 결과 전 안전망) | 사용자 결정 2026-11-14 (#32) | 단위 | TODO |
+| REQ-COL-32 | 평일 07:00 이상 20:00 미만에는 10분(설정값)마다 당일 목록을 마지막 페이지(`total_page`)까지 읽어 앞선 회차가 놓친 공시를 등록한다. 이 회차는 REQ-COL-08의 5페이지 상한과 REQ-COL-12의 본 것 페이지 종료를 적용하지 않는다. 일반 회차와 같은 잠금을 쓰고, 시간 상한은 따로 둔다(기본 120초, 설정값, PLAN-25 D5) (PRE-02 결과 전 안전망) | 사용자 결정 2026-11-14 (#32) | 단위 | DONE |
+| REQ-COL-33 | 회차의 날짜가 직전 회차보다 뒤면, 그 회차에서 직전 회차 날짜의 목록을 마지막 페이지까지 읽는다. 끝까지 읽지 못하면(일시 장애, 시간 상한) 다음 회차에서 다시 읽고, 다시 해도 안 되는 오류면 관리자 알림 후 포기한다. 전날 읽기의 실패는 당일 읽기를 막지 않는다(호출 한도, 인증, 점검은 회차를 멈춘다). 직전 회차가 이틀 이상 전이면 그 하루만 읽고 사이 날은 백필로 메운다. 재시작하면 다시 읽기 상태는 사라진다 (자정 전후 접수분, PLAN-25 D4, 리뷰 L2, 재리뷰 1, 3, 4) | 사용자 결정 2026-11-14 (#25) | 단위 | DONE |
+| REQ-COL-34 | 수집 시 `report_nm` 끝 공백을 지워 저장한다 (PLAN-25 D6) | 사용자 결정 2026-11-14 (#25) | 단위 | DONE |
+| REQ-COL-35 | 필수 값이 빠졌거나 DB 제약을 어겨 저장할 수 없는 행은 건너뛰고 관리자 알림 후 본 것으로 표시한다. DB 연결 장애 같은 일시 오류는 회차를 멈추고 관리자 알림 (PLAN-25 리뷰 L3) | 사용자 결정 2026-11-14 (#25) | 단위 | DONE |
 
 ### CLS 공시 분류
 
@@ -437,14 +440,14 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-DB-01 | PostgreSQL 16, Flyway. 마이그레이션은 `src/main/resources/db/migration/` (ADR-0002, ADR-0007) | 명세 §16 | 저장소 | TODO |
-| REQ-DB-02 | 시각 컬럼은 `timestamptz`, 애플리케이션에서 KST로 바꾼다 | 명세 §16 | 저장소 | TODO |
+| REQ-DB-01 | PostgreSQL 16, Flyway. 마이그레이션은 `src/main/resources/db/migration/` (ADR-0002, ADR-0007) | 명세 §16 | 저장소 | DONE |
+| REQ-DB-02 | 시각 컬럼은 `timestamptz`, 애플리케이션에서 KST로 바꾼다 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 통계, V5 분류 뷰, V6 요약, V7 발송 | 명세 §16 | 수동 | TODO |
-| REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | TODO |
+| REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | DONE |
 | REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스 | 명세 §16 | 저장소 | TODO |
 | REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | TODO |
-| REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code FK, sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | TODO |
-| REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | TODO |
+| REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
+| REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, adj_close numeric(14,2), volume | 명세 §16 | 저장소 | TODO |
 | REQ-DB-11 | `daily_price`는 연 단위 파티션 + DEFAULT 파티션이고, 다음 해 파티션은 12월에 배치가 만든다 | 명세 §16 | 저장소 | TODO |
@@ -456,8 +459,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-17 | `watchlist`: (chat_id FK ON DELETE CASCADE, stock_code FK) PK, stock_code 인덱스(공시 종목 → 구독자 역조회) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-18 | `send_log`: identity PK, rcept_no, destination_type(CHANNEL, USER), chat_id, status(SENDING, SENT, FAILED, BLOCKED), attempt_count, error_code, latency_ms, sent_at | 명세 §16 | 저장소 | TODO |
 | REQ-DB-19 | `facts` JSONB는 유형별 record로 매핑하고 `Map`을 domain 밖으로 내보내지 않는다 | 명세 §16 | 단위 | TODO |
-| REQ-DB-20 | JPA 연관관계 매핑을 쓰지 않고 ID로 참조한다 | 명세 §16 | 아키텍처 | TODO |
-| REQ-DB-21 | enum 컬럼은 `EnumType.STRING`이고 값은 CHECK 제약과 같다 | 명세 §16 | 저장소 | TODO |
+| REQ-DB-20 | JPA 연관관계 매핑을 쓰지 않고 ID로 참조한다 | 명세 §16 | 아키텍처 | WIP |
+| REQ-DB-21 | enum 컬럼은 `EnumType.STRING`이고 값은 CHECK 제약과 같다 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-22 | 컬럼 삭제와 이름 변경은 두 번에 나눈다(추가 → 코드 전환 배포 → 제거) | 명세 §7.5 | 수동 | TODO |
 
 ### NFR 비기능

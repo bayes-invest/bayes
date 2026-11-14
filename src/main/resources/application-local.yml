@@ -1,0 +1,7 @@
+# local 프로필: 로컬에서 띄운 PostgreSQL, Redis에 붙는다. 계정과 DART 키는 환경변수로 넣는다 (.env.example).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/bayes}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}

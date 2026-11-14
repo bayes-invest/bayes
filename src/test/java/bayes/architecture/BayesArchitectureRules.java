@@ -68,14 +68,15 @@ final class BayesArchitectureRules {
                 .mayOnlyBeAccessedByLayers("Persistence", "Messaging", "Client", "Module", "App");
     }
 
-    // REQ-ARCH-04. java.. 안의 JDBC(java.sql), HTTP 클라이언트(java.net.http)도 막는다
+    // REQ-ARCH-04. java.. 안의 JDBC(java.sql), HTTP 클라이언트(java.net.http)도 막는다.
+    // lombok..은 컴파일 때만 쓰는 Lombok이 남기는 @lombok.Generated 표시라 허용한다 (PLAN-25)
     static ArchRule domainPurity() {
         return CompositeArchRule
                 .of(classes().that()
                         .resideInAPackage(DOMAIN)
                         .should()
                         .onlyDependOnClassesThat()
-                        .resideInAnyPackage("java..", "jakarta.persistence..", COMMON, DOMAIN)
+                        .resideInAnyPackage("java..", "jakarta.persistence..", "lombok..", COMMON, DOMAIN)
                         .allowEmptyShould(true))
                 .and(noClasses().that()
                         .resideInAPackage(DOMAIN)

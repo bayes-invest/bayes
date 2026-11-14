@@ -8,7 +8,7 @@ paths:
 
 ## 알아도 되는 것, 몰라야 하는 것
 
-- 허용: `jakarta.persistence` (JPA 표준 애노테이션), `common`
+- 허용: `jakarta.persistence` (JPA 표준 애노테이션), `common`, Lombok(컴파일 때만 쓰이고 `@lombok.Generated` 표시만 남는다)
 - 금지: Spring Web, HTTP 클라이언트, Spring Data, client 모듈, 다른 모듈 (골격 이후 ArchUnit이 막는다)
 - 명세 초안과의 차이는 OQ-02
 

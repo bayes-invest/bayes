@@ -1,0 +1,50 @@
+# 세 실행 단위(app-server, app-sender, app-batch)가 함께 쓰는 설정이다.
+# 시크릿 값은 적지 않는다. ${이름:}의 이름은 환경변수이고 목록은 레포 루트의 .env.example에 있다.
+# 필수 값의 기본값을 빈 문자열로 둔 이유: 환경변수가 없으면 빈 값이 되어 기동 시 검증에서 실패한다 (REQ-BASE-36).
+# 기본값 없이 ${이름}만 쓰면 못 푼 자리표시자가 문자 그대로 값이 되어 기동이 실패하지 않는다.
+spring:
+  application:
+    name: bayes
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USERNAME:}
+    password: ${DB_PASSWORD:}
+  data:
+    redis:
+      host: ${REDIS_HOST:}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 1s
+      timeout: 1s
+
+client:
+  dart:
+    base-url: https://opendart.fss.or.kr
+    api-key: ${DART_API_KEY:}
+    connect-timeout: 3s
+    read-timeout: 10s
+    retry:
+      max-attempts: 4
+      initial-interval: 2s
+      multiplier: 2.0
+
+# DART 인증키는 요청 URL의 쿼리(crtfc_key)에 실린다. 마스킹 인터셉터(REQ-BASE-53)를 두기 전까지
+# HTTP 클라이언트가 URL을 로그로 남기지 않게 수준을 고정한다
+logging:
+  level:
+    org.springframework.web.client: INFO
+    org.springframework.http.client: INFO
+    jdk.httpclient: OFF
+
+collector:
+  poll:
+    peak-interval: 60s
+    off-peak-interval: 10m
+    weekend-interval: 30m
+    peak-start: "07:00"
+    peak-end: "20:00"
+    rate-limited-interval: 10m
+    maintenance-interval: 5m
+  round:
+    round-time-limit: 45s
+    sweep-interval: 10m
+    sweep-time-limit: 120s

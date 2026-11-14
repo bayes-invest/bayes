@@ -16,6 +16,11 @@ public final class RawDisclosureFixture {
                 "");
     }
 
+    public static RawDisclosure 보고서명(String reportNm) {
+        return new RawDisclosure("20261113000001", "00126380", "테스트회사", "005930", "Y", reportNm, "테스트회사", RCEPT_DT,
+                "유");
+    }
+
     public static RawDisclosure 코스피(String rceptNo) {
         return 시장구분(rceptNo, "Y");
     }

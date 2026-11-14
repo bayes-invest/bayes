@@ -5,6 +5,7 @@ import bayes.common.error.ExternalSourceException;
 import bayes.module.collector.config.CollectorPollProperties;
 import bayes.module.collector.dto.CollectFailureReaction;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
@@ -12,6 +13,7 @@ import static bayes.common.error.ErrorCode.EXTERNAL_AUTH_FAILED;
 import static bayes.common.error.ErrorCode.EXTERNAL_RATE_LIMITED;
 import static bayes.common.error.ErrorCode.EXTERNAL_UNAVAILABLE;
 
+@Component
 @RequiredArgsConstructor
 public class CollectFailurePolicy {
 

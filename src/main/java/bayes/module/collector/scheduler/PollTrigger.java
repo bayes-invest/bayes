@@ -4,6 +4,7 @@ import bayes.module.collector.dto.CollectFailureReaction;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.Trigger;
 import org.springframework.scheduling.TriggerContext;
+import org.springframework.stereotype.Component;
 
 import java.time.Clock;
 import java.time.Duration;
@@ -11,6 +12,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.concurrent.atomic.AtomicReference;
 
+@Component
 @RequiredArgsConstructor
 public class PollTrigger implements Trigger {
 

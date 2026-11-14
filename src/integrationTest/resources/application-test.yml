@@ -1,0 +1,14 @@
+# 통합 테스트용. DB와 Redis 접속 정보는 Testcontainers(@ServiceConnection)가 대신 채운다.
+# 여기 값은 application.yml의 환경변수 자리를 메우는 용도이고 실제로 쓰이지 않는다.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/replaced-by-testcontainers
+    username: replaced
+    password: replaced
+  data:
+    redis:
+      host: localhost
+
+client:
+  dart:
+    api-key: TESTKEYNOTREAL00000000000000000000000000

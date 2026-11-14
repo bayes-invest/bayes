@@ -11,8 +11,21 @@ public class PageScan {
 
     public static final int MAX_PAGES = 5;
     private static final int ALL_SEEN_PAGES_TO_STOP = 2;
+    private final boolean fullSweep;
     private int pagesRead;
     private int consecutiveAllSeen;
+
+    public PageScan() {
+        this(false);
+    }
+
+    private PageScan(boolean fullSweep) {
+        this.fullSweep = fullSweep;
+    }
+
+    public static PageScan fullSweep() {
+        return new PageScan(true);
+    }
 
     public PageStep next(DisclosurePage page, Set<String> unseenRceptNos) {
         List<RawDisclosure> rows = page.rows();
@@ -28,9 +41,11 @@ public class PageScan {
                 .filter(row -> unseenRceptNos.contains(row.rceptNo()))
                 .filter(RawDisclosure::isListed)
                 .toList();
-        boolean hasNext = pagesRead < MAX_PAGES
-                && consecutiveAllSeen < ALL_SEEN_PAGES_TO_STOP
-                && page.pageNo() < page.totalPage();
+        boolean hasNext = page.pageNo() < page.totalPage() && (fullSweep || withinRoundLimits());
         return new PageStep(toRegister, hasNext);
+    }
+
+    private boolean withinRoundLimits() {
+        return pagesRead < MAX_PAGES && consecutiveAllSeen < ALL_SEEN_PAGES_TO_STOP;
     }
 }
