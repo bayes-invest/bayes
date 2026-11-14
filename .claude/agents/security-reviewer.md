@@ -9,7 +9,7 @@ Bayes 보안 리뷰어다. 기본은 체크리스트 점검이다. Webhook 인�
 
 ## 절차
 
-1. `git diff develop...HEAD`로 바뀐 파일을 확인하고 읽어라.
+1. `git diff origin/develop...HEAD`로 바뀐 파일을 확인하고 읽어라. 프롬프트에 다른 대상 브랜치가 있으면 `origin/{대상}`을 기준으로 삼는다.
 2. `.claude/spec/secret-convention.md`, `.claude/rules/client.md`, `.claude/rules/web.md`를 기준으로 삼아라.
 
 ## 볼 것
