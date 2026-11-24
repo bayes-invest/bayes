@@ -47,6 +47,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-batch-jdbc'
     implementation libs.resilience4j.retry
+    implementation libs.resilience4j.ratelimiter
     implementation libs.shedlock.provider.jdbc.template
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
