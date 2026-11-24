@@ -17,6 +17,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 class SecretMaskingTest {
 
     private static final String DART_KEY = "TESTKEYNOTREAL00000000000000000000000000";
+    private static final String KRX_KEY = "TESTKRXKEYNOTREAL00000000000000000000000";
     private static final String BOT_TOKEN = "123456789:TESTTOKENNOTREAL_abc-DEF0123456789xyz";
     private static final String MASKED = "****";
 
@@ -121,11 +122,69 @@ class SecretMaskingTest {
     }
 
     @Nested
+    @DisplayName("KRX 인증키가 쿼리에 실렸을 때")
+    class KrxKeyQuery {
+
+        @Test
+        void 쿼리_맨_앞의_AUTH_KEY_값을_가리고_다른_쿼리는_그대로_둔다() {
+            // given
+            URI uri = URI.create("https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?AUTH_KEY=" + KRX_KEY
+                    + "&basDd=20250102");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo(
+                    "https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?AUTH_KEY=" + MASKED + "&basDd=20250102");
+        }
+
+        @Test
+        void 쿼리_끝의_AUTH_KEY_값을_가린다() {
+            // given
+            URI uri = URI.create("https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?basDd=20250102&AUTH_KEY="
+                    + KRX_KEY);
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo(
+                    "https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?basDd=20250102&AUTH_KEY=" + MASKED);
+        }
+
+        @Test
+        void 대소문자가_달라도_AUTH_KEY_값을_가린다() {
+            // given
+            URI uri = URI.create("https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?basDd=20250102&auth_Key="
+                    + KRX_KEY + "&x=1");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo(
+                    "https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?basDd=20250102&auth_Key=" + MASKED + "&x=1");
+        }
+
+        @Test
+        void 이름이_AUTH_KEY로_시작할_뿐인_다른_쿼리는_그대로_둔다() {
+            // given
+            URI uri = URI.create("https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?AUTH_KEYS=abc&basDd=20250102");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo("https://data-dbg.krx.co.kr/svc/apis/sto/stk_bydd_trd?AUTH_KEYS=abc&basDd=20250102");
+        }
+
+        @Test
+        void DART_인증키와_함께_있어도_둘_다_가린다() {
+            // given
+            URI uri = URI.create("https://gateway.example/api?crtfc_key=" + DART_KEY + "&AUTH_KEY=" + KRX_KEY);
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo("https://gateway.example/api?crtfc_key=" + MASKED + "&AUTH_KEY=" + MASKED);
+        }
+    }
+
+    @Nested
     @DisplayName("요청 헤더의 인증 값을 가릴 때")
     class Headers {
 
         @ParameterizedTest
-        @ValueSource(strings = {"appkey", "AppKey", "appsecret", "APPSECRET", "Authorization", "authorization"})
+        @ValueSource(strings = {"AUTH_KEY", "auth_key", "Auth_Key", "Authorization", "authorization"})
         void 인증_헤더는_대소문자와_관계없이_가린다(String name) {
             // given
             HttpHeaders headers = new HttpHeaders();
@@ -143,8 +202,8 @@ class SecretMaskingTest {
             // given
             HttpHeaders headers = new HttpHeaders();
             headers.add("Content-Type", "application/json");
-            headers.add("tr_id", "FHKST03010100");
-            headers.add("authorization", "Bearer not-real");
+            headers.add("Accept", "application/json");
+            headers.add("AUTH_KEY", KRX_KEY);
 
             // when
             HttpHeaders masked = SecretMasking.maskHeaders(headers);
@@ -152,8 +211,9 @@ class SecretMaskingTest {
             // then
             assertSoftly(s -> {
                 s.assertThat(masked.getFirst("Content-Type")).isEqualTo("application/json");
-                s.assertThat(masked.getFirst("tr_id")).isEqualTo("FHKST03010100");
-                s.assertThat(headers.getFirst("authorization")).isEqualTo("Bearer not-real");
+                s.assertThat(masked.getFirst("Accept")).isEqualTo("application/json");
+                s.assertThat(masked.getFirst("AUTH_KEY")).isEqualTo(MASKED);
+                s.assertThat(headers.getFirst("AUTH_KEY")).isEqualTo(KRX_KEY);
             });
         }
     }
