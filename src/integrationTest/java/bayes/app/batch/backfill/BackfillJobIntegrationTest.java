@@ -320,6 +320,41 @@ class BackfillJobIntegrationTest {
     }
 
     @Nested
+    @DisplayName("저장할 수 없는 행이 있으면")
+    @Tag("REQ-COL-35")
+    class SkippedRows {
+
+        // 회사명이 빠진 행은 공시로 만들 수 없다. 개발가이드 공시검색 응답 필드로 만든 합성 응답이다
+        private static final String ONE_BROKEN_ROW = """
+                {"status":"000","message":"정상","page_no":1,"page_count":100,"total_count":2,"total_page":1,"list":[
+                  {"corp_cls":"Y","corp_name":"테스트회사","corp_code":"00126380","stock_code":"005930",
+                   "report_nm":"주요사항보고서(유상증자결정)","rcept_no":"20261113900001","flr_nm":"테스트회사",
+                   "rcept_dt":"20261113","rm":""},
+                  {"corp_cls":"K","corp_name":null,"corp_code":"00126381","stock_code":"123456",
+                   "report_nm":"주요사항보고서(자기주식취득결정)","rcept_no":"20261113900002","flr_nm":"이름없음",
+                   "rcept_dt":"20261113","rm":""}]}
+                """;
+
+        @Test
+        void 그_행만_건너뛰고_끝까지_적재한_뒤_건너뛴_수를_한_번_알린다() throws Exception {
+            // given
+            주요사항보고_1페이지(RECENT_DAY, json(ONE_BROKEN_ROW));
+
+            // when
+            JobExecution execution = 실행한다(이틀치());
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(execution.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+                s.assertThat(저장된_공시_수()).isEqualTo(1 + EARLIER_DAY_ROWS);
+                s.assertThat(probes.alerts)
+                        .singleElement()
+                        .satisfies(alert -> assertThat(alert).startsWith("WARN ").contains("skipped=1"));
+            });
+        }
+    }
+
+    @Nested
     @DisplayName("호출 예산이 하루치뿐이면")
     @TestPropertySource(properties = "backfill.call-budget=" + CALLS_PER_DAY)
     @Tag("REQ-PRE-01")
