@@ -1,0 +1,9 @@
+[project]
+name = "bayes-research"
+version = "0.1.0"
+description = "Bayes 통계 교차검증과 외부 데이터 확인 스크립트"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8"]

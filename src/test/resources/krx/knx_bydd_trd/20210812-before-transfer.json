@@ -1,0 +1,21 @@
+{
+  "OutBlock_1": [
+    {
+      "BAS_DD": "20210812",
+      "ISU_CD": "058970",
+      "ISU_NM": "엠로",
+      "MKT_NM": "KONEX",
+      "SECT_TP_NM": "일반기업부",
+      "TDD_CLSPRC": "26000",
+      "CMPPREVDD_PRC": "300",
+      "FLUC_RT": "1.17",
+      "TDD_OPNPRC": "25750",
+      "TDD_HGPRC": "26100",
+      "TDD_LWPRC": "25500",
+      "ACC_TRDVOL": "23386",
+      "ACC_TRDVAL": "604724100",
+      "MKTCAP": "139756604000",
+      "LIST_SHRS": "5375254"
+    }
+  ]
+}

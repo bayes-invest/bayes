@@ -1,0 +1,18 @@
+{
+  "OutBlock_1": [
+    {
+      "BAS_DD": "20250102",
+      "IDX_CLSS": "KOSPI",
+      "IDX_NM": "코스피",
+      "CLSPRC_IDX": "2398.94",
+      "CMPPREVDD_IDX": "-0.55",
+      "FLUC_RT": "-0.02",
+      "OPNPRC_IDX": "2400.87",
+      "HGPRC_IDX": "2410.99",
+      "LWPRC_IDX": "2386.84",
+      "ACC_TRDVOL": "350335524",
+      "ACC_TRDVAL": "6957395294921",
+      "MKTCAP": "1962256397506477"
+    }
+  ]
+}
