@@ -11,6 +11,7 @@
   python -I research/krx/krx_probe.py record sto/stk_bydd_trd 20210415 035720,005930 out.json
   python -I research/krx/krx_probe.py history 202101 202611
   python -I research/krx/krx_probe.py presence sto/ksq_bydd_trd 20210301 20210331 035720
+  python -I research/krx/krx_probe.py watch sto/stk_bydd_trd 20261124 10:00 10
 """
 
 import datetime as dt
@@ -239,12 +240,30 @@ def cmd_presence(api, start, end, codes):
                       f"\tshares={item['LIST_SHRS']}")
 
 
+def cmd_watch(api, bas_dd, until, interval_minutes):
+    """bas_dd 데이터가 처음 생기는 시각을 잰다. until(HH:MM)까지 interval_minutes 간격으로 조회한다 (REQ-STAT-26)."""
+    deadline = dt.datetime.combine(dt.date.today(), dt.datetime.strptime(until, "%H:%M").time())
+    while True:
+        status, body, elapsed = fetch(api, bas_dd, use_cache=False)
+        count = len(rows(body)) if status == 200 else -1
+        now = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        print(f"{now}\tbasDd={bas_dd}\tstatus={status}\trows={count}\telapsed={elapsed:.2f}s", flush=True)
+        if count > 0:
+            print(f"FIRST_AVAILABLE\t{now}")
+            return
+        if dt.datetime.now() >= deadline:
+            print("NOT_AVAILABLE_BY\t" + until)
+            return
+        time.sleep(int(interval_minutes) * 60)
+
+
 def cmd_record(api, bas_dd, codes, out):
     status, body, _ = fetch(api, bas_dd)
     if status != 200:
         sys.exit(f"status={status}")
     wanted = set(codes.split(","))
-    picked = [item for item in rows(body) if item.get("ISU_CD") in wanted or item.get("IDX_NM") in wanted]
+    picked = [item for item in rows(body) if item.get("ISU_CD") in wanted or item.get("ISU_SRT_CD") in wanted
+              or item.get("IDX_NM") in wanted]
     text = json.dumps({"OutBlock_1": picked}, ensure_ascii=False, indent=2)
     if api_key() in text:
         sys.exit("녹화 응답에 인증 값이 들어 있다. 쓰지 않는다")
@@ -270,6 +289,8 @@ def main(argv):
         cmd_history(argv[2], argv[3])
     elif command == "presence":
         cmd_presence(argv[2], argv[3], argv[4], argv[5])
+    elif command == "watch":
+        cmd_watch(argv[2], argv[3], argv[4], argv[5])
     else:
         sys.exit(__doc__)
 

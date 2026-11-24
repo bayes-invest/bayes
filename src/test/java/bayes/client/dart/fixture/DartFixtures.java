@@ -1,6 +1,6 @@
 package bayes.client.dart.fixture;
 
-import bayes.client.kis.fixture.KisFixtures;
+import bayes.client.krx.fixture.KrxFixtures;
 import bayes.domain.fixture.DomainFixtures;
 import bayes.module.collector.fixture.CollectorFixtures;
 import bayes.persistence.fixture.PersistenceFixtures;
@@ -18,9 +18,9 @@ public final class DartFixtures {
         DomainFixtures.Target target;
     }
 
-    public static class UsesKis {
+    public static class UsesKrx {
 
-        KisFixtures.Target target;
+        KrxFixtures.Target target;
     }
 
     public static class UsesCollector {

@@ -25,8 +25,9 @@
 | `ksq_bydd_trd/20210813-after-transfer.json` | `sto/ksq_bydd_trd` | 058970 엠로 | 이전 첫날. `MKT_NM` KOSDAQ, 기준가 32,700원(코넥스 종가 26,000원과 이어지지 않음) |
 | `ksq_bydd_trd/20250909-delisting-last-day.json` | `sto/ksq_bydd_trd` | 024810 이화전기 | 정리매매 마지막 날 (REQ-DATA-06) |
 | `ksq_bydd_trd/20250910-after-delisting.json` | `sto/ksq_bydd_trd` | 024810, 060310 | 폐지 다음 날. 024810은 없고 060310만 있다 |
-| `kospi_dd_trd/20250102.json` | `idx/kospi_dd_trd` | 코스피 | 지수 일별시세 필드 (REQ-DATA-07) |
-| `kosdaq_dd_trd/20250102.json` | `idx/kosdaq_dd_trd` | 코스닥 | 지수 일별시세 필드 |
+| `kospi_dd_trd/20250102.json` | `idx/kospi_dd_trd` | 코스피 (외국주포함), 코스피, 코스피 200 | 지수 일별시세 필드 (REQ-DATA-07). "(외국주포함)" 행은 값이 비어 있다 |
+| `kosdaq_dd_trd/20250102.json` | `idx/kosdaq_dd_trd` | 코스닥 (외국주포함), 코스닥 | 지수 일별시세 필드 |
+| `stk_isu_base_info/20250102.json` | `sto/stk_isu_base_info` | 095570, 005930 | 종목기본정보 필드. `ISU_CD`는 표준코드, `ISU_SRT_CD`가 단축코드 (#44) |
 | `error/401-no-key.json` | `sto/stk_bydd_trd` | - | 키 없이 요청. HTTP 401 |
 | `error/401-api-not-approved.json` | `sto/stk_bydd_trd` | - | 유효한 키, API 이용 승인 전. HTTP 401 |
 
