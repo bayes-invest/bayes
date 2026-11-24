@@ -22,6 +22,7 @@ paths:
 
 - 외부 응답 DTO는 client 안 `dto/`에만 둔다. 포트 밖으로는 도메인 타입으로 바꿔 내보낸다
 - 외부 오류 코드(HTTP 상태, DART 본문 `status`, 텔레그램 `retry_after`)는 client 안에서 해석해 `ExternalSourceException(source, retryable)`로 바꾼다
+- `ExternalSourceException`의 외부 상태와 detail에는 형식을 검사한 상태 코드, 예외 클래스 이름, 고정 문구만 넣는다. 외부 응답의 원문(설명 문구, 형식이 다른 상태 값)과 Spring 예외 메시지는 넣지 않는다. 이 메시지는 관리자 알림과 로그로 그대로 나간다
 
 ## 인증 값 마스킹
 
