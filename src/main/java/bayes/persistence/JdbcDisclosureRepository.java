@@ -28,6 +28,7 @@ public class JdbcDisclosureRepository implements DisclosureRepository {
                 .addValue("corpCode", disclosure.getCorpCode())
                 .addValue("stockCode", disclosure.getStockCode())
                 .addValue("corpName", disclosure.getCorpName())
+                .addValue("corpCls", disclosure.getCorpCls())
                 .addValue("reportNm", disclosure.getReportNm())
                 .addValue("rceptDt", disclosure.getRceptDt())
                 .addValue("firstSeenAt", timestamptz(disclosure.getFirstSeenAt()))

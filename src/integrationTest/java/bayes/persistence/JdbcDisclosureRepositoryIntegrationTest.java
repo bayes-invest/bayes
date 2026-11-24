@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 
 import static bayes.domain.fixture.RawDisclosureFixture.보고서명;
+import static bayes.domain.fixture.RawDisclosureFixture.시장구분;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
@@ -57,7 +58,7 @@ class JdbcDisclosureRepositoryIntegrationTest {
     class Migration {
 
         @Test
-        void V1과_V2가_성공으로_적용된다() {
+        void V1_V2_V2_1이_성공으로_적용된다() {
             // when
             List<Map<String, Object>> history = jdbc.queryForList(
                     "SELECT version, success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank");
@@ -65,7 +66,8 @@ class JdbcDisclosureRepositoryIntegrationTest {
             // then
             assertThat(history).extracting(row -> row.get("version"), row -> row.get("success"))
                     .containsExactly(org.assertj.core.groups.Tuple.tuple("1", true),
-                            org.assertj.core.groups.Tuple.tuple("2", true));
+                            org.assertj.core.groups.Tuple.tuple("2", true),
+                            org.assertj.core.groups.Tuple.tuple("2.1", true));
         }
 
         @Test
@@ -97,7 +99,7 @@ class JdbcDisclosureRepositoryIntegrationTest {
             // then
             assertThat(columns).contains("rcept_no", "corp_code", "stock_code", "corp_name", "report_nm", "rcept_dt",
                     "first_seen_at", "is_correction", "original_rcept_no", "type_code", "sub_type", "confidence",
-                    "facts", "d0", "processing_stage", "stage_updated_at", "retry_count", "version");
+                    "facts", "d0", "processing_stage", "stage_updated_at", "retry_count", "version", "corp_cls");
         }
 
         @Test
@@ -186,6 +188,39 @@ class JdbcDisclosureRepositoryIntegrationTest {
                 s.assertThat(row.get("is_correction")).isEqualTo(true);
                 s.assertThat(((Number) row.get("retry_count")).intValue()).isZero();
             });
+        }
+    }
+
+    @Nested
+    @DisplayName("상장 구분을 저장할 때")
+    @Tag("REQ-DB-07")
+    @Tag("REQ-COL-36")
+    class CorpCls {
+
+        @Test
+        void 백필_공시의_상장_구분과_처리_단계를_저장한다() {
+            // given
+            repository.insertIfAbsent(Disclosure.backfill(시장구분("20210215000001", "E"), clock));
+
+            // when
+            Map<String, Object> row = jdbc
+                    .queryForMap("SELECT corp_cls, processing_stage, first_seen_at FROM disclosure");
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(row.get("corp_cls")).isEqualTo("E");
+                s.assertThat(row.get("processing_stage")).isEqualTo("BACKFILLED");
+                s.assertThat(row.get("first_seen_at")).isNull();
+            });
+        }
+
+        @Test
+        void 상장_구분이_없는_행은_NULL로_저장한다() {
+            // given
+            repository.insertIfAbsent(Disclosure.collect(시장구분("20261113000009", null), clock));
+
+            // when & then
+            assertThat(jdbc.queryForMap("SELECT corp_cls FROM disclosure").get("corp_cls")).isNull();
         }
     }
 }

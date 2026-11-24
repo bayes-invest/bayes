@@ -207,13 +207,14 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-26 | 종목 마스터의 corp_code, stock_code, 회사명은 OpenDART `corpCode.xml`에서 가져온다 | 명세 §8.5 | 계약 | TODO |
 | REQ-COL-27 | 종목 마스터의 시장 구분과 상장주식수는 공식 출처에서 가져온다 (PRE-06) | 명세 §8.5 | 계약 | TODO |
 | REQ-COL-28 | `stockMasterJob`은 평일 06:30에 종목 마스터를 upsert한다 | 명세 §8.5, §10.5 | 배치 | TODO |
-| REQ-COL-29 | 백필은 5년치 목록을 일자 단위 청크로 적재하고 `processing_stage = BACKFILLED`로 저장한다 | 명세 §8.6 | 배치 | TODO |
-| REQ-COL-30 | 백필 경로는 이벤트를 발행하지 않는다 | 명세 §5.2, §8.6 | 통합 | TODO |
+| REQ-COL-29 | 백필은 5년치 목록을 일자 단위 청크로 적재하고 `processing_stage = BACKFILLED`로 저장한다 | 명세 §8.6 | 배치 | DONE |
+| REQ-COL-30 | 백필 경로는 이벤트를 발행하지 않는다 | 명세 §5.2, §8.6 | 통합 | DONE |
 | REQ-COL-31 | 수집 지연(`first_seen_at − 실제 게시`)을 Micrometer 타이머로 남긴다 | 명세 §8 | 통합 | TODO |
 | REQ-COL-32 | 평일 07:00 이상 20:00 미만에는 10분(설정값)마다 당일 목록을 마지막 페이지(`total_page`)까지 읽어 앞선 회차가 놓친 공시를 등록한다. 이 회차는 REQ-COL-08의 5페이지 상한과 REQ-COL-12의 본 것 페이지 종료를 적용하지 않는다. 일반 회차와 같은 잠금을 쓰고, 시간 상한은 따로 둔다(기본 120초, 설정값, PLAN-25 D5) (PRE-02 결과 전 안전망) | 사용자 결정 2026-11-14 (#32) | 단위 | DONE |
 | REQ-COL-33 | 회차의 날짜가 직전 회차보다 뒤면, 그 회차에서 직전 회차 날짜의 목록을 마지막 페이지까지 읽는다. 끝까지 읽지 못하면(일시 장애, 시간 상한) 다음 회차에서 다시 읽고, 다시 해도 안 되는 오류면 관리자 알림 후 포기한다. 전날 읽기의 실패는 당일 읽기를 막지 않는다(호출 한도, 인증, 점검은 회차를 멈춘다). 직전 회차가 이틀 이상 전이면 그 하루만 읽고 사이 날은 백필로 메운다. 재시작하면 다시 읽기 상태는 사라진다 (자정 전후 접수분, PLAN-25 D4, 리뷰 L2, 재리뷰 1, 3, 4) | 사용자 결정 2026-11-14 (#25) | 단위 | DONE |
 | REQ-COL-34 | 수집 시 `report_nm` 끝 공백을 지워 저장한다 (PLAN-25 D6) | 사용자 결정 2026-11-14 (#25) | 단위 | DONE |
 | REQ-COL-35 | 필수 값이 빠졌거나 DB 제약을 어겨 저장할 수 없는 행은 건너뛰고 관리자 알림 후 본 것으로 표시한다. DB 연결 장애 같은 일시 오류는 회차를 멈추고 관리자 알림 (PLAN-25 리뷰 L3) | 사용자 결정 2026-11-14 (#25) | 단위 | DONE |
+| REQ-COL-36 | 백필은 `stock_code`가 있고 `corp_cls`가 Y, K, E인 행을 저장하고 `corp_cls`를 함께 남긴다. N(코넥스)과 종목코드가 없는 행은 저장하지 않는다. DART 목록의 `corp_cls`는 조회 시점 값이라 상장폐지된 회사는 E로 나오고, Y, K만 저장하면 상장폐지 회사의 과거 공시가 빠진다(2021-02-15 거래소공시 326건 중 E와 종목코드가 있는 행 43건). `corp_cls`는 공시 당시 시장이 아니다 (OQ-22) | 사용자 결정 2026-11-24 (#39, PLAN-39 D1) | 단위 | DONE |
 
 ### CLS 공시 분류
 
@@ -446,7 +447,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | DONE |
 | REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스 | 명세 §16 | 저장소 | TODO |
 | REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | TODO |
-| REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
+| REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, corp_cls(char(1), 조회 시점 값, REQ-COL-36), report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, adj_close numeric(14,2), volume | 명세 §16 | 저장소 | TODO |
