@@ -542,7 +542,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-PRE-04 | 공시서류원본 API가 거래소 공시(공급계약, 주식소각) 원문을 주는지, 유형별 샘플 10건 파싱 가능 여부 (4단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-05 | 주요사항보고서(DS005), 지분공시(DS004) 엔드포인트와 필드명 매핑표 (4단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-06 | 종목 마스터의 시장 구분, 상장주식수 공식 출처 (1단계 전) | 명세 §18 | 수동 | TODO |
-| REQ-PRE-07 | 텔레그램 채널, 서비스 봇, 관리자 봇 이름 선점 (6단계 전) | 명세 §18 | 수동 | TODO |
+| REQ-PRE-07 | 텔레그램 채널, 서비스 봇, 관리자 봇 이름 선점 (6단계 전). 2026-11-24 확보: 채널 `@bayes_kr`(공개, 토론 그룹 미연결), 서비스 봇 `@bayes_kr_bot`, 관리자 봇(username은 추측하기 어렵게 정했고 레포에 남기지 않는다) | 명세 §18 | 수동 | DONE |
 | REQ-PRE-08 | LLM 제공자와 월 예산 상한 (5단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-09 | 서비스명 기준 도메인 확보 (7단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-10 | Spring Boot 4.x와 Spring AI, Resilience4j, ShedLock, QueryDSL, Testcontainers, WireMock 호환 버전 조합 (0단계 전) | 명세 §18 | 수동 | TODO |
