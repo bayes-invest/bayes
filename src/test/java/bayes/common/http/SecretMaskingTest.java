@@ -1,0 +1,130 @@
+package bayes.common.http;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpHeaders;
+
+import java.net.URI;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
+
+@Tag("REQ-BASE-53")
+class SecretMaskingTest {
+
+    private static final String DART_KEY = "TESTKEYNOTREAL00000000000000000000000000";
+    private static final String BOT_TOKEN = "123456789:TESTTOKENNOTREAL_abc-DEF0123456789xyz";
+    private static final String MASKED = "****";
+
+    @Nested
+    @DisplayName("DART 인증키를 가릴 때")
+    class DartKey {
+
+        @Test
+        void 쿼리_맨_앞의_crtfc_key_값을_가리고_다른_쿼리는_그대로_둔다() {
+            // given
+            URI uri = URI.create("https://opendart.fss.or.kr/api/list.json?crtfc_key=" + DART_KEY
+                    + "&bgn_de=20261124&page_no=1");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo(
+                    "https://opendart.fss.or.kr/api/list.json?crtfc_key=" + MASKED + "&bgn_de=20261124&page_no=1");
+        }
+
+        @Test
+        void 쿼리_중간의_crtfc_key_값을_가린다() {
+            // given
+            URI uri = URI.create("https://opendart.fss.or.kr/api/list.json?bgn_de=20261124&crtfc_key=" + DART_KEY
+                    + "&page_no=1");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo(
+                    "https://opendart.fss.or.kr/api/list.json?bgn_de=20261124&crtfc_key=" + MASKED + "&page_no=1");
+        }
+
+        @Test
+        void 쿼리_끝의_crtfc_key_값을_가린다() {
+            // given
+            URI uri = URI.create("https://opendart.fss.or.kr/api/list.json?bgn_de=20261124&crtfc_key=" + DART_KEY);
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo(
+                    "https://opendart.fss.or.kr/api/list.json?bgn_de=20261124&crtfc_key=" + MASKED);
+        }
+
+        @Test
+        void 인증키가_없는_쿼리는_그대로_둔다() {
+            // given
+            URI uri = URI.create("https://opendart.fss.or.kr/api/list.json?bgn_de=20261124&page_no=1");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo("https://opendart.fss.or.kr/api/list.json?bgn_de=20261124&page_no=1");
+        }
+    }
+
+    @Nested
+    @DisplayName("텔레그램 봇 토큰을 가릴 때")
+    class BotToken {
+
+        @Test
+        void 경로의_bot_뒤_토큰을_가린다() {
+            // given
+            URI uri = URI.create("https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo("https://api.telegram.org/bot" + MASKED + "/sendMessage");
+        }
+
+        @Test
+        void bot으로_시작하지_않는_경로는_그대로_둔다() {
+            // given
+            URI uri = URI.create("https://api.telegram.org/file/sendMessage");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo("https://api.telegram.org/file/sendMessage");
+        }
+    }
+
+    @Nested
+    @DisplayName("요청 헤더의 인증 값을 가릴 때")
+    class Headers {
+
+        @ParameterizedTest
+        @ValueSource(strings = {"appkey", "AppKey", "appsecret", "APPSECRET", "Authorization", "authorization"})
+        void 인증_헤더는_대소문자와_관계없이_가린다(String name) {
+            // given
+            HttpHeaders headers = new HttpHeaders();
+            headers.add(name, "secret-value-not-real");
+
+            // when
+            HttpHeaders masked = SecretMasking.maskHeaders(headers);
+
+            // then
+            assertThat(masked.getFirst(name)).isEqualTo(MASKED);
+        }
+
+        @Test
+        void 인증_헤더가_아닌_값은_그대로_두고_원본은_바꾸지_않는다() {
+            // given
+            HttpHeaders headers = new HttpHeaders();
+            headers.add("Content-Type", "application/json");
+            headers.add("tr_id", "FHKST03010100");
+            headers.add("authorization", "Bearer not-real");
+
+            // when
+            HttpHeaders masked = SecretMasking.maskHeaders(headers);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(masked.getFirst("Content-Type")).isEqualTo("application/json");
+                s.assertThat(masked.getFirst("tr_id")).isEqualTo("FHKST03010100");
+                s.assertThat(headers.getFirst("authorization")).isEqualTo("Bearer not-real");
+            });
+        }
+    }
+}
