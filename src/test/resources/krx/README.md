@@ -14,6 +14,9 @@
 | `stk_bydd_trd/20210208-bonus-rights-issue.json` | `sto/stk_bydd_trd` | 112610 씨에스윈드 | 유무상증자 권리락(DART 2020-11-20 유무상증자결정). 직전 종가 169,500원, 기준가 84,800원 |
 | `stk_bydd_trd/20210125-rights-issue.json` | `sto/stk_bydd_trd` | 003490 대한항공 | 유상증자 권리락(DART 2020-11-16 유상증자결정). 직전 종가 34,950원, 기준가 27,100원 |
 | `stk_bydd_trd/20210115-capital-reduction-relist.json` | `sto/stk_bydd_trd` | 020560 아시아나항공 | 3:1 감자 재상장(DART 2020-11-03 감자결정). 직전 종가 4,210원(이론 12,630원), 기준가 = 시가 18,000원 (REQ-STAT-39) |
+| `stk_bydd_trd/20210521-spin-off-relist.json` | `sto/stk_bydd_trd` | 007700 F&F홀딩스 | 인적분할 재상장(DART 2020-11-20 회사분할결정). 기준가 = 시가 90,000원, 종가 63,000원(−30%) (REQ-STAT-39) |
+| `ksq_bydd_trd/20240126-before-kospi-transfer.json` | `sto/ksq_bydd_trd` | 066970 엘앤에프 | 유가 이전 전 마지막 코스닥 거래일. 종가 159,400원 |
+| `stk_bydd_trd/20240129-kosdaq-to-kospi.json` | `sto/stk_bydd_trd` | 066970 엘앤에프 | 유가 이전 첫날. 기준가 159,400원 = 코스닥 마지막 종가라 수익률이 이어진다 |
 | `stk_bydd_trd/20220127-new-listing-before-2023-reform.json` | `sto/stk_bydd_trd` | 373220 LG에너지솔루션 | 상장 첫날. 기준가 597,000원 = 시초가(공모가 300,000원 아님) |
 | `stk_bydd_trd/20231005-new-listing-after-2023-reform.json` | `sto/stk_bydd_trd` | 454910 두산로보틱스 | 상장 첫날. 기준가 26,000원 = 공모가 |
 | `stk_bydd_trd/20250730-halted.json` | `sto/stk_bydd_trd` | 049770 동원F&B | 거래정지 중. 행이 남고 거래량 0, 전일대비 0, 시고저 0 |
