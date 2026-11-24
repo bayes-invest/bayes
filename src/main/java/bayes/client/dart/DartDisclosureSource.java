@@ -21,6 +21,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import static bayes.common.error.ErrorCode.EXTERNAL_AUTH_FAILED;
 import static bayes.common.error.ErrorCode.EXTERNAL_BAD_RESPONSE;
@@ -63,6 +64,10 @@ public class DartDisclosureSource implements DisclosureSource {
     private static final Set<String> AUTH_FAILED_STATUSES = Set.of("010", "011", "012", "901");
 
     private static final DateTimeFormatter DART_DATE = DateTimeFormatter.BASIC_ISO_DATE;
+
+    private static final Pattern STATUS_FORMAT = Pattern.compile("[0-9]{3}");
+
+    private static final String STATUS_INVALID = "invalid";
 
     private static final String DETAIL_EMPTY_BODY = "empty body";
 
@@ -166,7 +171,12 @@ public class DartDisclosureSource implements DisclosureSource {
     }
 
     private static ExternalSourceException statusFailure(ErrorCode errorCode, boolean retryable, String status) {
-        return new ExternalSourceException(errorCode, ExternalSource.DART, retryable, null, status);
+        return new ExternalSourceException(errorCode, ExternalSource.DART, retryable, null, safeStatus(status));
+    }
+
+    // 외부 상태는 예외 메시지를 거쳐 관리자 알림과 로그에 남는다. 형식이 다른 원문은 담지 않는다 (#37)
+    private static String safeStatus(String status) {
+        return STATUS_FORMAT.matcher(status).matches() ? status : STATUS_INVALID;
     }
 
     private static DisclosurePage readPage(DartListResponse response, int pageNo) {

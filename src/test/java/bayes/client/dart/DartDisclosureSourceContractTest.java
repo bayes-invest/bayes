@@ -354,6 +354,24 @@ class DartDisclosureSourceContractTest {
             // then
             호출_횟수를_확인한다(1);
         }
+
+        @ParameterizedTest(name = "status {0}")
+        @CsvSource({"ERR", "01", "0100", "' 010'", "<script>alert(1)</script> 아주 긴 오류 설명이 status 칸에 들어온 경우"})
+        void 형식이_다른_status는_원문_대신_고정_값을_담아_응답_해석_실패로_던진다(String status) {
+            // given
+            응답한다(200, 상태만(status));
+
+            // when
+            ExternalSourceException e = 실패를_받는다();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(e.getErrorCode()).isEqualTo(ErrorCode.EXTERNAL_BAD_RESPONSE);
+                s.assertThat(e.isRetryable()).isFalse();
+                s.assertThat(e.getExternalStatus()).contains("invalid");
+                s.assertThat(e.getMessage()).doesNotContain(status.strip());
+            });
+        }
     }
 
     @Nested
