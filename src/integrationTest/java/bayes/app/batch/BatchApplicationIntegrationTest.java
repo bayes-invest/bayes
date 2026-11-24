@@ -1,9 +1,11 @@
 package bayes.app.batch;
 
 import bayes.BayesIntegrationTest;
+import bayes.app.batch.backfill.BackfillJobConfig;
 import bayes.module.collector.scheduler.CollectorPollScheduler;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.springframework.batch.core.job.Job;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.ApplicationContext;
 import org.springframework.scheduling.config.TaskManagementConfigUtils;
@@ -48,5 +50,19 @@ class BatchApplicationIntegrationTest {
         // when & then
         assertThat(context.containsBean(TaskManagementConfigUtils.SCHEDULED_ANNOTATION_PROCESSOR_BEAN_NAME)).isFalse();
         assertThat(context.getBeansOfType(CollectorPollScheduler.class)).isEmpty();
+    }
+
+    @Test
+    @Tag("REQ-COL-29")
+    void BatchApplication에는_백필_잡이_등록된다() {
+        // when & then
+        assertThat(context.getBeansOfType(Job.class)).containsOnlyKeys(BackfillJobConfig.JOB_NAME);
+    }
+
+    @Test
+    @Tag("REQ-COL-29")
+    void 잡은_기동할_때_자동으로_돌지_않는다() {
+        // when & then
+        assertThat(context.getEnvironment().getProperty("spring.batch.job.enabled", Boolean.class)).isFalse();
     }
 }

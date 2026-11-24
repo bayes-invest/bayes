@@ -3,6 +3,7 @@ package bayes.client.dart;
 import bayes.common.error.ErrorCode;
 import bayes.common.error.ExternalSource;
 import bayes.common.error.ExternalSourceException;
+import bayes.domain.disclosure.DisclosureCategory;
 import bayes.domain.disclosure.DisclosurePage;
 import bayes.domain.disclosure.RawDisclosure;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
@@ -163,6 +164,55 @@ class DartDisclosureSourceContractTest {
 
             // then
             wireMock.verify(1, getRequestedFor(urlPathEqualTo(LIST_PATH)).withQueryParam("corp_cls", absent()));
+        }
+
+        @Test
+        @Tag("REQ-COL-29")
+        void 실시간_조회는_공시_종류를_보내지_않는다() {
+            // given
+            응답한다(200, 상태만("013"));
+
+            // when
+            source.fetchPage(DATE, 1);
+
+            // then
+            wireMock.verify(1, getRequestedFor(urlPathEqualTo(LIST_PATH)).withQueryParam("pblntf_ty", absent()));
+        }
+
+        @ParameterizedTest(name = "{0} → pblntf_ty {1}")
+        @CsvSource({"MAJOR_REPORT, B", "STAKE, D", "EXCHANGE, I"})
+        @Tag("REQ-COL-29")
+        void 과거_조회는_공시_종류를_pblntf_ty로_보내고_나머지_조건은_같다(DisclosureCategory category, String code) {
+            // given
+            응답한다(200, 상태만("013"));
+
+            // when
+            source.fetchPage(DATE, category, 3);
+
+            // then
+            wireMock.verify(1, getRequestedFor(urlPathEqualTo(LIST_PATH))
+                    .withQueryParam("pblntf_ty", equalTo(code))
+                    .withQueryParam("crtfc_key", equalTo(API_KEY))
+                    .withQueryParam("bgn_de", equalTo("20261105"))
+                    .withQueryParam("end_de", equalTo("20261105"))
+                    .withQueryParam("page_no", equalTo("3"))
+                    .withQueryParam("page_count", equalTo("100")));
+        }
+
+        @Test
+        @Tag("REQ-COL-29")
+        void 과거_조회도_데이터가_없으면_빈_페이지다() {
+            // given
+            응답한다(200, 상태만("013"));
+
+            // when
+            DisclosurePage page = source.fetchPage(DATE, DisclosureCategory.EXCHANGE, 1);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(page.totalPage()).isZero();
+                s.assertThat(page.rows()).isEmpty();
+            });
         }
     }
 

@@ -2,6 +2,7 @@ package bayes.app.server.config;
 
 import bayes.client.dart.DartClientConfiguration;
 import bayes.client.dart.DartProperties;
+import bayes.client.telegram.LoggingAdminAlert;
 import bayes.client.telegram.TelegramAdminAlert;
 import bayes.client.telegram.TelegramAdminProperties;
 import bayes.client.telegram.TelegramClientConfiguration;
