@@ -41,6 +41,9 @@ public class Disclosure {
     @Column(name = "corp_name", nullable = false, length = 100)
     private String corpName;
 
+    @Column(name = "corp_cls", length = 1)
+    private String corpCls;
+
     @Column(name = "report_nm", nullable = false, length = 300)
     private String reportNm;
 
@@ -69,6 +72,7 @@ public class Disclosure {
             String corpCode,
             String stockCode,
             String corpName,
+            String corpCls,
             String reportNm,
             LocalDate rceptDt,
             Instant firstSeenAt,
@@ -80,6 +84,7 @@ public class Disclosure {
         this.corpCode = corpCode;
         this.stockCode = stockCode;
         this.corpName = corpName;
+        this.corpCls = corpCls;
         this.reportNm = reportNm;
         this.rceptDt = rceptDt;
         this.firstSeenAt = firstSeenAt;
@@ -90,19 +95,29 @@ public class Disclosure {
     }
 
     public static Disclosure collect(RawDisclosure row, Clock clock) {
-        String reportNm = required(row.reportNm(), "report_nm").stripTrailing();
         Instant now = clock.instant();
+        return from(row, now, ProcessingStage.COLLECTED, now);
+    }
+
+    /** 과거 목록에서 적재한 공시. 수집 시각이 없고 이벤트 대상이 아니다. */
+    public static Disclosure backfill(RawDisclosure row, Clock clock) {
+        return from(row, null, ProcessingStage.BACKFILLED, clock.instant());
+    }
+
+    private static Disclosure from(RawDisclosure row, Instant firstSeenAt, ProcessingStage stage, Instant now) {
+        String reportNm = required(row.reportNm(), "report_nm").stripTrailing();
 
         return Disclosure.builder()
                 .rceptNo(required(row.rceptNo(), "rcept_no"))
                 .corpCode(required(row.corpCode(), "corp_code"))
                 .stockCode(row.stockCode())
                 .corpName(required(row.corpName(), "corp_name"))
+                .corpCls(row.corpCls())
                 .reportNm(reportNm)
                 .rceptDt(row.rceptDt())
-                .firstSeenAt(now)
+                .firstSeenAt(firstSeenAt)
                 .correction(CORRECTION_PREFIXES.stream().anyMatch(reportNm::startsWith))
-                .processingStage(ProcessingStage.COLLECTED)
+                .processingStage(stage)
                 .stageUpdatedAt(now)
                 .retryCount(0)
                 .build();

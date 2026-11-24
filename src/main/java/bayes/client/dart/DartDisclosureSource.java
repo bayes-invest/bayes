@@ -4,8 +4,10 @@ import bayes.client.dart.dto.DartListResponse;
 import bayes.common.error.ErrorCode;
 import bayes.common.error.ExternalSource;
 import bayes.common.error.ExternalSourceException;
+import bayes.domain.disclosure.DisclosureCategory;
 import bayes.domain.disclosure.DisclosurePage;
 import bayes.domain.disclosure.RawDisclosure;
+import bayes.domain.disclosure.port.DisclosureArchive;
 import bayes.domain.disclosure.port.DisclosureSource;
 import io.github.resilience4j.retry.Retry;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +22,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
 
@@ -29,7 +32,7 @@ import static bayes.common.error.ErrorCode.EXTERNAL_RATE_LIMITED;
 import static bayes.common.error.ErrorCode.EXTERNAL_UNAVAILABLE;
 
 @RequiredArgsConstructor
-public class DartDisclosureSource implements DisclosureSource {
+public class DartDisclosureSource implements DisclosureSource, DisclosureArchive {
 
     private static final String LIST_PATH = "/api/list.json";
 
@@ -46,6 +49,8 @@ public class DartDisclosureSource implements DisclosureSource {
     private static final String PARAM_PAGE_NO = "page_no";
 
     private static final String PARAM_PAGE_COUNT = "page_count";
+
+    private static final String PARAM_CATEGORY = "pblntf_ty";
 
     private static final String SORT = "date";
 
@@ -83,13 +88,19 @@ public class DartDisclosureSource implements DisclosureSource {
 
     @Override
     public DisclosurePage fetchPage(LocalDate date, int pageNo) {
-        DartListResponse response = retry.executeSupplier(() -> requestList(date, pageNo));
+        DartListResponse response = retry.executeSupplier(() -> requestList(date, null, pageNo));
         return toPage(response, pageNo);
     }
 
-    private DartListResponse requestList(LocalDate date, int pageNo) {
+    @Override
+    public DisclosurePage fetchPage(LocalDate date, DisclosureCategory category, int pageNo) {
+        DartListResponse response = retry.executeSupplier(() -> requestList(date, category, pageNo));
+        return toPage(response, pageNo);
+    }
+
+    private DartListResponse requestList(LocalDate date, DisclosureCategory category, int pageNo) {
         try {
-            return requireBody(retrieveList(date.format(DART_DATE), pageNo));
+            return requireBody(retrieveList(date.format(DART_DATE), category, pageNo));
         } catch (RestClientResponseException e) {
             throw httpFailure(e);
         } catch (ResourceAccessException e) {
@@ -99,7 +110,7 @@ public class DartDisclosureSource implements DisclosureSource {
         }
     }
 
-    private DartListResponse retrieveList(String day, int pageNo) {
+    private DartListResponse retrieveList(String day, DisclosureCategory category, int pageNo) {
         return restClient.get()
                 .uri(uri -> uri.path(LIST_PATH)
                         .queryParam(PARAM_API_KEY, properties.apiKey())
@@ -109,9 +120,20 @@ public class DartDisclosureSource implements DisclosureSource {
                         .queryParam(PARAM_SORT_METHOD, SORT_METHOD)
                         .queryParam(PARAM_PAGE_NO, pageNo)
                         .queryParam(PARAM_PAGE_COUNT, PAGE_COUNT)
+                        .queryParamIfPresent(PARAM_CATEGORY,
+                                Optional.ofNullable(category).map(DartDisclosureSource::codeOf))
                         .build())
                 .retrieve()
                 .body(DartListResponse.class);
+    }
+
+    // 개발가이드 공시검색 pblntf_ty: B 주요사항보고, D 지분공시, I 거래소공시
+    private static String codeOf(DisclosureCategory category) {
+        return switch (category) {
+            case MAJOR_REPORT -> "B";
+            case STAKE -> "D";
+            case EXCHANGE -> "I";
+        };
     }
 
     private static DartListResponse requireBody(DartListResponse response) {

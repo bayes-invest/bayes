@@ -1,4 +1,4 @@
-package bayes.app.server.config;
+package bayes.client.telegram;
 
 import bayes.domain.notify.AlertLevel;
 import bayes.domain.notify.port.AdminAlert;
@@ -6,7 +6,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
-// 로컬과 통합 테스트용. 운영은 TelegramAdminAlert (PLAN-34 D4)
+// 로컬과 통합 테스트용. 운영은 TelegramAdminAlert (PLAN-34 D4). app-server와 app-batch가 @Import로 함께 쓴다
 @Slf4j
 @Component
 @ConditionalOnProperty(name = "bayes.admin-alert.provider", havingValue = "logging")
