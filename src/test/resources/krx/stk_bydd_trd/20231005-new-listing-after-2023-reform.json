@@ -1,0 +1,21 @@
+{
+  "OutBlock_1": [
+    {
+      "BAS_DD": "20231005",
+      "ISU_CD": "454910",
+      "ISU_NM": "두산로보틱스",
+      "MKT_NM": "KOSPI",
+      "SECT_TP_NM": "",
+      "TDD_CLSPRC": "51400",
+      "CMPPREVDD_PRC": "25400",
+      "FLUC_RT": "97.69",
+      "TDD_OPNPRC": "59100",
+      "TDD_HGPRC": "67600",
+      "TDD_LWPRC": "46450",
+      "ACC_TRDVOL": "23416071",
+      "ACC_TRDVAL": "1261038669000",
+      "MKTCAP": "3331746972000",
+      "LIST_SHRS": "64819980"
+    }
+  ]
+}
