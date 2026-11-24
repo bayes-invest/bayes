@@ -12,3 +12,7 @@ spring:
 client:
   dart:
     api-key: TESTKEYNOTREAL00000000000000000000000000
+
+bayes:
+  admin-alert:
+    provider: logging
