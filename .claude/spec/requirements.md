@@ -136,9 +136,9 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-14 | DART status 800 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-15 | 타임아웃, 5xx, 연결 실패 → EXTERNAL_UNAVAILABLE, retryable true | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-16 | 응답 역직렬화 실패 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | DONE |
-| REQ-BASE-17 | 텔레그램 429 → EXTERNAL_RATE_LIMITED, retryable true, retryAfter = 응답의 `retry_after` | 명세 §6.2 | 계약 | TODO |
-| REQ-BASE-18 | 텔레그램 403 → RECIPIENT_BLOCKED, retryable false | 명세 §6.2 | 계약 | TODO |
-| REQ-BASE-19 | 텔레그램 400 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | TODO |
+| REQ-BASE-17 | 텔레그램 429 → EXTERNAL_RATE_LIMITED, retryable true, retryAfter = 응답의 `retry_after` | 명세 §6.2 | 계약 | DONE |
+| REQ-BASE-18 | 텔레그램 403 → RECIPIENT_BLOCKED, retryable false | 명세 §6.2 | 계약 | DONE |
+| REQ-BASE-19 | 텔레그램 400 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-20 | LLM 5초 초과, 예산 서킷 열림 → EXTERNAL_UNAVAILABLE, retryable false | 명세 §6.2 | 단위 | TODO |
 | REQ-BASE-21 | 재시도는 client 계층에서만 건다. 타임아웃, 5xx, 연결 실패에 지수 백오프 2, 4, 8초(설정값) | 명세 §6.2 | 계약 | TODO |
 | REQ-BASE-22 | 서비스는 재시도하지 않는다 | 명세 §6.2 | 수동 | TODO |
@@ -156,8 +156,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-34 | `@Scheduled` 예외는 `ErrorHandler`가 기록하고 스케줄은 계속 돈다 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-35 | `@Scheduled`에서 EXTERNAL_AUTH_FAILED가 나면 즉시 관리자 알림 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-36 | 설정은 `@Validated` `@ConfigurationProperties` record. 필수 키가 없거나 값이 틀리면 기동이 실패한다 | 명세 §6.3, §7.1 | 통합 | DONE |
-| REQ-BASE-37 | 관리자 알림(`AdminAlert`) 실패는 예외로 올리지 않고 WARN으로만 남긴다 | 명세 §6.5 | 단위 | TODO |
-| REQ-BASE-38 | 같은 제목의 관리자 알림은 10분(설정값)에 한 번만 보낸다 | 명세 §6.5 | 단위 | TODO |
+| REQ-BASE-37 | 관리자 알림(`AdminAlert`) 실패는 예외로 올리지 않고 WARN으로만 남긴다 | 명세 §6.5 | 단위 | DONE |
+| REQ-BASE-38 | 같은 제목의 관리자 알림은 10분(설정값)에 한 번만 보낸다 | 명세 §6.5 | 단위 | DONE |
 | REQ-BASE-39 | 모듈 간 이벤트 record는 `bayes.domain.event`에 두고 식별자만 담는다 (ADR-0003) | 명세 §7.2 | 아키텍처 | TODO |
 | REQ-BASE-40 | 이벤트는 `@Async` + `@TransactionalEventListener(AFTER_COMMIT)`으로 받는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
 | REQ-BASE-41 | 이벤트 발행은 트랜잭션 안에서 한다. `fallbackExecution`을 켜지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
@@ -172,7 +172,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-50 | 배포 없이 바꿀 값은 설정, 바뀌면 코드와 테스트도 바뀌는 명세 기준값은 `static final` 상수 | 명세 §7.1 | 수동 | TODO |
 | REQ-BASE-51 | JSON 구조 로그에 traceId, rceptNo, module, event를 남긴다 | 명세 §7.4 | 통합 | TODO |
 | REQ-BASE-52 | MDC를 비동기 실행기로 전달한다(`MdcTaskDecorator`) | 명세 §7.4 | 통합 | TODO |
-| REQ-BASE-53 | 로깅 인터셉터 하나가 DART `crtfc_key`(쿼리), 텔레그램 토큰(URL 경로), KIS 앱키, 시크릿, 접근 토큰(헤더)을 가린다 | 명세 §7.4 | 단위 | TODO |
+| REQ-BASE-53 | 로깅 인터셉터 하나가 DART `crtfc_key`(쿼리), 텔레그램 토큰(URL 경로), KIS 앱키, 시크릿, 접근 토큰(헤더)을 가린다 | 명세 §7.4 | 단위 | DONE |
 | REQ-BASE-54 | 금액, 비율, 가격, 사용자에게 보이는 값은 `BigDecimal`, 통계 연산은 `double` | 명세 §7.1 | 수동 | TODO |
 
 ### COL 공시 수집
@@ -198,8 +198,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-17 | ShedLock으로 인스턴스가 둘이어도 폴링은 주기마다 한 번만 돈다. 잠금은 다음 회차까지의 최소 간격에서 5초를 뺀 시간 동안 유지한다 (PLAN-25 리뷰 L1) | 명세 §8.2 | 통합 | DONE |
 | REQ-COL-18 | 회차 시간 상한(기본 45초, 설정값)을 넘으면 남은 페이지는 다음 회차로 미룬다. 상한은 회차 안의 대상(전날, 당일)마다 따로 잰다. `lockAtMostFor`는 대상 두 개의 상한을 합친 것보다 길다 (PLAN-25 재리뷰 1) | 명세 §8.2 | 단위 | DONE |
 | REQ-COL-19 | DART status 013은 빈 목록으로 보고 정상 종료한다 | 명세 §8.3 | 계약 | DONE |
-| REQ-COL-20 | DART status 020이면 회차를 중단하고 다음 주기를 10분으로 늘리고 관리자 알림 | 명세 §8.3 | 단위 | WIP |
-| REQ-COL-21 | DART status 010, 011이면 즉시 관리자 알림 후 수집을 중단한다 | 명세 §8.3 | 단위 | WIP |
+| REQ-COL-20 | DART status 020이면 회차를 중단하고 다음 주기를 10분으로 늘리고 관리자 알림 | 명세 §8.3 | 단위 | DONE |
+| REQ-COL-21 | DART status 010, 011이면 즉시 관리자 알림 후 수집을 중단한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-22 | DART status 800이면 5분 후 다시 시도한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-23 | 그 밖의 오류는 client 백오프 3회 후에도 실패하면 그 회차를 포기한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[첨부추가]`, `[변경등록]`, `[연장결정]`, `[발행조건확정]`, `[정정명령부과]`, `[정정제출요구]`로 시작하면 `is_correction = true` (개발가이드 접두 표기, PLAN-25 D7) | 명세 §8.4 | 단위 | DONE |
@@ -542,7 +542,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-PRE-04 | 공시서류원본 API가 거래소 공시(공급계약, 주식소각) 원문을 주는지, 유형별 샘플 10건 파싱 가능 여부 (4단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-05 | 주요사항보고서(DS005), 지분공시(DS004) 엔드포인트와 필드명 매핑표 (4단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-06 | 종목 마스터의 시장 구분, 상장주식수 공식 출처 (1단계 전) | 명세 §18 | 수동 | TODO |
-| REQ-PRE-07 | 텔레그램 채널, 서비스 봇, 관리자 봇 이름 선점 (6단계 전) | 명세 §18 | 수동 | TODO |
+| REQ-PRE-07 | 텔레그램 채널, 서비스 봇, 관리자 봇 이름 선점 (6단계 전). 2026-11-24 확보: 채널 `@bayes_kr`(공개, 토론 그룹 미연결), 서비스 봇 `@bayes_kr_bot`, 관리자 봇(username은 추측하기 어렵게 정했고 레포에 남기지 않는다) | 명세 §18 | 수동 | DONE |
 | REQ-PRE-08 | LLM 제공자와 월 예산 상한 (5단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-09 | 서비스명 기준 도메인 확보 (7단계 전) | 명세 §18 | 수동 | TODO |
 | REQ-PRE-10 | Spring Boot 4.x와 Spring AI, Resilience4j, ShedLock, QueryDSL, Testcontainers, WireMock 호환 버전 조합 (0단계 전) | 명세 §18 | 수동 | TODO |

@@ -1,6 +1,7 @@
 package bayes.client.dart;
 
 import bayes.common.error.ExternalSourceException;
+import bayes.common.http.MaskingLoggingInterceptor;
 import bayes.domain.disclosure.port.DisclosureSource;
 import io.github.resilience4j.core.IntervalFunction;
 import io.github.resilience4j.retry.Retry;
@@ -28,7 +29,11 @@ public class DartClientConfiguration {
         HttpClient httpClient = HttpClient.newBuilder().connectTimeout(properties.connectTimeout()).build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(properties.readTimeout());
-        return RestClient.builder().baseUrl(properties.baseUrl()).requestFactory(requestFactory).build();
+        return RestClient.builder()
+                .baseUrl(properties.baseUrl())
+                .requestFactory(requestFactory)
+                .requestInterceptor(new MaskingLoggingInterceptor())
+                .build();
     }
 
     static Retry retry(DartProperties.Retry retry) {

@@ -5,3 +5,8 @@ spring:
   data:
     redis:
       host: ${REDIS_HOST:localhost}
+
+# 로컬은 관리자 알림을 로그로만 남긴다. 텔레그램으로 받아 보려면 telegram으로 바꾸고 토큰과 chat_id를 넣는다
+bayes:
+  admin-alert:
+    provider: logging
