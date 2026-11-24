@@ -146,6 +146,7 @@ class ServerConfigurationBindingTest {
                 // then
                 assertSoftly(s -> {
                     s.assertThat(admin.dedupWindow()).isEqualTo(Duration.ofMinutes(10));
+                    s.assertThat(admin.failureCooldown()).isEqualTo(Duration.ofMinutes(1));
                     s.assertThat(admin.connectTimeout()).isEqualTo(Duration.ofSeconds(2));
                     s.assertThat(admin.readTimeout()).isEqualTo(Duration.ofSeconds(3));
                     s.assertThat(admin.retry().maxAttempts()).isEqualTo(2);

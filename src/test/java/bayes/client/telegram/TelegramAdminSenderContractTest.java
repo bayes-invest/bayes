@@ -52,7 +52,8 @@ class TelegramAdminSenderContractTest {
     void 발송자를_만든다() {
         TelegramAdminProperties properties = new TelegramAdminProperties(wireMock.baseUrl(), BOT_TOKEN, CHAT_ID,
                 Duration.ofSeconds(1), READ_TIMEOUT,
-                new TelegramAdminProperties.Retry(MAX_ATTEMPTS, Duration.ofMillis(10)), Duration.ofMinutes(10));
+                new TelegramAdminProperties.Retry(MAX_ATTEMPTS, Duration.ofMillis(10)), Duration.ofMinutes(10),
+                Duration.ofMinutes(1));
         sender = new TelegramAdminSender(TelegramClientConfiguration.restClient(properties),
                 TelegramClientConfiguration.retry(properties.retry()), properties);
     }

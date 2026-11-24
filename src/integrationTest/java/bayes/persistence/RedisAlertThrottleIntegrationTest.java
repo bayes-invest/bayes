@@ -101,15 +101,16 @@ class RedisAlertThrottleIntegrationTest {
         }
 
         @Test
-        void 자리를_풀면_창_안에서도_다시_자리를_잡는다() {
+        void 남은_시간을_줄이면_줄인_시간까지만_막는다() {
             // given
             throttle.tryAcquire(TITLE, WINDOW);
 
             // when
-            throttle.release(TITLE);
+            throttle.holdFor(TITLE, SHORT_WINDOW);
 
             // then
-            assertThat(throttle.tryAcquire(TITLE, WINDOW)).isTrue();
+            assertThat(throttle.tryAcquire(TITLE, WINDOW)).isFalse();
+            await().atMost(Duration.ofSeconds(3)).until(() -> throttle.tryAcquire(TITLE, WINDOW));
         }
     }
 
@@ -127,12 +128,12 @@ class RedisAlertThrottleIntegrationTest {
         }
 
         @Test
-        void 자리_풀기는_예외_없이_넘어간다() {
+        void 남은_시간_바꾸기는_예외_없이_넘어간다() {
             // given
             RedisAlertThrottle down = 닫힌_포트의_자리();
 
             // when & then
-            assertThatCode(() -> down.release(TITLE)).doesNotThrowAnyException();
+            assertThatCode(() -> down.holdFor(TITLE, WINDOW)).doesNotThrowAnyException();
         }
 
         private RedisAlertThrottle 닫힌_포트의_자리() {

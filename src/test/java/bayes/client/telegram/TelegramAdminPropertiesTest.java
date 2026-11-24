@@ -23,7 +23,8 @@ class TelegramAdminPropertiesTest {
 
     private static TelegramAdminProperties 설정(String baseUrl, String botToken, String chatId) {
         return new TelegramAdminProperties(baseUrl, botToken, chatId, Duration.ofSeconds(2), Duration.ofSeconds(3),
-                new TelegramAdminProperties.Retry(2, Duration.ofSeconds(2)), Duration.ofMinutes(10));
+                new TelegramAdminProperties.Retry(2, Duration.ofSeconds(2)), Duration.ofMinutes(10),
+                Duration.ofMinutes(1));
     }
 
     private static boolean 유효한가(TelegramAdminProperties properties) {

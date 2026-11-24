@@ -30,12 +30,13 @@ import static org.mockito.Mockito.verify;
 class TelegramAdminAlertTest {
 
     private static final Duration WINDOW = Duration.ofMinutes(10);
+    private static final Duration FAILURE_COOLDOWN = Duration.ofMinutes(1);
     private static final String TITLE = "DART 인증 실패";
     private static final int TELEGRAM_TEXT_LIMIT = 4096;
 
     private final TelegramAdminSender sender = mock(TelegramAdminSender.class);
     private final RecordingThrottle throttle = new RecordingThrottle();
-    private final TelegramAdminAlert alert = new TelegramAdminAlert(sender, throttle, WINDOW);
+    private final TelegramAdminAlert alert = new TelegramAdminAlert(sender, throttle, WINDOW, FAILURE_COOLDOWN);
 
     @Nested
     @DisplayName("같은 제목의 알림을 거를 때")
@@ -76,12 +77,12 @@ class TelegramAdminAlertTest {
         }
 
         @Test
-        void 보내기에_성공하면_자리를_풀지_않는다() {
+        void 보내기에_성공하면_자리의_남은_시간을_바꾸지_않는다() {
             // when
             alert.send(AlertLevel.ERROR, TITLE, "status=010");
 
             // then
-            assertThat(throttle.releasedTitles).isEmpty();
+            assertThat(throttle.heldTitles).isEmpty();
         }
     }
 
@@ -114,7 +115,7 @@ class TelegramAdminAlertTest {
 
         @Test
         @Tag("REQ-BASE-38")
-        void 자리를_풀어_다음_호출에서_다시_보낼_수_있게_한다() {
+        void 자리를_실패_대기_시간으로_줄여_장애_중에는_그_간격으로만_다시_시도한다() {
             // given
             doThrow(new ExternalSourceException(EXTERNAL_UNAVAILABLE, ExternalSource.TELEGRAM, true, null, null))
                     .when(sender)
@@ -124,7 +125,44 @@ class TelegramAdminAlertTest {
             alert.send(AlertLevel.ERROR, TITLE, "status=010");
 
             // then
-            assertThat(throttle.releasedTitles).containsExactly(TITLE);
+            assertSoftly(s -> {
+                s.assertThat(throttle.heldTitles).containsExactly(TITLE);
+                s.assertThat(throttle.holdDurations).containsExactly(FAILURE_COOLDOWN);
+            });
+        }
+
+        @Test
+        void 실패_대기_설정에_실패해도_올리지_않고_발송_실패를_먼저_남긴다(CapturedOutput output) {
+            // given
+            doThrow(new ExternalSourceException(EXTERNAL_UNAVAILABLE, ExternalSource.TELEGRAM, true, null, null))
+                    .when(sender)
+                    .send(anyString());
+            throttle.failOnHold = true;
+
+            // when & then
+            assertThatCode(() -> alert.send(AlertLevel.ERROR, TITLE, "status=010")).doesNotThrowAnyException();
+            assertThat(output.getAll().indexOf("admin alert failed"))
+                    .isNotNegative()
+                    .isLessThan(output.getAll().indexOf("admin alert hold failed"));
+        }
+    }
+
+    @Nested
+    @DisplayName("중복 제거를 확인할 수 없으면")
+    @Tag("REQ-BASE-37")
+    class ThrottleUnavailable {
+
+        @Test
+        void 그냥_보내고_WARN을_남긴다(CapturedOutput output) {
+            // given
+            throttle.failOnAcquire = true;
+
+            // when
+            alert.send(AlertLevel.ERROR, TITLE, "status=010");
+
+            // then
+            verify(sender).send(anyString());
+            assertThat(output).contains("WARN");
         }
     }
 
@@ -184,20 +222,30 @@ class TelegramAdminAlertTest {
     private static final class RecordingThrottle implements AlertThrottle {
 
         private boolean acquirable = true;
+        private boolean failOnAcquire;
+        private boolean failOnHold;
         private final List<String> acquiredTitles = new ArrayList<>();
         private final List<Duration> windows = new ArrayList<>();
-        private final List<String> releasedTitles = new ArrayList<>();
+        private final List<String> heldTitles = new ArrayList<>();
+        private final List<Duration> holdDurations = new ArrayList<>();
 
         @Override
         public boolean tryAcquire(String title, Duration window) {
+            if (failOnAcquire) {
+                throw new IllegalStateException("throttle down");
+            }
             acquiredTitles.add(title);
             windows.add(window);
             return acquirable;
         }
 
         @Override
-        public void release(String title) {
-            releasedTitles.add(title);
+        public void holdFor(String title, Duration duration) {
+            if (failOnHold) {
+                throw new IllegalStateException("throttle down");
+            }
+            heldTitles.add(title);
+            holdDurations.add(duration);
         }
     }
 }

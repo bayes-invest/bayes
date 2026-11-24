@@ -57,6 +57,16 @@ class SecretMaskingTest {
         }
 
         @Test
+        void 대소문자가_달라도_인증키를_가린다() {
+            // given
+            URI uri = URI.create("https://opendart.fss.or.kr/api/list.json?CRTFC_KEY=" + DART_KEY + "&page_no=1");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo("https://opendart.fss.or.kr/api/list.json?CRTFC_KEY=" + MASKED + "&page_no=1");
+        }
+
+        @Test
         void 인증키가_없는_쿼리는_그대로_둔다() {
             // given
             URI uri = URI.create("https://opendart.fss.or.kr/api/list.json?bgn_de=20261124&page_no=1");
@@ -75,6 +85,26 @@ class SecretMaskingTest {
         void 경로의_bot_뒤_토큰을_가린다() {
             // given
             URI uri = URI.create("https://api.telegram.org/bot" + BOT_TOKEN + "/sendMessage");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo("https://api.telegram.org/bot" + MASKED + "/sendMessage");
+        }
+
+        @Test
+        void 게이트웨이_경로_접두가_붙어도_토큰을_가린다() {
+            // given
+            URI uri = URI.create("https://gateway.example/telegram/bot" + BOT_TOKEN + "/sendMessage");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo("https://gateway.example/telegram/bot" + MASKED + "/sendMessage");
+        }
+
+        @Test
+        void 콜론이_인코딩된_토큰도_가린다() {
+            // given
+            URI uri = URI.create(
+                    "https://api.telegram.org/bot123456789%3ATESTTOKENNOTREAL_abc-DEF0123456789xyz/sendMessage");
 
             // when & then
             assertThat(SecretMasking.maskUri(uri)).isEqualTo("https://api.telegram.org/bot" + MASKED + "/sendMessage");

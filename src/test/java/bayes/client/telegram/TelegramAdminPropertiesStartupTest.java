@@ -35,7 +35,8 @@ class TelegramAdminPropertiesStartupTest {
             "client.telegram.admin.read-timeout=3s",
             "client.telegram.admin.retry.max-attempts=2",
             "client.telegram.admin.retry.interval=2s",
-            "client.telegram.admin.dedup-window=10m"};
+            "client.telegram.admin.dedup-window=10m",
+            "client.telegram.admin.failure-cooldown=1m"};
 
     private final ApplicationContextRunner runner = new ApplicationContextRunner()
             .withUserConfiguration(TelegramWithThrottle.class);
@@ -54,7 +55,7 @@ class TelegramAdminPropertiesStartupTest {
                 }
 
                 @Override
-                public void release(String title) {
+                public void holdFor(String title, Duration duration) {
                 }
             };
         }
@@ -78,7 +79,8 @@ class TelegramAdminPropertiesStartupTest {
                 "client.telegram.admin.read-timeout=3s",
                 "client.telegram.admin.retry.max-attempts=2",
                 "client.telegram.admin.retry.interval=2s",
-                "client.telegram.admin.dedup-window=10m")
+                "client.telegram.admin.dedup-window=10m",
+                "client.telegram.admin.failure-cooldown=1m")
                 .run(context -> assertThat(context).hasFailed());
     }
 
@@ -109,7 +111,8 @@ class TelegramAdminPropertiesStartupTest {
                 "--client.telegram.admin.read-timeout=3s",
                 "--client.telegram.admin.retry.max-attempts=2",
                 "--client.telegram.admin.retry.interval=2s",
-                "--client.telegram.admin.dedup-window=10m"));
+                "--client.telegram.admin.dedup-window=10m",
+                "--client.telegram.admin.failure-cooldown=1m"));
 
         // then
         assertThat(failure).isNotNull();
