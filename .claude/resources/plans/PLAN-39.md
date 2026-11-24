@@ -83,3 +83,8 @@
 - `src/integrationTest/resources/application-test.yml`: `spring.batch.job.enabled=false` - 이유: 통합 테스트 컨텍스트가 뜰 때 백필 잡이 파라미터 없이 실행되지 않게 한다. 잡은 테스트가 직접 띄운다
 - 리뷰 전 사용자 결정(2026-11-24): `spring.batch.job.enabled`를 기본 false로 두고 실행 명령이 `--spring.batch.job.enabled=true`와 잡 이름을 함께 준다. 이유: 잡이 하나뿐이면 잡 이름 없이 띄운 배치 앱이 백필을 파라미터 없이 실행했다. 통합 테스트 설정의 같은 값은 기본값과 겹쳐 지웠다
 - 리뷰 전 사용자 결정(2026-11-24): `BackfillJobParametersValidator`로 `from`, `to`가 없거나 형식이 틀리거나 from이 to보다 뒤면 실행 기록 없이 `InvalidJobParametersException`으로 거절한다. 이유: 전에는 `NullPointerException`으로 잡이 실패했다. 이 경우 잡이 시작되지 않아 관리자 알림은 가지 않고, 실행 명령의 오류로 드러난다
+- 리뷰 M1(logic), M1(security), 사용자 결정 2026-11-24: `BackfillJobParametersValidator`가 주입한 `Clock`으로 `to`는 오늘-2일까지, 기간은 최대 6년으로 제한한다. 이유: 백필이 실시간 수집보다 먼저 같은 공시를 넣으면 실시간 수집이 "이미 있음"을 받아 알림 이벤트가 빠지고(REQ-COL-30, 33), 범위 제한이 없으면 운영 실수로 수백만 일짜리 날짜 목록과 미래 날짜 호출이 생긴다. 오늘 날짜는 입력을 거절하는 데만 쓰고 적재 기간은 파라미터로만 정한다(REQ-STAT-30)
+- 리뷰 L2(logic): 저장하지 못한 행 수를 스텝 실행 문맥(`backfill.skipped`, 실행마다 0부터)에 세고, 잡이 끝날 때 0보다 크면 관리자 WARN 알림 한 번
+- 리뷰 L1(security): 건너뛴 행 로그의 접수번호는 14자리 숫자일 때만 남기고 아니면 `invalid`
+- 리뷰 L2(security): 실행 안내 주석에 key=value 인자는 from, to만 쓰고 시크릿은 환경변수로만 주입한다고 적었다
+- 리뷰 L3(logic): OQ-22 배경에 상장 전 공시도 지금 구분(Y, K)으로 저장된다는 점을 더했다

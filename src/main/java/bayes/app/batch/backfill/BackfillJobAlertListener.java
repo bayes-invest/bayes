@@ -19,6 +19,7 @@ public class BackfillJobAlertListener implements JobExecutionListener {
 
     private static final String FAILED_TITLE = "[배치] 백필 잡 실패";
     private static final String RATE_LIMITED_TITLE = "[배치] DART 호출 한도 초과로 백필 중단";
+    private static final String SKIPPED_TITLE = "[배치] 백필에서 저장하지 못한 공시";
     private static final String NO_STEP = "-";
     private static final String NO_CAUSE = "-";
 
@@ -29,6 +30,7 @@ public class BackfillJobAlertListener implements JobExecutionListener {
         String job = jobExecution.getJobInstance().getJobName();
         StepExecution step = lastStep(jobExecution);
         String stepName = step == null ? NO_STEP : step.getStepName();
+        alertSkipped(job, stepName, step);
 
         if (jobExecution.getStatus() == BatchStatus.FAILED) {
             adminAlert.send(AlertLevel.ERROR, FAILED_TITLE,
@@ -44,6 +46,15 @@ public class BackfillJobAlertListener implements JobExecutionListener {
                 return;
             }
             log.info("backfill job stopped job={} reason={} date={}", job, reason, date);
+        }
+    }
+
+    // 저장하지 못한 행은 통계 표본에서 빠진다. 행마다가 아니라 실행이 끝날 때 한 번 알린다 (PLAN-39 리뷰 L2)
+    private void alertSkipped(String job, String stepName, StepExecution step) {
+        int skipped = step == null ? 0 : step.getExecutionContext().getInt(BackfillTasklet.SKIPPED_KEY, 0);
+        if (skipped > 0) {
+            adminAlert.send(AlertLevel.WARN, SKIPPED_TITLE,
+                    "job=" + job + ", step=" + stepName + ", skipped=" + skipped);
         }
     }
 

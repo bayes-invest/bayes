@@ -25,6 +25,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import static bayes.common.error.ErrorCode.EXTERNAL_RATE_LIMITED;
 
@@ -39,8 +40,12 @@ public class BackfillTasklet implements Tasklet, StepExecutionListener {
     static final String NEXT_INDEX_KEY = "backfill.nextIndex";
     static final String STOP_REASON_KEY = "backfill.stopReason";
     static final String STOPPED_DATE_KEY = "backfill.stoppedDate";
+    static final String SKIPPED_KEY = "backfill.skipped";
     static final String STOP_CALL_BUDGET = "CALL_BUDGET";
     static final String STOP_RATE_LIMITED = "RATE_LIMITED";
+
+    private static final Pattern RCEPT_NO_FORMAT = Pattern.compile("[0-9]{14}");
+    private static final String INVALID_RCEPT_NO = "invalid";
 
     private static final List<DisclosureCategory> CATEGORIES = List.of(DisclosureCategory.MAJOR_REPORT,
             DisclosureCategory.STAKE, DisclosureCategory.EXCHANGE);
@@ -58,6 +63,7 @@ public class BackfillTasklet implements Tasklet, StepExecutionListener {
         budget = new CallBudget(properties.callBudget());
         stepExecution.getExecutionContext().remove(STOP_REASON_KEY);
         stepExecution.getExecutionContext().remove(STOPPED_DATE_KEY);
+        stepExecution.getExecutionContext().putInt(SKIPPED_KEY, 0);
     }
 
     @Override
@@ -84,7 +90,7 @@ public class BackfillTasklet implements Tasklet, StepExecutionListener {
             return stop(step, STOP_CALL_BUDGET, date);
         }
 
-        int inserted = save(rows.get());
+        int inserted = save(rows.get(), context);
         context.putInt(NEXT_INDEX_KEY, next + 1);
         log.info("backfill date={} rows={} inserted={}", date, rows.get().size(), inserted);
         return next + 1 < dates.size() ? RepeatStatus.CONTINUABLE : RepeatStatus.FINISHED;
@@ -120,7 +126,8 @@ public class BackfillTasklet implements Tasklet, StepExecutionListener {
         return RepeatStatus.FINISHED;
     }
 
-    private int save(List<RawDisclosure> rows) {
+    // 저장할 수 없는 행은 건너뛰고 수를 센다. 잡이 끝날 때 한 번 알린다 (PLAN-39 리뷰 L2)
+    private int save(List<RawDisclosure> rows, ExecutionContext context) {
         int inserted = 0;
         for (RawDisclosure row : rows) {
             try {
@@ -128,9 +135,16 @@ public class BackfillTasklet implements Tasklet, StepExecutionListener {
                     inserted++;
                 }
             } catch (BayesException | DataIntegrityViolationException e) {
-                log.warn("backfill row skipped rceptNo={} cause={}", row.rceptNo(), e.getClass().getSimpleName());
+                context.putInt(SKIPPED_KEY, context.getInt(SKIPPED_KEY, 0) + 1);
+                log.warn("backfill row skipped rceptNo={} cause={}", safeRceptNo(row.rceptNo()),
+                        e.getClass().getSimpleName());
             }
         }
         return inserted;
+    }
+
+    // 접수번호는 외부 응답 값이라 형식이 맞을 때만 로그에 남긴다
+    private static String safeRceptNo(String rceptNo) {
+        return rceptNo != null && RCEPT_NO_FORMAT.matcher(rceptNo).matches() ? rceptNo : INVALID_RCEPT_NO;
     }
 }
