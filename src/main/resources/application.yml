@@ -38,6 +38,8 @@ client:
         max-attempts: 2
         interval: 2s
       dedup-window: 10m
+      # 발송에 실패하면 이 간격으로만 다시 시도한다. 장애 중 수집 회차가 알림마다 막히지 않게 한다
+      failure-cooldown: 1m
 
 # 관리자 알림 구현. telegram(기본) 또는 logging(로컬, 통합 테스트)
 bayes:

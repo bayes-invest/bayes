@@ -47,11 +47,11 @@ public class RedisAlertThrottle implements AlertThrottle {
     }
 
     @Override
-    public void release(String title) {
+    public void holdFor(String title, Duration duration) {
         try {
-            redis.delete(keyOf(title));
+            redis.opsForValue().set(keyOf(title), MARK, duration);
         } catch (DataAccessException e) {
-            log.warn("alert throttle unavailable, skipped release cause={}", e.getClass().getSimpleName());
+            log.warn("alert throttle unavailable, skipped hold cause={}", e.getClass().getSimpleName());
         }
     }
 }

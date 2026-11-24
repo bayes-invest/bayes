@@ -25,7 +25,8 @@ public record TelegramAdminProperties(
         @NotNull @DurationMin(millis = 1) Duration connectTimeout,
         @NotNull @DurationMin(millis = 1) Duration readTimeout,
         @NotNull @Valid Retry retry,
-        @NotNull @DurationMin(seconds = 1) Duration dedupWindow) {
+        @NotNull @DurationMin(seconds = 1) Duration dedupWindow,
+        @NotNull @DurationMin(seconds = 1) Duration failureCooldown) {
 
     private static final String MASKED = "****";
     private static final String HTTPS = "https";
@@ -67,7 +68,7 @@ public record TelegramAdminProperties(
     public String toString() {
         return "TelegramAdminProperties[baseUrl=" + baseUrl + ", botToken=" + MASKED + ", chatId=" + maskedChatId()
                 + ", connectTimeout=" + connectTimeout + ", readTimeout=" + readTimeout + ", retry=" + retry
-                + ", dedupWindow=" + dedupWindow + "]";
+                + ", dedupWindow=" + dedupWindow + ", failureCooldown=" + failureCooldown + "]";
     }
 
     // REQ-OPS-15. chat_id는 뒤 4자리만 남긴다

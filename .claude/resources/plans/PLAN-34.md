@@ -21,7 +21,7 @@
 
 1. **domain**: `AlertThrottle` 포트 (REQ-BASE-38)
    - `boolean tryAcquire(String title, Duration window)`: 창 안에 같은 제목이 없으면 자리를 잡고 true를 돌려준다
-   - `void release(String title)`: 발송에 실패하면 자리를 풀어 다음 호출 때 다시 보낼 수 있게 한다
+   - `void holdFor(String title, Duration duration)`: 발송에 실패하면 자리의 남은 시간을 실패 대기 시간(기본 1분)으로 줄인다 (리뷰 L1)
 2. **persistence**: `RedisAlertThrottle`. 키는 `alert:dedup:{제목 SHA-256 앞 16자리}`, `SET NX EX {window}`. Redis가 장애면 WARN을 남기고 true를 돌려줘 그냥 보낸다 (D3) (REQ-BASE-38)
 3. **common.http**: 마스킹 (D1) (REQ-BASE-53)
    - `SecretMasking.maskUri(URI)`: 쿼리 `crtfc_key`, 경로 `/bot{토큰}/`을 `****`로 바꾼다
@@ -51,7 +51,7 @@
 ## 결정 필요
 - [x] D1. 공유 마스킹 인터셉터 위치 → `bayes.common.http`. `bayes.client` 바로 아래에는 클래스를 둘 수 없고(REQ-ARCH-09), `bayes.client.*` 하위 패키지는 client끼리 참조 금지(REQ-ARCH-06)에 걸린다. common이 spring-web을 알게 되지만 ArchUnit 규칙은 바꾸지 않는다
 - [x] D2. 동기 발송, 짧은 타임아웃(연결 2초, 읽기 3초), 전송 실패에만 재시도 1회(2초 후). 최악일 때 수집 회차가 약 12초 멈춘다. 비동기는 배치처럼 바로 끝나는 프로세스에서 알림을 잃을 수 있어 고르지 않았다
-- [x] D3. 중복 제거용 Redis가 장애면 WARN을 남기고 그냥 보낸다. 반복은 폴링 주기(60초)에 묶인다
+- [x] D3. 중복 제거용 Redis가 장애면 WARN을 남기고 그냥 보낸다. 반복은 폴링 주기(60초)에 묶인다. 단 건너뛴 행마다 알리는 경로(`CollectRoundService.skip`)는 회차 안에서 행 수만큼 반복될 수 있다(리뷰 L1, 남은 위험)
 - [x] D4. `bayes.admin-alert.provider=telegram|logging`(기본 telegram). local 프로필과 통합 테스트는 logging (REQ-BASE-03 허용 범위)
 - [x] D5. 텔레그램 오류 매핑(REQ-BASE-17, 18, 19)을 이번에 함께 한다. 서비스 봇 발송기가 같은 `TelegramErrorTranslator`를 쓴다
 
@@ -87,3 +87,9 @@
 - `src/main/java/bayes/client/telegram/TelegramAdminSender.java`: 토큰을 URI 변수 대신 경로 문자열에 넣는다 - 이유: 변수로 넘기면 `:`가 `%3A`로 인코딩되어 문서 형식(`/bot<token>/METHOD`)과 달라진다(계약 테스트에서 발견, 사용자 승인 2026-11-24)
 - `src/main/java/bayes/client/telegram/TelegramClientConfiguration.java`: 재시도 대상을 "retryable이고 429가 아님"으로 바꿨다. 5xx도 재시도한다 - 이유: 계획 4번의 "전송 실패에만"이 REQ-BASE-21(타임아웃, 5xx, 연결 실패 재시도)과 어긋났다. REQ를 따른다(사용자 승인 2026-11-24)
 - 확인 필요: 개발자 셸에 `SPRING_PROFILES_ACTIVE=local`이 있으면 `./gradlew test`가 local 프로필(provider=logging)로 돈다. 프로필 없이 돌리면 `ServerConfigurationBindingTest` 3건이 실패한다(기본 telegram인데 `LoggingAdminAlert`만 import). 계획의 나중 행(provider별 조립)에서 provider를 테스트에 명시해 고친다
+- 해결: 위 "확인 필요"는 `ServerConfigurationBindingTest`에서 프로필을 비우고(`spring.profiles.active=`) provider별 조립 테스트를 더해 해결했다
+- 리뷰 L1 (사용자 결정 2026-11-24, 선택지 a): 텔레그램 장애 중 발송이 실패하면 `release`로 자리를 풀어, 같은 페이지의 다음 행 알림이 다시 약 12초 발송을 시도했다. 회차 시간 상한은 페이지 사이에서만 재므로 한 페이지에 수십 분이 걸려 `lockAtMostFor`를 넘을 수 있었다. `AlertThrottle.release`를 `holdFor(title, duration)`로 바꾸고, 실패하면 자리를 `failure-cooldown`(기본 1분, 설정값)으로 줄인다. 장애 중에는 1분에 한 번만 시도하고 복구 뒤 1분 안에 다시 보낸다. 확인받은 먼저 테스트 `자리를_풀어_다음_호출에서_다시_보낼_수_있게_한다`를 이 결정에 맞춰 `자리를_실패_대기_시간으로_줄여_...`로 바꿨다
+- 리뷰 L1 남은 위험: Redis 장애 중에는 `skip` 경로 알림이 회차당 행 수만큼 나갈 수 있다. 건너뛴 행을 회차 끝에 한 건으로 모으는 방안(선택지 c)은 이번 범위에 넣지 않았다
+- 리뷰 L2: `TelegramAdminAlert`에서 발송 실패 WARN을 먼저 남기고 `holdFor` 실패는 따로 WARN으로 남긴다. `tryAcquire`가 어떤 예외를 던져도 D3대로 그냥 보낸다
+- 보안 리뷰 M1, L1: `SecretMasking`의 봇 토큰 정규식을 호스트 위치에 의존하지 않게 바꿨다(게이트웨이 경로 접두, `%3A` 인코딩). `crtfc_key`는 대소문자를 무시한다
+- 보안 리뷰 L2(DART `status` 문자열 검증)는 DART client 쪽 일이라 별도 이슈로 넘긴다. L3(`maskHeaders` 호출 지점)은 KIS client 이슈에서 확인한다

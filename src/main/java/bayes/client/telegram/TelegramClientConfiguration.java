@@ -30,7 +30,7 @@ public class TelegramClientConfiguration {
     public AdminAlert telegramAdminAlert(AlertThrottle throttle, TelegramAdminProperties properties) {
         TelegramAdminSender sender = new TelegramAdminSender(restClient(properties), retry(properties.retry()),
                 properties);
-        return new TelegramAdminAlert(sender, throttle, properties.dedupWindow());
+        return new TelegramAdminAlert(sender, throttle, properties.dedupWindow(), properties.failureCooldown());
     }
 
     static RestClient restClient(TelegramAdminProperties properties) {

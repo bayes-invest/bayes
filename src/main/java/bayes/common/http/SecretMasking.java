@@ -14,9 +14,10 @@ public final class SecretMasking {
 
     private static final String MASKED = "****";
 
-    private static final Pattern DART_KEY_QUERY = Pattern.compile("([?&]crtfc_key=)[^&#]*");
+    private static final Pattern DART_KEY_QUERY = Pattern.compile("([?&]crtfc_key=)[^&#]*", Pattern.CASE_INSENSITIVE);
 
-    private static final Pattern BOT_TOKEN_PATH = Pattern.compile("(://[^/]+/bot)[^/?#]+");
+    // 호스트 바로 뒤가 아니어도(게이트웨이 경로 접두) 토큰 모양(숫자:문자, 인코딩된 %3A 포함)이면 가린다
+    private static final Pattern BOT_TOKEN_PATH = Pattern.compile("(/bot)[0-9]+(?::|%3[Aa])[^/?#]+");
 
     private static final Set<String> SECRET_HEADERS = Set.of("appkey", "appsecret", "authorization");
 
