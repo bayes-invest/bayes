@@ -169,7 +169,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-41 | 이벤트 발행은 트랜잭션 안에서 한다. `fallbackExecution`을 켜지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
 | REQ-BASE-42 | 리스너는 멱등이다. 서비스가 처리 단계를 확인해 이미 지난 단계면 아무것도 하지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
 | REQ-BASE-43 | 같은 공시의 동시 처리는 `Disclosure`의 `@Version` 낙관적 잠금으로 막는다 | 명세 §7.2 | 통합 | TODO |
-| REQ-BASE-44 | 외부 호출(DART, KIS, LLM, 텔레그램)은 DB 트랜잭션 밖에서 하고 결과만 짧은 트랜잭션으로 저장한다 | 명세 §7.2 | 통합 | DONE |
+| REQ-BASE-44 | 외부 호출(DART, KRX, LLM, 텔레그램)은 DB 트랜잭션 밖에서 하고 결과만 짧은 트랜잭션으로 저장한다 | 명세 §7.2 | 통합 | DONE |
 | REQ-BASE-45 | 처리 단계는 COLLECTED, CLASSIFIED, SUMMARIZED, COMPLETED, FAILED, BACKFILLED | 명세 §7.3 | 단위 | DONE |
 | REQ-BASE-46 | 처리 단계의 허용 전이는 enum이 가지고, 허용되지 않은 전이는 `ILLEGAL_STATE_TRANSITION` | 명세 §7.3 | 단위 | TODO |
 | REQ-BASE-47 | 복구 스케줄러는 5분마다 정체된 COLLECTED, CLASSIFIED, SUMMARIZED 건을 단계에 맞는 이벤트로 재발행한다 (OQ-12) | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
@@ -178,7 +178,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-50 | 배포 없이 바꿀 값은 설정, 바뀌면 코드와 테스트도 바뀌는 명세 기준값은 `static final` 상수 | 명세 §7.1 | 수동 | TODO |
 | REQ-BASE-51 | JSON 구조 로그에 traceId, rceptNo, module, event를 남긴다 | 명세 §7.4 | 통합 | TODO |
 | REQ-BASE-52 | MDC를 비동기 실행기로 전달한다(`MdcTaskDecorator`) | 명세 §7.4 | 통합 | TODO |
-| REQ-BASE-53 | 로깅 인터셉터 하나가 DART `crtfc_key`(쿼리), 텔레그램 토큰(URL 경로), KIS 앱키, 시크릿, 접근 토큰(헤더)을 가린다 | 명세 §7.4 | 단위 | DONE |
+| REQ-BASE-53 | 로깅 인터셉터 하나가 DART `crtfc_key`(쿼리), 텔레그램 토큰(URL 경로), KRX 인증키(전달 위치는 #41 2단계에서 확인)를 가린다. 구현은 KIS 앱키, 시크릿, 접근 토큰(헤더) 기준이라 KRX client 이슈에서 고친다 (ADR-0008) | 명세 §7.4, ADR-0008 | 단위 | 재검토 |
 | REQ-BASE-54 | 금액, 비율, 가격, 사용자에게 보이는 값은 `BigDecimal`, 통계 연산은 `double` | 명세 §7.1 | 수동 | TODO |
 
 ### COL 공시 수집
@@ -294,18 +294,19 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-STAT-23 | 통계 조회는 Redis(키 `stat:{type}:{sub}:{market}`, TTL 24시간) → DB 순서 | 명세 §10.6 | 통합 | TODO |
 | REQ-STAT-24 | 시장별 표본이 30건 미만이면 ALL 통계로 대체하고 "전체 시장 기준"을 표시한다 | 명세 §10.6 | 단위 | TODO |
 | REQ-STAT-25 | typeStatJob은 집계 후 Redis 통계 캐시를 무효화한다 | 명세 §10.5 | 배치 | TODO |
-| REQ-STAT-26 | dailyPriceJob은 평일 18:00에 지수 → 전 종목 당일분 → 캘린더 순으로 적재한다 | 명세 §10.5 | 배치 | TODO |
+| REQ-STAT-26 | dailyPriceJob은 평일 18:00에 지수 → 전 종목 당일분 → 캘린더 순으로 적재한다. KRX Open API의 당일분 제공 시각은 #41 2단계에서 확인하고, 다음 날 제공이면 시각을 바꾼다 (ADR-0008) | 명세 §10.5 | 배치 | 재검토 |
 | REQ-STAT-27 | 잡 순서는 dailyPriceJob → eventReturnJob → typeStatJob이고 앞 잡이 COMPLETED일 때만 다음 잡을 띄운다 | 명세 §10.5 | 배치 | TODO |
 | REQ-STAT-28 | 잡이 실패하면 관리자에게 잡 이름, 스텝, 예외 요약을 알린다 | 명세 §6.3, §10.5 | 배치 | TODO |
 | REQ-STAT-29 | 배치 쓰기는 upsert라 같은 기준일로 다시 돌려도 결과 행과 값이 같다 | 명세 §10.5 | 배치 | TODO |
 | REQ-STAT-30 | 배치 기준일은 `JobParameters`로 받는다 | 명세 §10.5 | 배치 | TODO |
 | REQ-STAT-31 | 전 종목, 전 기간을 한 번에 메모리에 올리지 않는다(커서나 페이징 리더, 청크 크기는 설정값) | 명세 §10.5 | 수동 | TODO |
-| REQ-STAT-32 | KIS 호출은 client의 RateLimiter(한도는 설정값)로 제한한다 | 명세 §9 | 계약 | TODO |
-| REQ-STAT-33 | KIS 접근 토큰은 Redis에 캐시하고 만료 전에 Redis 잠금으로 하나만 갱신한다 | 명세 §9 | 통합 | TODO |
+| REQ-STAT-32 | KIS 호출은 client의 RateLimiter(한도는 설정값)로 제한한다 → REQ-STAT-38 (ADR-0008) | 명세 §9 | 계약 | 폐기 |
+| REQ-STAT-33 | KIS 접근 토큰은 Redis에 캐시하고 만료 전에 Redis 잠금으로 하나만 갱신한다. KIS를 서비스에 쓰지 않아 대상이 없다 (ADR-0008) | 명세 §9 | 통합 | 폐기 |
 | REQ-STAT-34 | 초기 가격 적재는 중단 지점부터 재시작할 수 있다 | 명세 §9 | 배치 | TODO |
 | REQ-STAT-35 | 무상증자 권리락일에 −30% 이하 수익률 이상치가 없다 | 명세 §9 | 배치 | TODO |
 | REQ-STAT-36 | 같은 표본을 `research/`에서 독립 계산해 CAR 평균 차이 0.1%p 이내 | 기획 §10, 명세 §10 | 교차검증 | TODO |
 | REQ-STAT-37 | 일별 수익률은 KRX 일별 데이터의 전일대비로 `종가 / (종가 − 전일대비) − 1`. 기업 행위는 KRX 기준가 조정으로 걸러진다. 계산 방식과 필드는 #41 2단계에서 확정한다 | ADR-0008 | 단위 | TODO |
+| REQ-STAT-38 | KRX 호출은 client의 RateLimiter와 하루 호출 수 상한(설정값, 키당 하루 10,000건 안)으로 제한한다 | ADR-0008 | 계약 | TODO |
 
 ### SUM 요약
 
@@ -458,7 +459,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, corp_cls(char(1), 조회 시점 값, REQ-COL-36), report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
-| REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, adj_close numeric(14,2), volume | 명세 §16 | 저장소 | TODO |
+| REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, adj_close numeric(14,2), volume. KRX에는 수정종가가 없어 컬럼(종가, 전일대비 등)은 #41 2단계에서 REQ-STAT-37과 함께 확정한다 (ADR-0008) | 명세 §16 | 저장소 | 재검토 |
 | REQ-DB-11 | `daily_price`는 연 단위 파티션 + DEFAULT 파티션이고, 다음 해 파티션은 12월에 배치가 만든다 | 명세 §16 | 저장소 | TODO |
 | REQ-DB-12 | `market_index`: (index_code(KOSPI, KOSDAQ), trade_date) PK, close numeric(10,2) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-13 | `event_return`: rcept_no PK FK, model(MARKET_MODEL, MARKET_ADJ), car_0_0, car_0_1, car_0_5, car_0_20, excluded_reason, complete | 명세 §16 | 저장소 | TODO |
@@ -582,4 +583,4 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-GATE-20 | 게이트 3: 활성 사용자 사전 신청에서 3% 이상이 유료 의향. 비상업 운영 중에는 판정하지 않는다 (ADR-0008, OQ-24) | 기획 §10 | 게이트 | 재검토 |
 | REQ-GATE-21 | 게이트 3: 예상 유료 매출이 월 운영비의 2배 이상. 비상업 운영 중에는 판정하지 않는다 (ADR-0008, OQ-24) | 기획 §10 | 게이트 | 재검토 |
 | REQ-GATE-22 | 게이트 3: 주당 운영 시간 5시간 이하 | 기획 §10 | 게이트 | TODO |
-| REQ-GATE-23 | 게이트 3 판정: GATE-19～22 모두 통과 시 Go | 기획 §10 | 게이트 | TODO |
+| REQ-GATE-23 | 게이트 3 판정: GATE-19～22 모두 통과 시 Go. 비상업 운영 중 판정은 OQ-24로 정한다 (ADR-0008) | 기획 §10 | 게이트 | 재검토 |

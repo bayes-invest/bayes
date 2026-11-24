@@ -2,7 +2,7 @@
 
 - 상태: 채택
 - 날짜: 2026-11-24
-- 관련: OQ-22, OQ-23, OQ-24, REQ-DATA-03, REQ-DATA-05, REQ-DATA-06, REQ-STAT-05, REQ-WEB-04, REQ-WEB-07, REQ-GATE-19~21, REQ-LEGAL-06, REQ-PRE-03, REQ-PRE-06, #41
+- 관련: OQ-21, OQ-22, OQ-23, OQ-24, REQ-DATA-03, REQ-DATA-05, REQ-DATA-06, REQ-STAT-05, REQ-STAT-26, REQ-STAT-32, REQ-STAT-33, REQ-DB-10, REQ-BASE-53, REQ-WEB-04, REQ-WEB-07, REQ-GATE-19~23, REQ-LEGAL-06, REQ-PRE-03, REQ-PRE-06, #41
 
 ## 맥락
 명세는 가격 출처를 KIS 수정주가로 정했다(REQ-DATA-03). #41에서 출처별 이용 조건을 확인하니(2026-11-24), 국내 시세 데이터는 모두 KRX가 권리를 갖고 코스콤이 이용 계약을 맡으며, 무료 출처는 모두 공개 서비스 이용을 제한한다.
@@ -36,10 +36,12 @@ KIS 제한은 무엇을 보여 주느냐가 아니라 공개 서비스의 재료
 | 크롤링 라이브러리 (pykrx 등) | 수정주가를 쉽게 받는다 | 절대 규칙 E 위반 | 기각 |
 
 ## 영향
-- REQ 폐기와 대체: DATA-03 → DATA-11, DATA-05 → DATA-12, STAT-05 → STAT-37, WEB-07 → WEB-28
-- REQ 신설: LEGAL-07, DATA-09, DATA-10, DATA-13
-- REQ 수정: DATA-06(확인 경로를 KRX Open API로), WEB-04(CAR 분포는 구간별 막대), BOT-03("무료" 삭제)
-- REQ 재검토(유료 전환 때 다시 판단): LEGAL-06, GATE-19, GATE-20, GATE-21. 게이트 3 대체 지표는 OQ-24
+- REQ 폐기와 대체: DATA-03 → DATA-11, DATA-05 → DATA-12, STAT-05 → STAT-37, STAT-32 → STAT-38, WEB-07 → WEB-28. 대체 없이 폐기: STAT-33(KIS 토큰 캐시)
+- REQ 신설: LEGAL-07, DATA-09, DATA-10, DATA-13, STAT-38
+- REQ 수정: DATA-06(확인 경로를 KRX Open API로), WEB-04(CAR 분포는 구간별 막대), BOT-03("무료" 삭제), BASE-44(외부 호출 목록)
+- REQ 재검토(#41 2단계에서 확정): DB-10(`daily_price` 컬럼), STAT-26(당일분 제공 시각)
+- REQ 재검토(KRX client 이슈에서 코드 수정): BASE-53(인증 값 마스킹). 기존 `client/kis`, `ExternalSource.KIS`, `SecretMasking`, `rules/client.md`, `rules/module.md`가 KIS 전제다
+- REQ 재검토(유료 전환 때 다시 판단): LEGAL-06, GATE-19, GATE-20, GATE-21, GATE-23. 게이트 3 대체 지표는 OQ-24
 - 열린 질문: OQ-22 선택지 (1)을 KRX Open API로 확인, OQ-21 매출 비교가 빠짐, OQ-23, OQ-24 신설
 - 키: `KRX_API_KEY` (서비스), `KIS_APP_KEY`, `KIS_APP_SECRET` (research 전용)
 - 명세 §9(데이터), §10.3(수익률), §14.1(웹) 수정 (Notion, 사용자) 후 `sync-spec`
