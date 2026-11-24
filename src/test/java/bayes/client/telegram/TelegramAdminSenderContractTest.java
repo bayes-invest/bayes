@@ -31,7 +31,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-// 응답은 Bot API 문서 형식의 합성본이다 (src/test/resources/telegram/send-message/README.md)
+// 성공과 400은 실제 녹화본, 403과 429는 Bot API 문서 형식의 합성본이다 (src/test/resources/telegram/send-message/README.md)
 class TelegramAdminSenderContractTest {
 
     private static final String BOT_TOKEN = "123456789:TESTTOKENNOTREAL_abc-DEF0123456789xyz";
@@ -98,7 +98,7 @@ class TelegramAdminSenderContractTest {
         @Test
         void 예외_없이_한_번_보낸다() {
             // given
-            응답한다(200, 응답("synthetic-ok.json"));
+            응답한다(200, 응답("ok.json"));
 
             // when & then
             assertThatCode(() -> sender.send(TEXT)).doesNotThrowAnyException();
@@ -108,7 +108,7 @@ class TelegramAdminSenderContractTest {
         @Test
         void 토큰은_경로에_chat_id와_본문은_JSON에_싣고_parse_mode를_보내지_않는다() {
             // given
-            응답한다(200, 응답("synthetic-ok.json"));
+            응답한다(200, 응답("ok.json"));
 
             // when
             sender.send(TEXT);
@@ -149,7 +149,7 @@ class TelegramAdminSenderContractTest {
         @Tag("REQ-BASE-19")
         void 응답이_400이면_응답_해석_실패다() {
             // given
-            응답한다(400, 응답("synthetic-400.json"));
+            응답한다(400, 응답("400.json"));
 
             // when & then
             결과가_같다(보내기_실패(), EXTERNAL_BAD_RESPONSE, false);
@@ -205,7 +205,7 @@ class TelegramAdminSenderContractTest {
             // given
             wireMock.stubFor(post(urlPathEqualTo(PATH)).willReturn(aResponse().withStatus(200)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(응답("synthetic-ok.json"))
+                    .withBody(응답("ok.json"))
                     .withFixedDelay((int) READ_TIMEOUT.multipliedBy(3).toMillis())));
 
             // when & then
@@ -222,7 +222,7 @@ class TelegramAdminSenderContractTest {
         @Test
         void 오류_응답의_예외_사슬에_토큰이_없다() {
             // given
-            응답한다(400, 응답("synthetic-400.json"));
+            응답한다(400, 응답("400.json"));
 
             // when & then
             assertThat(메시지_사슬(보내기_실패())).doesNotContain(BOT_TOKEN).doesNotContain("TESTTOKENNOTREAL");

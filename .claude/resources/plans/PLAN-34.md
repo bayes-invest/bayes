@@ -93,3 +93,4 @@
 - 리뷰 L2: `TelegramAdminAlert`에서 발송 실패 WARN을 먼저 남기고 `holdFor` 실패는 따로 WARN으로 남긴다. `tryAcquire`가 어떤 예외를 던져도 D3대로 그냥 보낸다
 - 보안 리뷰 M1, L1: `SecretMasking`의 봇 토큰 정규식을 호스트 위치에 의존하지 않게 바꿨다(게이트웨이 경로 접두, `%3A` 인코딩). `crtfc_key`는 대소문자를 무시한다
 - 보안 리뷰 L2(DART `status` 문자열 검증)는 DART client 쪽 일이라 별도 이슈로 넘긴다. L3(`maskHeaders` 호출 지점)은 KIS client 이슈에서 확인한다
+- 녹화 (2026-11-24): 관리자 봇을 만든 뒤 성공과 400 응답을 실제로 녹화해 합성본(`synthetic-ok.json`, `synthetic-400.json`)을 바꿨다. 403, 429는 합성본을 유지한다

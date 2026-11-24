@@ -1,1 +1,0 @@
-{"ok":true,"result":{"message_id":101,"from":{"id":100000001,"is_bot":true,"first_name":"Test Admin Bot","username":"test_admin_bot"},"chat":{"id":-1001234567890,"title":"Test Admin","type":"supergroup"},"date":1795500000,"text":"[ERROR] DART 인증 실패\nstatus=010"}}
