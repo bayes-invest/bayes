@@ -165,19 +165,19 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-37 | 관리자 알림(`AdminAlert`) 실패는 예외로 올리지 않고 WARN으로만 남긴다 | 명세 §6.5 | 단위 | DONE |
 | REQ-BASE-38 | 같은 제목의 관리자 알림은 10분(설정값)에 한 번만 보낸다 | 명세 §6.5 | 단위 | DONE |
 | REQ-BASE-39 | 모듈 간 이벤트 record는 `bayes.domain.event`에 두고 식별자만 담는다 (ADR-0003) | 명세 §7.2 | 아키텍처 | TODO |
-| REQ-BASE-40 | 이벤트는 `@Async` + `@TransactionalEventListener(AFTER_COMMIT)`으로 받는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
-| REQ-BASE-41 | 이벤트 발행은 트랜잭션 안에서 한다. `fallbackExecution`을 켜지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
-| REQ-BASE-42 | 리스너는 멱등이다. 서비스가 처리 단계를 확인해 이미 지난 단계면 아무것도 하지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | TODO |
-| REQ-BASE-43 | 같은 공시의 동시 처리는 `Disclosure`의 `@Version` 낙관적 잠금으로 막는다 | 명세 §7.2 | 통합 | TODO |
+| REQ-BASE-40 | 이벤트는 `@Async` + `@TransactionalEventListener(AFTER_COMMIT)`으로 받는다 (ADR-0003) | 명세 §7.2 | 통합 | DONE |
+| REQ-BASE-41 | 이벤트 발행은 트랜잭션 안에서 한다. `fallbackExecution`을 켜지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | DONE |
+| REQ-BASE-42 | 리스너는 멱등이다. 서비스가 처리 단계를 확인해 이미 지난 단계면 아무것도 하지 않는다 (ADR-0003) | 명세 §7.2 | 통합 | DONE |
+| REQ-BASE-43 | 같은 공시의 동시 처리는 `Disclosure`의 `@Version` 낙관적 잠금으로 막는다 | 명세 §7.2 | 통합 | DONE |
 | REQ-BASE-44 | 외부 호출(DART, KRX, LLM, 텔레그램)은 DB 트랜잭션 밖에서 하고 결과만 짧은 트랜잭션으로 저장한다 | 명세 §7.2 | 통합 | DONE |
 | REQ-BASE-45 | 처리 단계는 COLLECTED, CLASSIFIED, SUMMARIZED, COMPLETED, FAILED, BACKFILLED | 명세 §7.3 | 단위 | DONE |
-| REQ-BASE-46 | 처리 단계의 허용 전이는 enum이 가지고, 허용되지 않은 전이는 `ILLEGAL_STATE_TRANSITION` | 명세 §7.3 | 단위 | TODO |
+| REQ-BASE-46 | 처리 단계의 허용 전이는 enum이 가지고, 허용되지 않은 전이는 `ILLEGAL_STATE_TRANSITION` | 명세 §7.3 | 단위 | DONE |
 | REQ-BASE-47 | 복구 스케줄러는 5분마다 정체된 COLLECTED, CLASSIFIED, SUMMARIZED 건을 단계에 맞는 이벤트로 재발행한다 (OQ-12) | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
 | REQ-BASE-48 | 재시도가 3회를 넘으면 FAILED로 바꾸고 관리자 알림 | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
-| REQ-BASE-49 | BACKFILLED 공시는 복구 스케줄러와 요약, 발송 경로의 대상이 아니다 | 명세 §7.3 | 통합 | TODO |
+| REQ-BASE-49 | BACKFILLED 공시는 복구 스케줄러와 요약, 발송 경로의 대상이 아니다 | 명세 §7.3 | 통합 | WIP |
 | REQ-BASE-50 | 배포 없이 바꿀 값은 설정, 바뀌면 코드와 테스트도 바뀌는 명세 기준값은 `static final` 상수 | 명세 §7.1 | 수동 | TODO |
 | REQ-BASE-51 | JSON 구조 로그에 traceId, rceptNo, module, event를 남긴다 | 명세 §7.4 | 통합 | TODO |
-| REQ-BASE-52 | MDC를 비동기 실행기로 전달한다(`MdcTaskDecorator`) | 명세 §7.4 | 통합 | TODO |
+| REQ-BASE-52 | MDC를 비동기 실행기로 전달한다(`MdcTaskDecorator`) | 명세 §7.4 | 통합 | DONE |
 | REQ-BASE-53 | 로깅 인터셉터 하나가 DART `crtfc_key`(쿼리), 텔레그램 토큰(URL 경로), KRX 인증키(요청 헤더 `AUTH_KEY`. 쿼리 `AUTH_KEY`로 보내도 인식되므로 둘 다 가린다, #41)를 가린다. KIS 헤더(`appkey`, `appsecret`) 마스킹은 KIS를 서비스에서 쓰지 않아 뺐다 (ADR-0008, #44) | 명세 §7.4, ADR-0008 | 단위 | DONE |
 | REQ-BASE-54 | 금액, 비율, 가격, 사용자에게 보이는 값은 `BigDecimal`, 통계 연산은 `double` | 명세 §7.1 | 수동 | TODO |
 
@@ -209,7 +209,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-22 | DART status 800이면 5분 후 다시 시도한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-23 | 그 밖의 오류는 client 백오프 3회 후에도 실패하면 그 회차를 포기한다 | 명세 §8.3 | 단위 | DONE |
 | REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[첨부추가]`, `[변경등록]`, `[연장결정]`, `[발행조건확정]`, `[정정명령부과]`, `[정정제출요구]`로 시작하면 `is_correction = true` (개발가이드 접두 표기, PLAN-25 D7) | 명세 §8.4 | 단위 | DONE |
-| REQ-COL-25 | 정정 공시는 같은 회사, 같은 유형의 원 공시를 찾아 `original_rcept_no`로 잇는다. 못 찾으면 일반 공시처럼 분류만 한다 | 명세 §8.4 | 저장소 | TODO |
+| REQ-COL-25 | 정정 공시는 같은 회사, 같은 유형의 원 공시를 찾아 `original_rcept_no`로 잇는다. 못 찾으면 일반 공시처럼 분류만 한다 | 명세 §8.4 | 저장소 | DONE |
 | REQ-COL-26 | 종목 마스터의 corp_code, stock_code, 회사명은 OpenDART `corpCode.xml`에서 가져온다 | 명세 §8.5 | 계약 | TODO |
 | REQ-COL-27 | 종목 마스터의 시장 구분과 상장주식수는 공식 출처에서 가져온다 (PRE-06) | 명세 §8.5 | 계약 | DONE |
 | REQ-COL-28 | `stockMasterJob`은 평일 06:30에 종목 마스터를 upsert한다 | 명세 §8.5, §10.5 | 배치 | TODO |
@@ -226,16 +226,16 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-CLS-01 | 1차 유형은 `report_nm` 정규식으로 정하고, 정규식과 `is_important`의 유일한 출처는 `disclosure_type` 테이블이다 | 명세 §10.1 | 저장소 | TODO |
+| REQ-CLS-01 | 1차 유형은 `report_nm` 정규식으로 정하고, 정규식과 `is_important`의 유일한 출처는 `disclosure_type` 테이블이다. 정규식은 공백을 지운 제목에 `find`로 맞추고, 둘 이상 맞거나 아무것도 안 맞으면 OTHER | 명세 §10.1 | 저장소 | DONE |
 | REQ-CLS-02 | MVP 유형은 7종이다: RIGHTS_ISSUE, CB_ISSUE, BUYBACK, STOCK_CANCEL, BONUS_ISSUE, SUPPLY_CONTRACT, MAJOR_STAKE | 명세 §11, 충돌 결정 | 골든 | TODO |
-| REQ-CLS-03 | RIGHTS_ISSUE: `report_nm`에 "유상증자결정", 상세는 주요사항보고서 API(유상증자 결정) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-03 | RIGHTS_ISSUE: `report_nm`에 "유상증자결정"(자회사, 종속회사의 주요경영사항과 유무상증자결정은 OTHER, PLAN-48 D3, D4), 상세는 주요사항보고서 API(유상증자 결정) | 명세 §11 | 골든 | TODO |
 | REQ-CLS-04 | CB_ISSUE: "전환사채권발행결정", 상세는 주요사항보고서 API(전환사채권 발행결정) | 명세 §11 | 골든 | TODO |
 | REQ-CLS-05 | BUYBACK: "자기주식취득결정" 또는 "자기주식취득신탁계약체결결정", 상세는 주요사항보고서 API | 명세 §11 | 골든 | TODO |
-| REQ-CLS-06 | STOCK_CANCEL: "주식소각결정", 상세는 원문 파싱 (PRE-04) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-07 | BONUS_ISSUE: "무상증자결정", 상세는 주요사항보고서 API(무상증자 결정) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-08 | SUPPLY_CONTRACT: "단일판매ㆍ공급계약체결"(해지 제외), 상세는 원문 파싱 (PRE-04) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-09 | MAJOR_STAKE: "주식등의대량보유상황보고서", 상세는 지분공시 API(대량보유 상황보고) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-10 | `disclosure_type`에 OTHER 행을 둔다 | 명세 §11 | 저장소 | TODO |
+| REQ-CLS-06 | STOCK_CANCEL: "주식소각결정"(자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 원문 파싱 (PRE-04) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-07 | BONUS_ISSUE: "무상증자결정"(유무상증자결정은 OTHER, PLAN-48 D4), 상세는 주요사항보고서 API(무상증자 결정) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-08 | SUPPLY_CONTRACT: "단일판매ㆍ공급계약체결"(해지 제외, 자율공시 포함, 자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 원문 파싱 (PRE-04) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-09 | MAJOR_STAKE: "주식등의대량보유상황보고서"(일반, 약식 모두. 중요 공시가 아니다, PLAN-48 D1), 상세는 지분공시 API(대량보유 상황보고) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-10 | `disclosure_type`에 OTHER 행을 둔다 | 명세 §11 | 저장소 | DONE |
 | REQ-CLS-11 | 잠정실적 공시는 2단계로 미룬다 | 명세 §11, 충돌 결정 | 수동 | TODO |
 | REQ-CLS-12 | 유상증자: 증자방식에 "제3자배정"만 있으면 THIRD_PARTY | 명세 §11 | 단위 | TODO |
 | REQ-CLS-13 | 유상증자: "일반공모"만 있으면 PUBLIC | 명세 §11 | 단위 | TODO |
@@ -258,9 +258,9 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-CLS-30 | 파싱 실패, 필수 숫자 누락, MIXED는 `confidence = UNCERTAIN` | 명세 §11 | 단위 | TODO |
 | REQ-CLS-31 | UNCERTAIN 공시의 발송 메시지는 통계 블록을 생략하고 요약만 담는다 | 명세 §11 | 단위 | TODO |
 | REQ-CLS-32 | 파싱 실패는 UNCERTAIN으로 흡수해 이벤트 체인을 끊지 않는다 | 명세 §11 | 통합 | TODO |
-| REQ-CLS-33 | 상세 API 호출 실패는 예외로 올려 COLLECTED에 남기고 복구 경로를 탄다 | 명세 §11 | 통합 | TODO |
+| REQ-CLS-33 | 상세 API 호출 실패는 예외로 올려 COLLECTED에 남기고 복구 경로를 탄다. #48은 상세 호출 없이 1차 유형만으로 CLASSIFIED로 넘기므로, 상세 파서 이슈에서 전이를 상세 호출 뒤로 옮긴다 | 명세 §11 | 통합 | TODO |
 | REQ-CLS-34 | UNCERTAIN 건은 `classify_review` 뷰로 모은다 | 명세 §11 | 저장소 | TODO |
-| REQ-CLS-35 | 정정 공시는 분류하되 `DisclosureClassifiedEvent.notify = false` | 명세 §11 | 단위 | TODO |
+| REQ-CLS-35 | 정정 공시는 분류하되 `DisclosureClassifiedEvent.notifiable = false` (`notify`는 `Object.notify()`와 겹쳐 이름을 바꿨다, PLAN-48) | 명세 §11 | 단위 | DONE |
 | REQ-CLS-36 | 유형별 실제 공시 20건씩(총 140건) 골든셋에서 분류 정확도 95% 이상 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-37 | 분류 일정이 늦어지면 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE를 먼저 빼고 4종(유상증자, CB, 자사주, 공급계약)을 유지한다. 2026-11-14 적용: 4단계 상세 파서는 이 4종부터 구현한다. 구현 순서일 뿐이고 REQ-CLS-02의 7종, REQ-CLS-36과 REQ-SUM-15의 140건, 게이트 1 기준(1차 분류 7종 대상)은 그대로다 | 기획 §7, 명세 §2 | 수동 | TODO |
 | REQ-CLS-38 | 상세 API 엔드포인트와 필드명은 공식 문서 기반 매핑표(PRE-05)에 있는 것만 쓴다 | 명세 §11 | 계약 | TODO |
@@ -454,10 +454,10 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 |---|---|---|---|---|
 | REQ-DB-01 | PostgreSQL 16, Flyway. 마이그레이션은 `src/main/resources/db/migration/` (ADR-0002, ADR-0007) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-02 | 시각 컬럼은 `timestamptz`, 애플리케이션에서 KST로 바꾼다 | 명세 §16 | 저장소 | DONE |
-| REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 통계, V5 분류 뷰, V6 요약, V7 발송 | 명세 §16 | 수동 | TODO |
+| REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 분류(`disclosure_type`), V5 통계, V6 분류 뷰, V7 요약, V8 발송. 분류를 통계보다 먼저 만들어 한 칸씩 밀었다(PLAN-48) | 명세 §16 | 수동 | TODO |
 | REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | DONE |
 | REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스. corp_code는 DART `corpCode.xml` 매핑 이슈(REQ-COL-26) 전까지 NULL이다. 목록에서 빠진 종목은 지우지 않고 listed=false (PLAN-46 D1, D2) | 명세 §16 | 저장소 | DONE |
-| REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | TODO |
+| REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | DONE |
 | REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, corp_cls(char(1), 조회 시점 값, REQ-COL-36), report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |

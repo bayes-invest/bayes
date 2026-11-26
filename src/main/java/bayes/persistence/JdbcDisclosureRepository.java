@@ -1,20 +1,41 @@
 package bayes.persistence;
 
 import bayes.domain.disclosure.Disclosure;
+import bayes.domain.disclosure.DisclosureState;
+import bayes.domain.disclosure.DisclosureTitle;
+import bayes.domain.disclosure.DisclosureTypeCode;
+import bayes.domain.disclosure.ProcessingStage;
+import bayes.domain.disclosure.RawDisclosure;
+import bayes.domain.disclosure.port.DisclosureClassificationRepository;
 import bayes.domain.disclosure.port.DisclosureRepository;
+import bayes.domain.disclosure.port.DisclosureTypeAssignmentRepository;
 import bayes.persistence.sql.DisclosureSql;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.stereotype.Repository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 @Repository
 @RequiredArgsConstructor
-public class JdbcDisclosureRepository implements DisclosureRepository {
+public class JdbcDisclosureRepository
+        implements
+            DisclosureRepository,
+            DisclosureClassificationRepository,
+            DisclosureTypeAssignmentRepository {
+
+    private static final String BEFORE_FIRST_RCEPT_NO = "";
 
     private final NamedParameterJdbcTemplate jdbc;
 
@@ -40,5 +61,69 @@ public class JdbcDisclosureRepository implements DisclosureRepository {
 
     private static OffsetDateTime timestamptz(Instant instant) {
         return instant == null ? null : instant.atOffset(ZoneOffset.UTC);
+    }
+
+    @Override
+    public Optional<Disclosure> findByRceptNo(String rceptNo) {
+        return jdbc.query(DisclosureSql.SELECT_BY_RCEPT_NO, new MapSqlParameterSource("rceptNo", rceptNo),
+                (rs, rowNum) -> restore(rs)).stream().findFirst();
+    }
+
+    private static Disclosure restore(ResultSet rs) throws SQLException {
+        RawDisclosure row = new RawDisclosure(rs.getString("rcept_no"), rs.getString("corp_code"),
+                rs.getString("corp_name"), rs.getString("stock_code"), rs.getString("corp_cls"),
+                rs.getString("report_nm"), null, rs.getObject("rcept_dt", LocalDate.class), null);
+        String typeCode = rs.getString("type_code");
+        DisclosureState state = new DisclosureState(instant(rs, "first_seen_at"), rs.getBoolean("is_correction"),
+                rs.getString("original_rcept_no"), typeCode == null ? null : DisclosureTypeCode.valueOf(typeCode),
+                ProcessingStage.valueOf(rs.getString("processing_stage")), instant(rs, "stage_updated_at"),
+                rs.getInt("retry_count"), rs.getLong("version"));
+        return Disclosure.restore(row, state);
+    }
+
+    private static Instant instant(ResultSet rs, String column) throws SQLException {
+        OffsetDateTime value = rs.getObject(column, OffsetDateTime.class);
+        return value == null ? null : value.toInstant();
+    }
+
+    @Override
+    public boolean updateClassified(Disclosure disclosure) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("rceptNo", disclosure.getRceptNo())
+                .addValue("typeCode", disclosure.getTypeCode().name())
+                .addValue("originalRceptNo", disclosure.getOriginalRceptNo())
+                .addValue("processingStage", disclosure.getProcessingStage().name())
+                .addValue("stageUpdatedAt", timestamptz(disclosure.getStageUpdatedAt()))
+                .addValue("version", disclosure.getVersion());
+        return jdbc.update(DisclosureSql.UPDATE_CLASSIFIED, params) == 1;
+    }
+
+    @Override
+    public Optional<String> findOriginalRceptNo(String corpCode, DisclosureTypeCode type, String beforeRceptNo) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("corpCode", corpCode)
+                .addValue("typeCode", type.name())
+                .addValue("beforeRceptNo", beforeRceptNo);
+        return jdbc.queryForList(DisclosureSql.SELECT_ORIGINAL_RCEPT_NO, params, String.class).stream().findFirst();
+    }
+
+    @Override
+    public List<DisclosureTitle> findTitlesAfter(String afterRceptNo, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource()
+                .addValue("afterRceptNo", afterRceptNo == null ? BEFORE_FIRST_RCEPT_NO : afterRceptNo)
+                .addValue("limit", limit);
+        return jdbc.query(DisclosureSql.SELECT_TITLES_AFTER, params,
+                (rs, rowNum) -> new DisclosureTitle(rs.getString("rcept_no"), rs.getString("report_nm")));
+    }
+
+    @Override
+    public int assignTypes(Map<String, DisclosureTypeCode> rceptNoToType) {
+        if (rceptNoToType.isEmpty()) {
+            return 0;
+        }
+        SqlParameterSource[] batch = rceptNoToType.entrySet()
+                .stream()
+                .map(entry -> new MapSqlParameterSource().addValue("rceptNo", entry.getKey())
+                        .addValue("typeCode", entry.getValue().name()))
+                .toArray(SqlParameterSource[]::new);
+        return Arrays.stream(jdbc.batchUpdate(DisclosureSql.ASSIGN_TYPE, batch)).sum();
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
 
-@SpringBootApplication(scanBasePackages = {"bayes.app.server", "bayes.module.collector"})
+@SpringBootApplication(scanBasePackages = {"bayes.app.server", "bayes.module.collector", "bayes.module.classifier"})
 @Import({PersistenceConfiguration.class, DartClientConfiguration.class, TelegramClientConfiguration.class,
         LoggingAdminAlert.class})
 public class ServerApplication {

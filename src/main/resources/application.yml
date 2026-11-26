@@ -74,6 +74,10 @@ price-load:
   daily-window: 5
   write-chunk-size: 1000
 
+# 공시 유형 배치가 한 번에 읽고 쓸 공시 수 (REQ-STAT-31)
+classify-batch:
+  chunk-size: 1000
+
 # 관리자 알림 구현. telegram(기본) 또는 logging(로컬, 통합 테스트)
 bayes:
   admin-alert:
