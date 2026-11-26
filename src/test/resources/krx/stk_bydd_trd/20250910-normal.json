@@ -1,0 +1,21 @@
+{
+  "OutBlock_1": [
+    {
+      "BAS_DD": "20250910",
+      "ISU_CD": "005930",
+      "ISU_NM": "삼성전자",
+      "MKT_NM": "KOSPI",
+      "SECT_TP_NM": "",
+      "TDD_CLSPRC": "72600",
+      "CMPPREVDD_PRC": "1100",
+      "FLUC_RT": "1.54",
+      "TDD_OPNPRC": "71800",
+      "TDD_HGPRC": "72800",
+      "TDD_LWPRC": "71600",
+      "ACC_TRDVOL": "21928565",
+      "ACC_TRDVAL": "1589672409520",
+      "MKTCAP": "429765713137200",
+      "LIST_SHRS": "5919637922"
+    }
+  ]
+}

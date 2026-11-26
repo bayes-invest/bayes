@@ -88,12 +88,12 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DATA-04 | 과거 공시 5년치와 일봉, 지수로 유형별 통계를 만든다 | 기획 §2, 명세 §8.6, §9 | 배치 | TODO |
 | REQ-DATA-05 | MVP 가격 출처는 KIS다. 상장폐지 종목의 시세를 받지 못하면 그 공시는 표본에서 빠진다(기록은 REQ-STAT-14) → REQ-DATA-12 (ADR-0008) | 명세 §9, 충돌 결정 | 배치 | 폐기 |
 | REQ-DATA-06 | KRX Open API 일별 데이터에 상장폐지 종목의 폐지 전 시세가 남는지 확인한다. 크롤링은 쓰지 않는다 (ADR-0008, #41). 결과(2026-11-24, #41): 남는다. 2021-01~2026-11 월 첫 거래일 스냅샷 71개에서, 나중에 사라진 종목 399개(유가 67, 코스닥 276, 코넥스 56)가 사라지기 전 날짜 응답에 있었다. 이화전기(024810)는 정리매매 마지막 날 2025-09-09까지 있고 다음 날 빠진다. 거래정지 중에는 행이 빠지지 않고 거래량 0, 전일대비 0으로 남는다(동원F&B 2025-07) | 명세 §9, 충돌 결정 | 게이트 | DONE |
-| REQ-DATA-07 | 거래일 캘린더는 코스피 지수 일봉이 존재하는 날짜로 만들고 과거 날짜에만 쓴다. 지수는 `idx/kospi_dd_trd`의 `IDX_NM` "코스피" 행, `idx/kosdaq_dd_trd`의 "코스닥" 행의 `CLSPRC_IDX`(그 밖에 `CMPPREVDD_IDX`, `FLUC_RT`, 시고저, 거래량, 시가총액). 2010-01-04부터 있고 비거래일은 빈 응답이다. 같은 이름의 "(외국주포함)" 행은 값이 비어 있어 쓰지 않는다 (#41) | 명세 §9 | 단위 | TODO |
-| REQ-DATA-08 | 상장주식수는 일봉에 넣지 않고 `stock_master`의 현재 값만 둔다 | 명세 §9 | 저장소 | TODO |
+| REQ-DATA-07 | 거래일 캘린더는 코스피 지수 일봉이 존재하는 날짜로 만들고 과거 날짜에만 쓴다. 지수는 `idx/kospi_dd_trd`의 `IDX_NM` "코스피" 행, `idx/kosdaq_dd_trd`의 "코스닥" 행의 `CLSPRC_IDX`(그 밖에 `CMPPREVDD_IDX`, `FLUC_RT`, 시고저, 거래량, 시가총액). 2010-01-04부터 있고 비거래일은 빈 응답이다. 같은 이름의 "(외국주포함)" 행은 값이 비어 있어 쓰지 않는다 (#41). 별도 테이블 없이 `market_index`의 코스피 행으로 조회한다(`TradingCalendar`, PLAN-46 D3) | 명세 §9 | 단위 | DONE |
+| REQ-DATA-08 | 상장주식수는 일봉에 넣지 않고 `stock_master`의 현재 값만 둔다 | 명세 §9 | 저장소 | DONE |
 | REQ-DATA-09 | 공개 화면과 메시지에는 표본 30건 이상의 집계 통계만 싣는다. 원시세(가격, 거래량)와 종목별, 날짜별 수익률은 싣지 않는다 (ADR-0008, OQ-23) | ADR-0008 | 수동 | TODO |
 | REQ-DATA-10 | 통계를 싣는 웹 화면과 채널 설명에 "KRX 통계정보" 출처를 표시한다 (KRX Open API 약관 제10조 ③) | ADR-0008 | 통합 | TODO |
-| REQ-DATA-11 | 가격, 지수, 시장 구분, 상장주식수의 서비스 출처는 KRX Open API다. 가격 출처는 도메인 포트 뒤에 둔다. 포트 `MarketDataSource`(domain.market), 구현 `KrxMarketDataSource`, 녹화 응답 계약 테스트 (#44). 앱 연결은 적재 배치 이슈에서 한다 | ADR-0008 | 계약 | DONE |
-| REQ-DATA-12 | 상장폐지 종목도 폐지 전 KRX 일별 데이터로 표본에 넣는다. 해당 기간 데이터가 없으면 그 공시는 표본에서 빠진다(기록은 REQ-STAT-14) | ADR-0008 | 배치 | TODO |
+| REQ-DATA-11 | 가격, 지수, 시장 구분, 상장주식수의 서비스 출처는 KRX Open API다. 가격 출처는 도메인 포트 뒤에 둔다. 포트 `MarketDataSource`(domain.market), 구현 `KrxMarketDataSource`, 녹화 응답 계약 테스트 (#44). 앱 연결은 적재 배치 이슈에서 한다. 배치 앱 연결(#46): `BatchApplication`이 `KrxClientConfiguration`을 import한다 | ADR-0008 | 계약 | DONE |
+| REQ-DATA-12 | 상장폐지 종목도 폐지 전 KRX 일별 데이터로 표본에 넣는다. 해당 기간 데이터가 없으면 그 공시는 표본에서 빠진다(기록은 REQ-STAT-14) | ADR-0008 | 배치 | DONE |
 | REQ-DATA-13 | KIS Open API는 서비스 출처로 쓰지 않고 `research/` 교차검증(내부 연구)에만 쓴다 | ADR-0008 | 수동 | TODO |
 
 ### ARCH 모듈 구조, 의존 방향, 패키지
@@ -211,7 +211,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-COL-24 | `report_nm`이 `[기재정정]`, `[첨부정정]`, `[첨부추가]`, `[변경등록]`, `[연장결정]`, `[발행조건확정]`, `[정정명령부과]`, `[정정제출요구]`로 시작하면 `is_correction = true` (개발가이드 접두 표기, PLAN-25 D7) | 명세 §8.4 | 단위 | DONE |
 | REQ-COL-25 | 정정 공시는 같은 회사, 같은 유형의 원 공시를 찾아 `original_rcept_no`로 잇는다. 못 찾으면 일반 공시처럼 분류만 한다 | 명세 §8.4 | 저장소 | TODO |
 | REQ-COL-26 | 종목 마스터의 corp_code, stock_code, 회사명은 OpenDART `corpCode.xml`에서 가져온다 | 명세 §8.5 | 계약 | TODO |
-| REQ-COL-27 | 종목 마스터의 시장 구분과 상장주식수는 공식 출처에서 가져온다 (PRE-06) | 명세 §8.5 | 계약 | TODO |
+| REQ-COL-27 | 종목 마스터의 시장 구분과 상장주식수는 공식 출처에서 가져온다 (PRE-06) | 명세 §8.5 | 계약 | DONE |
 | REQ-COL-28 | `stockMasterJob`은 평일 06:30에 종목 마스터를 upsert한다 | 명세 §8.5, §10.5 | 배치 | TODO |
 | REQ-COL-29 | 백필은 5년치 목록을 일자 단위 청크로 적재하고 `processing_stage = BACKFILLED`로 저장한다 | 명세 §8.6 | 배치 | DONE |
 | REQ-COL-30 | 백필 경로는 이벤트를 발행하지 않는다 | 명세 §5.2, §8.6 | 통합 | DONE |
@@ -294,15 +294,15 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-STAT-23 | 통계 조회는 Redis(키 `stat:{type}:{sub}:{market}`, TTL 24시간) → DB 순서 | 명세 §10.6 | 통합 | TODO |
 | REQ-STAT-24 | 시장별 표본이 30건 미만이면 ALL 통계로 대체하고 "전체 시장 기준"을 표시한다 | 명세 §10.6 | 단위 | TODO |
 | REQ-STAT-25 | typeStatJob은 집계 후 Redis 통계 캐시를 무효화한다 | 명세 §10.5 | 배치 | TODO |
-| REQ-STAT-26 | dailyPriceJob은 다음 평일 오전에 전 거래일분을 지수 → 전 종목 → 캘린더 순으로 적재한다. KRX Open API는 당일분을 그날 밤까지 주지 않는다(2026-11-24 22:41에 당일 빈 응답, 전 거래일분은 있음, #41). 제공 시각을 재서 실행 시각을 정하는 일은 KRX client 이슈에서 한다 (ADR-0008) | 명세 §10.5 | 배치 | TODO |
+| REQ-STAT-26 | dailyPriceJob은 다음 평일 오전에 전 거래일분을 지수 → 전 종목 → 캘린더 순으로 적재한다. KRX Open API는 당일분을 그날 밤까지 주지 않는다(2026-11-24 22:41에 당일 빈 응답, 전 거래일분은 있음, #41). 제공 시각을 재서 실행 시각을 정하는 일은 KRX client 이슈에서 한다 (ADR-0008). 캘린더는 지수 행이라(PLAN-46 D3) 지수는 먼저 조회하고 종목을 다 쓴 뒤 저장한다. 비거래일은 코스피 지수가 비어 종목 호출을 하지 않는다. 기준일을 끝으로 최근 평일 5개(설정값)를 다시 적재한다(PLAN-46 D5) | 명세 §10.5 | 배치 | TODO |
 | REQ-STAT-27 | 잡 순서는 dailyPriceJob → eventReturnJob → typeStatJob이고 앞 잡이 COMPLETED일 때만 다음 잡을 띄운다 | 명세 §10.5 | 배치 | TODO |
-| REQ-STAT-28 | 잡이 실패하면 관리자에게 잡 이름, 스텝, 예외 요약을 알린다 | 명세 §6.3, §10.5 | 배치 | TODO |
-| REQ-STAT-29 | 배치 쓰기는 upsert라 같은 기준일로 다시 돌려도 결과 행과 값이 같다 | 명세 §10.5 | 배치 | TODO |
-| REQ-STAT-30 | 배치 기준일은 `JobParameters`로 받는다 | 명세 §10.5 | 배치 | TODO |
+| REQ-STAT-28 | 잡이 실패하면 관리자에게 잡 이름, 스텝, 예외 요약을 알린다 | 명세 §6.3, §10.5 | 배치 | DONE |
+| REQ-STAT-29 | 배치 쓰기는 upsert라 같은 기준일로 다시 돌려도 결과 행과 값이 같다 | 명세 §10.5 | 배치 | DONE |
+| REQ-STAT-30 | 배치 기준일은 `JobParameters`로 받는다 | 명세 §10.5 | 배치 | DONE |
 | REQ-STAT-31 | 전 종목, 전 기간을 한 번에 메모리에 올리지 않는다(커서나 페이징 리더, 청크 크기는 설정값) | 명세 §10.5 | 수동 | TODO |
 | REQ-STAT-32 | KIS 호출은 client의 RateLimiter(한도는 설정값)로 제한한다 → REQ-STAT-38 (ADR-0008) | 명세 §9 | 계약 | 폐기 |
 | REQ-STAT-33 | KIS 접근 토큰은 Redis에 캐시하고 만료 전에 Redis 잠금으로 하나만 갱신한다. KIS를 서비스에 쓰지 않아 대상이 없다 (ADR-0008) | 명세 §9 | 통합 | 폐기 |
-| REQ-STAT-34 | 초기 가격 적재는 중단 지점부터 재시작할 수 있다 | 명세 §9 | 배치 | TODO |
+| REQ-STAT-34 | 초기 가격 적재는 중단 지점부터 재시작할 수 있다 | 명세 §9 | 배치 | DONE |
 | REQ-STAT-35 | 무상증자 권리락일에 −30% 이하 수익률 이상치가 없다 | 명세 §9 | 배치 | TODO |
 | REQ-STAT-36 | 같은 표본을 `research/`에서 독립 계산해 CAR 평균 차이 0.1%p 이내 | 기획 §10, 명세 §10 | 교차검증 | TODO |
 | REQ-STAT-37 | 일별 수익률은 KRX 일별매매정보의 `TDD_CLSPRC`(종가)와 `CMPPREVDD_PRC`(전일대비)로 `종가 / (종가 − 전일대비) − 1`. 확인(2026-11-24, #41): 2021년 유가, 코스닥 603,794행 모두 `FLUC_RT`가 `전일대비 / (종가 − 전일대비)`와 맞는다(허용 0.006%p). 분할, 유무상증자, 유상증자 권리락 표본에서 기준가는 이론 조정가를 호가단위로 맞춘 값이다(카카오 2021-04-15 5:1 분할 기준가 112,000원, 이론 111,600원. 씨에스윈드 2021-02-08 유무상증자 비율 1.9988, 대한항공 2021-01-25 유상증자 1.2897. 기업 행위는 DART 주요사항보고서로 확인). 기준가가 다시 정해지는 날과 정지 뒤 재상장일(정지를 거친 분할 포함)은 REQ-STAT-39 | ADR-0008 | 단위 | TODO |
@@ -456,14 +456,14 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-02 | 시각 컬럼은 `timestamptz`, 애플리케이션에서 KST로 바꾼다 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 통계, V5 분류 뷰, V6 요약, V7 발송 | 명세 §16 | 수동 | TODO |
 | REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | DONE |
-| REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스 | 명세 §16 | 저장소 | TODO |
+| REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스. corp_code는 DART `corpCode.xml` 매핑 이슈(REQ-COL-26) 전까지 NULL이다. 목록에서 빠진 종목은 지우지 않고 listed=false (PLAN-46 D1, D2) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | TODO |
 | REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, corp_cls(char(1), 조회 시점 값, REQ-COL-36), report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
-| REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, market(KOSPI, KOSDAQ. 그날 `MKT_NM`), close numeric(14,2), change numeric(14,2)(전일대비, 부호 포함), volume. 유가, 코스닥 일별매매정보만 적재한다(REQ-COL-07). 등락률은 change / (close − change)와 같아 두지 않고, 상장주식수는 REQ-DATA-08을 따른다 (ADR-0008, 사용자 결정 2026-11-24, #41) | 명세 §16 | 저장소 | TODO |
-| REQ-DB-11 | `daily_price`는 연 단위 파티션 + DEFAULT 파티션이고, 다음 해 파티션은 12월에 배치가 만든다 | 명세 §16 | 저장소 | TODO |
-| REQ-DB-12 | `market_index`: (index_code(KOSPI, KOSDAQ), trade_date) PK, close numeric(10,2) | 명세 §16 | 저장소 | TODO |
+| REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, market(KOSPI, KOSDAQ. 그날 `MKT_NM`), close numeric(14,2), change numeric(14,2)(전일대비, 부호 포함), volume. 유가, 코스닥 일별매매정보만 적재한다(REQ-COL-07). 등락률은 change / (close − change)와 같아 두지 않고, 상장주식수는 REQ-DATA-08을 따른다 (ADR-0008, 사용자 결정 2026-11-24, #41) | 명세 §16 | 저장소 | DONE |
+| REQ-DB-11 | `daily_price`는 연 단위 파티션 + DEFAULT 파티션이고, 다음 해 파티션은 12월에 배치가 만든다 | 명세 §16 | 저장소 | DONE |
+| REQ-DB-12 | `market_index`: (index_code(KOSPI, KOSDAQ), trade_date) PK, close numeric(10,2) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-13 | `event_return`: rcept_no PK FK, model(MARKET_MODEL, MARKET_ADJ), car_0_0, car_0_1, car_0_5, car_0_20, excluded_reason, complete | 명세 §16 | 저장소 | TODO |
 | REQ-DB-14 | `type_stat`: (type_code, sub_type 기본 '-', market(KOSPI, KOSDAQ, ALL), win(0, 1, 5, 20)) PK, mean_car, median_car, win_rate, std_car, t_stat, sample_n, period_from, period_to, visible | 명세 §16 | 저장소 | TODO |
 | REQ-DB-15 | `disclosure_summary`: rcept_no PK FK, source(AI, FALLBACK), headline varchar(60), reason varchar(120), model | 명세 §16 | 저장소 | TODO |

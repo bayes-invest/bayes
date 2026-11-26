@@ -2,6 +2,10 @@ package bayes.app.batch;
 
 import bayes.BayesIntegrationTest;
 import bayes.app.batch.backfill.BackfillJobConfig;
+import bayes.app.batch.master.StockMasterJobConfig;
+import bayes.app.batch.partition.PartitionJobConfig;
+import bayes.app.batch.price.PriceJobConfig;
+import bayes.domain.market.port.MarketDataSource;
 import bayes.module.collector.scheduler.CollectorPollScheduler;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -54,9 +58,19 @@ class BatchApplicationIntegrationTest {
 
     @Test
     @Tag("REQ-COL-29")
-    void BatchApplication에는_백필_잡이_등록된다() {
+    @Tag("REQ-DATA-11")
+    void BatchApplication에는_공시_백필과_가격_마스터_파티션_잡이_등록된다() {
         // when & then
-        assertThat(context.getBeansOfType(Job.class)).containsOnlyKeys(BackfillJobConfig.JOB_NAME);
+        assertThat(context.getBeansOfType(Job.class)).containsOnlyKeys(BackfillJobConfig.JOB_NAME,
+                PriceJobConfig.DAILY_JOB_NAME, PriceJobConfig.BACKFILL_JOB_NAME, StockMasterJobConfig.JOB_NAME,
+                PartitionJobConfig.JOB_NAME);
+    }
+
+    @Test
+    @Tag("REQ-DATA-11")
+    void BatchApplication에는_KRX_가격_출처가_하나_연결된다() {
+        // when & then
+        assertThat(context.getBeansOfType(MarketDataSource.class)).hasSize(1);
     }
 
     @Test

@@ -12,6 +12,8 @@ spring:
 client:
   dart:
     api-key: TESTKEYNOTREAL00000000000000000000000000
+  krx:
+    api-key: TESTKEYNOTREAL
 
 bayes:
   admin-alert:

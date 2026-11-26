@@ -22,6 +22,7 @@ import org.springframework.batch.core.job.parameters.InvalidJobParametersExcepti
 import org.springframework.batch.core.job.parameters.JobParameters;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -89,7 +90,7 @@ class BackfillJobIntegrationTest {
 
     BackfillJobIntegrationTest(
             JobOperator jobOperator,
-            Job backfillJob,
+            @Qualifier(BackfillJobConfig.JOB_NAME) Job backfillJob,
             DisclosureRepository repository,
             JdbcTemplate jdbc,
             Clock clock,
