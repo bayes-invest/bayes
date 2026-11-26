@@ -16,6 +16,7 @@ import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 
 import static bayes.common.error.ErrorCode.INVALID_INPUT;
 
@@ -56,6 +57,13 @@ public class Disclosure {
     @Column(name = "is_correction", nullable = false)
     private boolean correction;
 
+    @Column(name = "original_rcept_no", length = 14)
+    private String originalRceptNo;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "type_code", length = 32)
+    private DisclosureTypeCode typeCode;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "processing_stage", nullable = false, length = 16)
     private ProcessingStage processingStage;
@@ -65,6 +73,10 @@ public class Disclosure {
 
     @Column(name = "retry_count", nullable = false)
     private int retryCount;
+
+    @Version
+    @Column(name = "version", nullable = false)
+    private long version;
 
     @Builder(access = AccessLevel.PRIVATE)
     private Disclosure(
@@ -77,9 +89,12 @@ public class Disclosure {
             LocalDate rceptDt,
             Instant firstSeenAt,
             boolean correction,
+            String originalRceptNo,
+            DisclosureTypeCode typeCode,
             ProcessingStage processingStage,
             Instant stageUpdatedAt,
-            int retryCount) {
+            int retryCount,
+            long version) {
         this.rceptNo = rceptNo;
         this.corpCode = corpCode;
         this.stockCode = stockCode;
@@ -89,9 +104,12 @@ public class Disclosure {
         this.rceptDt = rceptDt;
         this.firstSeenAt = firstSeenAt;
         this.correction = correction;
+        this.originalRceptNo = originalRceptNo;
+        this.typeCode = typeCode;
         this.processingStage = processingStage;
         this.stageUpdatedAt = stageUpdatedAt;
         this.retryCount = retryCount;
+        this.version = version;
     }
 
     public static Disclosure collect(RawDisclosure row, Clock clock) {
@@ -102,6 +120,37 @@ public class Disclosure {
     /** 과거 목록에서 적재한 공시. 수집 시각이 없고 이벤트 대상이 아니다. */
     public static Disclosure backfill(RawDisclosure row, Clock clock) {
         return from(row, null, ProcessingStage.BACKFILLED, clock.instant());
+    }
+
+    /** 저장소에서 읽은 공시를 다시 만든다. 검증 없이 저장된 값을 그대로 옮긴다. */
+    public static Disclosure restore(RawDisclosure row, DisclosureState state) {
+        return Disclosure.builder()
+                .rceptNo(row.rceptNo())
+                .corpCode(row.corpCode())
+                .stockCode(row.stockCode())
+                .corpName(row.corpName())
+                .corpCls(row.corpCls())
+                .reportNm(row.reportNm())
+                .rceptDt(row.rceptDt())
+                .firstSeenAt(state.firstSeenAt())
+                .correction(state.correction())
+                .originalRceptNo(state.originalRceptNo())
+                .typeCode(state.typeCode())
+                .processingStage(state.processingStage())
+                .stageUpdatedAt(state.stageUpdatedAt())
+                .retryCount(state.retryCount())
+                .version(state.version())
+                .build();
+    }
+
+    public void classify(DisclosureTypeCode type, String originalRceptNo, Clock clock) {
+        if (type == null) {
+            throw new BayesException(INVALID_INPUT, "type_code");
+        }
+        this.processingStage = processingStage.transitionTo(ProcessingStage.CLASSIFIED);
+        this.typeCode = type;
+        this.originalRceptNo = originalRceptNo;
+        this.stageUpdatedAt = clock.instant();
     }
 
     private static Disclosure from(RawDisclosure row, Instant firstSeenAt, ProcessingStage stage, Instant now) {

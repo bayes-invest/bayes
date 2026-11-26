@@ -5,6 +5,10 @@ spring:
     url: jdbc:postgresql://localhost:5432/replaced-by-testcontainers
     username: replaced
     password: replaced
+    # 테스트 컨텍스트는 @Import 조합마다 따로 캐시되어 각자 풀을 가진다. Postgres 기본 연결 한도(100)를 넘지 않게 줄인다
+    hikari:
+      maximum-pool-size: 4
+      minimum-idle: 1
   data:
     redis:
       host: localhost
