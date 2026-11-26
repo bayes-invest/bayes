@@ -78,6 +78,12 @@ price-load:
 classify-batch:
   chunk-size: 1000
 
+# 통계 배치 (PLAN-50). chunk-size는 한 번에 읽고 쓸 공시 수(REQ-STAT-31). 접수일이 기준일에서
+# d0-recheck-days 안인 공시는 D0를 다시 계산한다(늦게 채워진 거래일 달력 반영)
+stats-batch:
+  chunk-size: 1000
+  d0-recheck-days: 45
+
 # 관리자 알림 구현. telegram(기본) 또는 logging(로컬, 통합 테스트)
 bayes:
   admin-alert:
