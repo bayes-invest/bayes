@@ -28,12 +28,20 @@ public class JdbcStockMasterRepository implements StockMasterRepository {
         if (stocks.isEmpty()) {
             throw new BayesException(INVALID_INPUT, "empty listed stocks");
         }
+        upsertListed(stocks);
+        List<String> codes = stocks.stream().map(ListedStock::stockCode).toList();
+        jdbc.update(MarketSql.MARK_UNLISTED, new MapSqlParameterSource("stockCodes", codes));
+    }
+
+    @Override
+    public void upsertListed(List<ListedStock> stocks) {
+        if (stocks.isEmpty()) {
+            return;
+        }
         SqlParameterSource[] batch = stocks.stream()
                 .map(JdbcStockMasterRepository::parametersOf)
                 .toArray(SqlParameterSource[]::new);
         jdbc.batchUpdate(MarketSql.UPSERT_STOCK_MASTER, batch);
-        List<String> codes = stocks.stream().map(ListedStock::stockCode).toList();
-        jdbc.update(MarketSql.MARK_UNLISTED, new MapSqlParameterSource("stockCodes", codes));
     }
 
     private static SqlParameterSource parametersOf(ListedStock stock) {

@@ -17,6 +17,8 @@ import java.time.Clock;
 
 // 실행: --spring.batch.job.enabled=true --spring.batch.job.name=stockMasterJob date={전 평일}
 //       평일 06:30 (REQ-COL-28). 당일 종목기본정보는 그날 밤까지 비어 있어 전 평일을 기준일로 준다
+//       전 평일 전용이다. 오래된 date로 돌리면 마스터의 상장 여부가 그날 기준으로 되돌아간다(그 뒤 상장 종목은 listed=false,
+//       그 뒤 폐지 종목은 listed=true). 같은 date로 다시 돌리려면 run={아무 값}을 더 준다
 @Configuration(proxyBeanMethods = false)
 public class StockMasterJobConfig {
 

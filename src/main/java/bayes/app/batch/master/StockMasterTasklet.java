@@ -65,7 +65,14 @@ public class StockMasterTasklet implements Tasklet {
             }
         }
 
-        repository.replaceListed(stocks);
+        // 건너뛴 행은 응답에 있던 종목이라 목록에 없다고 폐지로 볼 수 없다. 그때는 폐지 표시 없이 갱신만 한다 (PLAN-46 리뷰 L2)
+        if (skipped > 0) {
+            repository.upsertListed(stocks);
+            context.putString(BatchJobAlertListener.WARNING_KEY,
+                    "skipped rows date=" + date + ", delisting not marked");
+        } else {
+            repository.replaceListed(stocks);
+        }
         context.putInt(BatchJobAlertListener.SKIPPED_KEY, skipped);
         log.info("stock master date={} listed={} skipped={}", date, stocks.size(), skipped);
         return RepeatStatus.FINISHED;

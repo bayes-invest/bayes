@@ -11,4 +11,7 @@ public interface StockMasterRepository {
      * 종목이 폐지로 바뀌므로).
      */
     void replaceListed(List<ListedStock> stocks);
+
+    /** 목록의 종목만 listed=true로 upsert한다. 목록에 없는 종목은 건드리지 않는다. 빈 목록이면 아무것도 하지 않는다. */
+    void upsertListed(List<ListedStock> stocks);
 }

@@ -257,6 +257,65 @@ class DailyPriceJobIntegrationTest {
         }
     }
 
+    @Nested
+    @DisplayName("코스피 지수는 있는데 그날 자료가 다 오지 않았으면")
+    @Tag("REQ-DATA-07")
+    class Incomplete {
+
+        @Test
+        void 코스닥_종목이_비면_받은_시세만_쓰고_캘린더에_올리지_않은_채_경고한다() throws Exception {
+            // given: 코스닥 일별매매정보만 아직 빈 응답
+            KrxStub.응답(KOSDAQ_DAILY, BAS_DD, KrxStub.json("{\"OutBlock_1\":[]}"));
+
+            // when
+            JobExecution execution = 실행한다();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(execution.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+                s.assertThat(시세()).extracting(row -> row.get("stock_code")).containsExactly("005930", "095570");
+                s.assertThat(지수()).as("거래일로 보이지 않는다").isEmpty();
+                s.assertThat(probes.alerts)
+                        .singleElement()
+                        .satisfies(
+                                alert -> assertThat(alert).startsWith("WARN ").contains("incomplete date=2025-01-02"));
+            });
+        }
+
+        @Test
+        void 코스닥_지수가_비면_캘린더에_올리지_않은_채_경고한다() throws Exception {
+            // given
+            KrxStub.응답(KOSDAQ_INDEX, BAS_DD, KrxStub.json("{\"OutBlock_1\":[]}"));
+
+            // when
+            JobExecution execution = 실행한다();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(execution.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+                s.assertThat(지수()).isEmpty();
+                s.assertThat(probes.alerts)
+                        .singleElement()
+                        .satisfies(
+                                alert -> assertThat(alert).startsWith("WARN ").contains("incomplete date=2025-01-02"));
+            });
+        }
+
+        @Test
+        void 다음_실행에_자료가_다_오면_캘린더에_올린다() throws Exception {
+            // given
+            KrxStub.응답(KOSDAQ_DAILY, BAS_DD, KrxStub.json("{\"OutBlock_1\":[]}"));
+            실행한다();
+            KrxStub.녹화(KOSDAQ_DAILY, BAS_DD, "ksq_bydd_trd/20250102-normal.json");
+
+            // when
+            실행한다();
+
+            // then
+            assertThat(지수()).extracting(row -> row.get("index_code")).containsExactly("KOSDAQ", "KOSPI");
+        }
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     static class Probes {
 

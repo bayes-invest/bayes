@@ -83,7 +83,8 @@ public class PriceLoadTasklet implements Tasklet, StepExecutionListener {
     }
 
     // 지수 → 전 종목 → 캘린더 순서다. 캘린더는 지수 행이라(PLAN-46 D3) 지수는 종목을 다 쓴 뒤에 쓴다.
-    // 그래야 거래일로 보이는 날에는 그날 종목 시세가 이미 있다. 비거래일이면 코스피 지수가 비어 종목 호출을 하지 않는다
+    // 비거래일이면 코스피 지수가 비어 종목 호출을 하지 않는다. 코스닥 지수나 한 시장의 종목이 비면(제공 시각 차이 등)
+    // 캘린더에 올리지 않고 경고한다. 거래일로 보이는 날에는 두 지수와 두 시장 시세가 모두 있다 (PLAN-46 리뷰 L1)
     private void load(LocalDate date, ExecutionContext context) {
         Optional<IndexQuote> kospi = source.fetchIndex(date, Market.KOSPI);
         if (kospi.isEmpty()) {
@@ -93,6 +94,7 @@ public class PriceLoadTasklet implements Tasklet, StepExecutionListener {
         Optional<IndexQuote> kosdaq = source.fetchIndex(date, Market.KOSDAQ);
 
         int written = 0;
+        boolean complete = kosdaq.isPresent();
         for (Market market : MARKETS) {
             FetchResult<DailyQuote> result = source.fetchDailyQuotes(date, market);
             List<DailyQuote> valid = new ArrayList<>(result.rows().size());
@@ -107,13 +109,17 @@ public class PriceLoadTasklet implements Tasklet, StepExecutionListener {
             write(valid);
             written += valid.size();
             addSkipped(context, skipped);
+            complete &= !valid.isEmpty();
         }
 
-        List<IndexQuote> index = new ArrayList<>(2);
-        index.add(kospi.get());
-        kosdaq.ifPresent(index::add);
-        indexes.upsertAll(index);
-        log.info("price load date={} rows={} indexes={}", date, written, index.size());
+        if (!complete) {
+            context.putString(BatchJobAlertListener.WARNING_KEY,
+                    "incomplete date=" + date + " (kosdaq index or market rows empty), calendar not written");
+            log.warn("price load incomplete date={} rows={} kosdaqIndex={}", date, written, kosdaq.isPresent());
+            return;
+        }
+        indexes.upsertAll(List.of(kospi.get(), kosdaq.get()));
+        log.info("price load date={} rows={}", date, written);
     }
 
     private void write(List<DailyQuote> quotes) {

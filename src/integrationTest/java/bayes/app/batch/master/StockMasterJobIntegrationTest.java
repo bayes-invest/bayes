@@ -189,6 +189,39 @@ class StockMasterJobIntegrationTest {
         }
     }
 
+    @Nested
+    @DisplayName("형식이 틀려 건너뛴 행이 있으면")
+    @Tag("REQ-DATA-12")
+    class SkippedRows {
+
+        @Test
+        void 받은_종목만_갱신하고_목록에_없는_종목을_폐지로_바꾸지_않은_채_경고한다() throws Exception {
+            // given: 녹화 응답의 060310 상장주식수만 숫자가 아닌 값으로 바꾼 합성 응답
+            jdbc.update("""
+                    INSERT INTO stock_master (stock_code, name, market, listed, listed_shares)
+                    VALUES ('060310', '3S', 'KOSDAQ', true, 53059040)
+                    """);
+            KrxStub.응답(KOSDAQ_BASE_INFO, BAS_DD, KrxStub.json(KrxStub.read("ksq_isu_base_info/20250102.json")
+                    .replace("\"LIST_SHRS\": \"53059040\"", "\"LIST_SHRS\": \"-\"")));
+
+            // when
+            JobExecution execution = 실행한다();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(execution.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+                s.assertThat(마스터())
+                        .extracting(row -> row.get("stock_code"), row -> row.get("listed"))
+                        .containsExactly(tuple("005930", true), tuple("024810", true), tuple("060310", true),
+                                tuple("095570", true));
+                s.assertThat(probes.alerts)
+                        .hasSize(2)
+                        .anySatisfy(alert -> assertThat(alert).startsWith("WARN ").contains("skipped=1"))
+                        .anySatisfy(alert -> assertThat(alert).startsWith("WARN ").contains("delisting not marked"));
+            });
+        }
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     static class Probes {
 

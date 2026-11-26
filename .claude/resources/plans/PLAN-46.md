@@ -90,3 +90,7 @@
 - 녹화 응답 추가: `src/test/resources/krx/`에 코스닥 20250102 일별매매정보와 종목기본정보, 2025-09-09/10 유가 시세와 지수. `krx_probe.py record`로 받았다(KRX 호출 8건)
 - 기존 테스트 조정: `BackfillJobIntegrationTest`(#39) `Job` 주입에 `@Qualifier`(잡이 5개라 타입만으로 고를 수 없다), `JdbcDisclosureRepositoryIntegrationTest`(#25)의 마이그레이션 이력 검사를 `containsExactly` → `startsWith`(V3 추가), `BatchApplicationIntegrationTest`(#39)의 잡 목록을 5개로
 - 거래일 캘린더(`TradingCalendar`)는 저장소 테스트까지다. 쓰는 곳은 통계 이슈다
+- 리뷰 반영(2026-11-26, logic L1): `PriceLoadTasklet` - 코스닥 지수나 한 시장 종목이 비면 받은 시세만 쓰고 지수(캘린더)는 쓰지 않은 채 경고한다. 거래일로 보이는 날에는 두 지수와 두 시장 시세가 모두 있다. 다음 실행(D5 재적재)이 다시 채운다
+- 리뷰 반영(logic L2): `StockMasterTasklet` - 형식 오류로 건너뛴 행이 있으면 폐지 표시 없이 갱신만 하고 경고한다(`StockMasterRepository.upsertListed` 추가). 건너뛴 행은 응답에 있던 종목이라 폐지로 볼 수 없다
+- 리뷰 반영(logic L3): `StockMasterJobConfig` 실행 주석에 전 평일 전용과 오래된 date의 영향을 적었다
+- 리뷰 참고(security, 반영 안 함): 파티션 잡 year 상한 없음. 9999는 DB 오류로 실패하고 실패 알림이 간다

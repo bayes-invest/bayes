@@ -94,4 +94,17 @@ class JdbcStockMasterRepositoryIntegrationTest {
                 .isEqualTo(INVALID_INPUT);
         assertThat(마스터()).containsExactly("005930 삼성전자 KOSPI true 1");
     }
+
+    @Test
+    void 폐지_표시_없는_갱신은_목록에_없는_종목을_건드리지_않는다() {
+        // given
+        repository.replaceListed(List.of(종목("005930", "삼성전자", Market.KOSPI, 1L),
+                종목("024810", "이화전기", Market.KOSDAQ, 2L)));
+
+        // when
+        repository.upsertListed(List.of(종목("005930", "삼성전자", Market.KOSPI, 3L)));
+
+        // then
+        assertThat(마스터()).containsExactly("005930 삼성전자 KOSPI true 3", "024810 이화전기 KOSDAQ true 2");
+    }
 }
