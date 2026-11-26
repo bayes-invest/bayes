@@ -4,6 +4,8 @@ import bayes.BayesIntegrationTest;
 import bayes.StoppedPollingConfig;
 import bayes.app.server.ServerApplication;
 import bayes.domain.disclosure.Disclosure;
+import bayes.domain.disclosure.DisclosureTitle;
+import bayes.domain.disclosure.DisclosureTypeCode;
 import bayes.domain.disclosure.ProcessingStage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,11 +23,15 @@ import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import static bayes.domain.fixture.RawDisclosureFixture.보고서명;
 import static bayes.domain.fixture.RawDisclosureFixture.시장구분;
+import static bayes.domain.fixture.RawDisclosureFixture.회사_공시;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
@@ -221,6 +227,188 @@ class JdbcDisclosureRepositoryIntegrationTest {
 
             // when & then
             assertThat(jdbc.queryForMap("SELECT corp_cls FROM disclosure").get("corp_cls")).isNull();
+        }
+    }
+
+    private static final String CORP = "00126380";
+    private static final String OTHER_CORP = "00164779";
+
+    private void 수집해_저장한다(String rceptNo, String corpCode, String reportNm) {
+        repository.insertIfAbsent(Disclosure.collect(회사_공시(rceptNo, corpCode, reportNm), clock));
+    }
+
+    private void 유형을_넣는다(String rceptNo, DisclosureTypeCode type) {
+        jdbc.update("UPDATE disclosure SET type_code = ? WHERE rcept_no = ?", type.name(), rceptNo);
+    }
+
+    @Nested
+    @DisplayName("분류 결과를 저장할 때")
+    @Tag("REQ-BASE-43")
+    class UpdateClassified {
+
+        @Test
+        void 읽은_버전이면_저장하고_버전을_올린다() {
+            // given
+            수집해_저장한다("20261113000001", CORP, "주요사항보고서(유상증자결정)");
+            Disclosure disclosure = repository.findByRceptNo("20261113000001").orElseThrow();
+            disclosure.classify(DisclosureTypeCode.RIGHTS_ISSUE, null, clock);
+
+            // when
+            boolean updated = repository.updateClassified(disclosure);
+
+            // then
+            Disclosure saved = repository.findByRceptNo("20261113000001").orElseThrow();
+            assertSoftly(s -> {
+                s.assertThat(updated).isTrue();
+                s.assertThat(saved.getProcessingStage()).isEqualTo(ProcessingStage.CLASSIFIED);
+                s.assertThat(saved.getTypeCode()).isEqualTo(DisclosureTypeCode.RIGHTS_ISSUE);
+                s.assertThat(saved.getStageUpdatedAt()).isEqualTo(SEEN_AT);
+                s.assertThat(saved.getVersion()).isEqualTo(disclosure.getVersion() + 1);
+            });
+        }
+
+        @Test
+        void 읽은_뒤_버전이_바뀌었으면_저장하지_않고_false다() {
+            // given
+            수집해_저장한다("20261113000001", CORP, "주요사항보고서(유상증자결정)");
+            Disclosure disclosure = repository.findByRceptNo("20261113000001").orElseThrow();
+            jdbc.update("UPDATE disclosure SET version = version + 1 WHERE rcept_no = '20261113000001'");
+            disclosure.classify(DisclosureTypeCode.RIGHTS_ISSUE, null, clock);
+
+            // when
+            boolean updated = repository.updateClassified(disclosure);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(updated).isFalse();
+                s.assertThat(repository.findByRceptNo("20261113000001").orElseThrow().getProcessingStage())
+                        .isEqualTo(ProcessingStage.COLLECTED);
+            });
+        }
+
+        @Test
+        void 저장된_필드를_그대로_다시_읽는다() {
+            // given
+            수집해_저장한다("20261113000001", CORP, "[기재정정]주요사항보고서(유상증자결정)");
+
+            // when
+            Disclosure found = repository.findByRceptNo("20261113000001").orElseThrow();
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(found.getCorpCode()).isEqualTo(CORP);
+                s.assertThat(found.getReportNm()).isEqualTo("[기재정정]주요사항보고서(유상증자결정)");
+                s.assertThat(found.isCorrection()).isTrue();
+                s.assertThat(found.getFirstSeenAt()).isEqualTo(SEEN_AT);
+                s.assertThat(found.getProcessingStage()).isEqualTo(ProcessingStage.COLLECTED);
+                s.assertThat(found.getTypeCode()).isNull();
+                s.assertThat(found.getVersion()).isZero();
+            });
+        }
+
+        @Test
+        void 없는_접수번호는_빈_값이다() {
+            // when & then
+            assertThat(repository.findByRceptNo("20261113999999")).isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("정정 공시의 원 공시를 찾을 때")
+    @Tag("REQ-COL-25")
+    class OriginalRceptNo {
+
+        @Test
+        void 같은_회사_같은_유형_정정_아님_중_앞선_가장_늦은_접수번호다() {
+            // given
+            수집해_저장한다("20261101000001", CORP, "주요사항보고서(유상증자결정)");
+            수집해_저장한다("20261105000001", CORP, "주요사항보고서(유상증자결정)");
+            수집해_저장한다("20261106000001", CORP, "[기재정정]주요사항보고서(유상증자결정)");
+            수집해_저장한다("20261107000001", OTHER_CORP, "주요사항보고서(유상증자결정)");
+            수집해_저장한다("20261108000001", CORP, "주요사항보고서(전환사채권발행결정)");
+            수집해_저장한다("20261120000001", CORP, "주요사항보고서(유상증자결정)");
+            for (String rceptNo : List.of("20261101000001", "20261105000001", "20261106000001", "20261107000001",
+                    "20261120000001")) {
+                유형을_넣는다(rceptNo, DisclosureTypeCode.RIGHTS_ISSUE);
+            }
+            유형을_넣는다("20261108000001", DisclosureTypeCode.CB_ISSUE);
+
+            // when
+            Optional<String> original = repository.findOriginalRceptNo(CORP, DisclosureTypeCode.RIGHTS_ISSUE,
+                    "20261110000001");
+
+            // then
+            assertThat(original).contains("20261105000001");
+        }
+
+        @Test
+        void 맞는_공시가_없으면_빈_값이다() {
+            // given
+            수집해_저장한다("20261101000001", OTHER_CORP, "주요사항보고서(유상증자결정)");
+            유형을_넣는다("20261101000001", DisclosureTypeCode.RIGHTS_ISSUE);
+
+            // when & then
+            assertThat(repository.findOriginalRceptNo(CORP, DisclosureTypeCode.RIGHTS_ISSUE, "20261110000001"))
+                    .isEmpty();
+        }
+    }
+
+    @Nested
+    @DisplayName("유형 배치로 읽고 쓸 때")
+    @Tag("REQ-STAT-31")
+    class TypeAssignment {
+
+        @Test
+        void 접수번호_순으로_청크를_이어_읽으면_빠지거나_겹치지_않는다() {
+            // given
+            List<String> rceptNos = List.of("20261101000001", "20261101000002", "20261102000001", "20261103000001",
+                    "20261103000002");
+            for (String rceptNo : rceptNos.reversed()) {
+                수집해_저장한다(rceptNo, CORP, "주식소각결정");
+            }
+
+            // when
+            List<DisclosureTitle> first = repository.findTitlesAfter(null, 2);
+            List<DisclosureTitle> second = repository.findTitlesAfter(first.getLast().rceptNo(), 2);
+            List<DisclosureTitle> third = repository.findTitlesAfter(second.getLast().rceptNo(), 2);
+            List<DisclosureTitle> fourth = repository.findTitlesAfter(third.getLast().rceptNo(), 2);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(Stream.of(first, second, third).flatMap(List::stream).map(DisclosureTitle::rceptNo))
+                        .containsExactlyElementsOf(rceptNos);
+                s.assertThat(third).hasSize(1);
+                s.assertThat(fourth).isEmpty();
+            });
+        }
+
+        @Test
+        @Tag("REQ-CLS-01")
+        void 유형만_바꾸고_값이_같은_행은_쓰지_않는다() {
+            // given
+            수집해_저장한다("20261101000001", CORP, "주식소각결정");
+            수집해_저장한다("20261101000002", CORP, "주요사항보고서(무상증자결정)");
+            유형을_넣는다("20261101000001", DisclosureTypeCode.STOCK_CANCEL);
+            Map<String, DisclosureTypeCode> types = new LinkedHashMap<>();
+            types.put("20261101000001", DisclosureTypeCode.STOCK_CANCEL);
+            types.put("20261101000002", DisclosureTypeCode.BONUS_ISSUE);
+
+            // when
+            int first = repository.assignTypes(types);
+            int second = repository.assignTypes(types);
+
+            // then
+            List<Map<String, Object>> rows = jdbc
+                    .queryForList("SELECT type_code, processing_stage, version FROM disclosure ORDER BY rcept_no");
+            assertSoftly(s -> {
+                s.assertThat(first).isEqualTo(1);
+                s.assertThat(second).isZero();
+                s.assertThat(rows)
+                        .extracting(row -> row.get("type_code"), row -> row.get("processing_stage"),
+                                row -> row.get("version"))
+                        .containsExactly(org.assertj.core.groups.Tuple.tuple("STOCK_CANCEL", "COLLECTED", 0L),
+                                org.assertj.core.groups.Tuple.tuple("BONUS_ISSUE", "COLLECTED", 0L));
+            });
         }
     }
 }

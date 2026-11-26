@@ -2,6 +2,7 @@ package bayes.app.batch;
 
 import bayes.BayesIntegrationTest;
 import bayes.app.batch.backfill.BackfillJobConfig;
+import bayes.app.batch.classify.DisclosureClassifyJobConfig;
 import bayes.app.batch.master.StockMasterJobConfig;
 import bayes.app.batch.partition.PartitionJobConfig;
 import bayes.app.batch.price.PriceJobConfig;
@@ -59,11 +60,12 @@ class BatchApplicationIntegrationTest {
     @Test
     @Tag("REQ-COL-29")
     @Tag("REQ-DATA-11")
-    void BatchApplication에는_공시_백필과_가격_마스터_파티션_잡이_등록된다() {
+    @Tag("REQ-DB-03")
+    void BatchApplication에는_공시_백필과_가격_마스터_파티션_유형_잡이_등록된다() {
         // when & then
         assertThat(context.getBeansOfType(Job.class)).containsOnlyKeys(BackfillJobConfig.JOB_NAME,
                 PriceJobConfig.DAILY_JOB_NAME, PriceJobConfig.BACKFILL_JOB_NAME, StockMasterJobConfig.JOB_NAME,
-                PartitionJobConfig.JOB_NAME);
+                PartitionJobConfig.JOB_NAME, DisclosureClassifyJobConfig.JOB_NAME);
     }
 
     @Test
