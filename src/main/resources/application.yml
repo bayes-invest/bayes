@@ -68,6 +68,12 @@ client:
 backfill:
   call-budget: 8000
 
+# 가격 적재 (PLAN-46). dailyPriceJob은 기준일을 끝으로 최근 평일 daily-window개를 다시 적재한다(D5).
+# write-chunk-size는 한 번에 upsert할 행 수다. 하루 유가, 코스닥 약 2,700행 (REQ-STAT-31)
+price-load:
+  daily-window: 5
+  write-chunk-size: 1000
+
 # 관리자 알림 구현. telegram(기본) 또는 logging(로컬, 통합 테스트)
 bayes:
   admin-alert:
