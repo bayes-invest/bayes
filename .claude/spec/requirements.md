@@ -85,7 +85,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DATA-01 | 공시는 OpenDART 공식 API로만 수집한다. 웹 크롤링 금지 | 기획 §2, §5 | 수동 | TODO |
 | REQ-DATA-02 | 주가는 지연 일봉만 사용한다. 실시간 시세를 받거나 재배포하지 않는다 | 기획 §2 | 수동 | TODO |
 | REQ-DATA-03 | 가격은 KIS 수정주가만 쓰고 원주가와 섞지 않는다 → REQ-DATA-11 (ADR-0008) | 명세 §9 | 배치 | 폐기 |
-| REQ-DATA-04 | 과거 공시 5년치와 일봉, 지수로 유형별 통계를 만든다 | 기획 §2, 명세 §8.6, §9 | 배치 | TODO |
+| REQ-DATA-04 | 과거 공시 5년치와 일봉, 지수로 유형별 통계를 만든다 | 기획 §2, 명세 §8.6, §9 | 배치 | DONE |
 | REQ-DATA-05 | MVP 가격 출처는 KIS다. 상장폐지 종목의 시세를 받지 못하면 그 공시는 표본에서 빠진다(기록은 REQ-STAT-14) → REQ-DATA-12 (ADR-0008) | 명세 §9, 충돌 결정 | 배치 | 폐기 |
 | REQ-DATA-06 | KRX Open API 일별 데이터에 상장폐지 종목의 폐지 전 시세가 남는지 확인한다. 크롤링은 쓰지 않는다 (ADR-0008, #41). 결과(2026-11-24, #41): 남는다. 2021-01~2026-11 월 첫 거래일 스냅샷 71개에서, 나중에 사라진 종목 399개(유가 67, 코스닥 276, 코넥스 56)가 사라지기 전 날짜 응답에 있었다. 이화전기(024810)는 정리매매 마지막 날 2025-09-09까지 있고 다음 날 빠진다. 거래정지 중에는 행이 빠지지 않고 거래량 0, 전일대비 0으로 남는다(동원F&B 2025-07) | 명세 §9, 충돌 결정 | 게이트 | DONE |
 | REQ-DATA-07 | 거래일 캘린더는 코스피 지수 일봉이 존재하는 날짜로 만들고 과거 날짜에만 쓴다. 지수는 `idx/kospi_dd_trd`의 `IDX_NM` "코스피" 행, `idx/kosdaq_dd_trd`의 "코스닥" 행의 `CLSPRC_IDX`(그 밖에 `CMPPREVDD_IDX`, `FLUC_RT`, 시고저, 거래량, 시가총액). 2010-01-04부터 있고 비거래일은 빈 응답이다. 같은 이름의 "(외국주포함)" 행은 값이 비어 있어 쓰지 않는다 (#41). 별도 테이블 없이 `market_index`의 코스피 행으로 조회한다(`TradingCalendar`, PLAN-46 D3) | 명세 §9 | 단위 | DONE |
@@ -269,46 +269,46 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-STAT-01 | 통계는 알림 시점에 계산하지 않는다. 배치가 집계하고 실시간 경로는 `type_stat`을 조회만 한다 | 기획 §5, 명세 §10 | 수동 | TODO |
-| REQ-STAT-02 | D0: 수집 시각이 거래일 15:30 미만이면 그날, 15:30 이상이거나 비거래일이면 다음 거래일 | 기획 §6, 명세 §10.2 | 단위 | TODO |
-| REQ-STAT-03 | 백필 공시(수집 시각 없음)의 D0는 `rcept_dt`의 다음 거래일 (OQ-11) | 명세 §10.2 | 단위 | TODO |
-| REQ-STAT-04 | D0는 `eventReturnJob`이 지수 일봉이 쌓인 뒤 확정한다 | 명세 §10.2 | 배치 | TODO |
+| REQ-STAT-01 | 통계는 알림 시점에 계산하지 않는다. 배치가 집계하고 실시간 경로는 `type_stat`을 조회만 한다 | 기획 §5, 명세 §10 | 수동 | WIP |
+| REQ-STAT-02 | D0: 수집 시각이 거래일 15:30 미만이면 그날, 15:30 이상이거나 비거래일이면 다음 거래일 | 기획 §6, 명세 §10.2 | 단위 | DONE |
+| REQ-STAT-03 | 백필 공시(수집 시각 없음)의 D0는 `rcept_dt`의 다음 거래일. `event_return`에 CAR(-1, +k)도 함께 저장하고, `type_stat`은 REQ-STAT-09 창으로만 집계한다. 두 방식 비교는 게이트 1에서 한다 (OQ-11, PLAN-50 D1) | 명세 §10.2 | 단위 | DONE |
+| REQ-STAT-04 | D0는 `eventReturnJob`이 지수 일봉이 쌓인 뒤 확정한다 | 명세 §10.2 | 배치 | DONE |
 | REQ-STAT-05 | 수익률은 수정종가 단순수익률 `P_t / P_{t-1} − 1` → REQ-STAT-37 (ADR-0008) | 명세 §10.3 | 단위 | 폐기 |
-| REQ-STAT-06 | 기준 지수는 코스피 종목 코스피, 코스닥 종목 코스닥 | 명세 §10.3 | 단위 | TODO |
-| REQ-STAT-07 | 추정 구간은 D−250부터 D−30까지(양 끝 포함) 거래일, OLS 시장모형 | 기획 §6, 명세 §10.3 | 단위 | TODO |
-| REQ-STAT-08 | 추정 구간 유효 관측치가 120일 이상이면 시장모형, 120일 미만이면 시장조정모형과 `model = MARKET_ADJ` | 명세 §10.3 | 단위 | TODO |
-| REQ-STAT-09 | 계산 창은 CAR(0,0), CAR(0,+1), CAR(0,+5), CAR(0,+20) | 명세 §10.3, 충돌 결정 | 단위 | TODO |
-| REQ-STAT-10 | 창 안에 거래정지일(거래량 0)이 있으면 그 창은 null | 명세 §10.3 | 단위 | TODO |
-| REQ-STAT-11 | 같은 종목에 D−5부터 D+20까지(양 끝 포함) 자신 외의 중요 공시가 있으면 CONTAMINATED | 명세 §10.3 | 단위 | TODO |
-| REQ-STAT-12 | CONTAMINATED 사건은 집계에서 뺀다 | 명세 §10.3 | 저장소 | TODO |
-| REQ-STAT-13 | D0 이후 데이터는 추정 구간, 필터, 표본 선택에 들어가지 않는다 | 명세 §10.3 | 단위 | TODO |
-| REQ-STAT-14 | 표본에서 빠진 사건은 `excluded_reason`(CONTAMINATED, NO_PRICE, NO_ESTIMATION)을 남긴다 | 명세 §10.3 | 배치 | TODO |
-| REQ-STAT-15 | 집계 키는 (type_code, sub_type, market, window), market에 ALL 포함 | 명세 §10.4 | 저장소 | TODO |
-| REQ-STAT-16 | mean_car는 상, 하위 1% 윈저라이즈 후 평균 | 명세 §10.4 | 저장소 | TODO |
-| REQ-STAT-17 | median_car는 윈저라이즈 없이 중앙값 | 명세 §10.4 | 저장소 | TODO |
-| REQ-STAT-18 | win_rate는 CAR가 0보다 큰 사건의 비율 | 명세 §10.4 | 저장소 | TODO |
-| REQ-STAT-19 | t_stat = 평균 / (표준편차 / √n), 웹 상세에만 표시 | 명세 §10.4 | 저장소 | TODO |
-| REQ-STAT-20 | period_from, period_to는 표본 D0의 최소, 최대 | 명세 §10.4 | 저장소 | TODO |
-| REQ-STAT-21 | 표본 30건 미만은 `visible = false`로 저장하고 발송, 웹에 노출하지 않는다. 30건이면 노출 | 기획 §6, 명세 §10.4 | 저장소 | TODO |
-| REQ-STAT-22 | 집계는 SQL 한 쿼리로 하고 `type_stat`에 upsert한다 | 명세 §10.4 | 저장소 | TODO |
+| REQ-STAT-06 | 기준 지수는 코스피 종목 코스피, 코스닥 종목 코스닥 | 명세 §10.3 | 단위 | DONE |
+| REQ-STAT-07 | 추정 구간은 D−250부터 D−30까지(양 끝 포함) 거래일, OLS 시장모형 | 기획 §6, 명세 §10.3 | 단위 | DONE |
+| REQ-STAT-08 | 추정 구간 유효 관측치가 120일 이상이면 시장모형, 120일 미만이면 시장조정모형과 `model = MARKET_ADJ` | 명세 §10.3 | 단위 | DONE |
+| REQ-STAT-09 | 계산 창은 CAR(0,0), CAR(0,+1), CAR(0,+5), CAR(0,+20) | 명세 §10.3, 충돌 결정 | 단위 | DONE |
+| REQ-STAT-10 | 창 안에 거래정지일(거래량 0)이 있거나 거래일인데 종목 행이 없으면(창 도중 폐지 등) 그 창은 null (PLAN-50 D5) | 명세 §10.3 | 단위 | DONE |
+| REQ-STAT-11 | 같은 종목에 D−5부터 D+20까지(양 끝 포함) 자신 외의 중요 공시가 있으면 CONTAMINATED. 상대 공시의 날짜는 그 공시의 D0로 본다. 정정 공시는 표본 대상도 아니고 오염 판정에도 넣지 않는다 (PLAN-50 D2) | 명세 §10.3 | 단위 | DONE |
+| REQ-STAT-12 | CONTAMINATED 사건은 집계에서 뺀다. 제외 사유가 있는 사건과 D+20까지 끝나지 않은(complete가 아닌) 사건도 뺀다 (PLAN-50 D4) | 명세 §10.3 | 저장소 | DONE |
+| REQ-STAT-13 | D0 이후 데이터는 추정 구간, 필터, 표본 선택에 들어가지 않는다 | 명세 §10.3 | 단위 | DONE |
+| REQ-STAT-14 | 표본에서 빠진 사건은 `excluded_reason`(CONTAMINATED, NO_PRICE, NO_ESTIMATION, DUPLICATE)을 남긴다. NO_ESTIMATION은 달력이 D−250까지 닿지 않을 때(수집 시작 전)만 쓴다. 같은 종목, 같은 유형, 같은 D0 공시가 여럿이면 접수번호가 가장 앞선 하나만 표본이고 나머지는 DUPLICATE (PLAN-50 D3, D5) | 명세 §10.3 | 배치 | DONE |
+| REQ-STAT-15 | 집계 키는 (type_code, sub_type, market, window), market에 ALL 포함 | 명세 §10.4 | 저장소 | DONE |
+| REQ-STAT-16 | mean_car는 상, 하위 1% 윈저라이즈 후 평균 | 명세 §10.4 | 저장소 | DONE |
+| REQ-STAT-17 | median_car는 윈저라이즈 없이 중앙값 | 명세 §10.4 | 저장소 | DONE |
+| REQ-STAT-18 | win_rate는 CAR가 0보다 큰 사건의 비율 | 명세 §10.4 | 저장소 | DONE |
+| REQ-STAT-19 | t_stat = 평균 / (표준편차 / √n), 웹 상세에만 표시 | 명세 §10.4 | 저장소 | DONE |
+| REQ-STAT-20 | period_from, period_to는 표본 D0의 최소, 최대 | 명세 §10.4 | 저장소 | DONE |
+| REQ-STAT-21 | 표본 30건 미만은 `visible = false`로 저장하고 발송, 웹에 노출하지 않는다. 30건이면 노출 | 기획 §6, 명세 §10.4 | 저장소 | DONE |
+| REQ-STAT-22 | 집계는 SQL 한 쿼리로 하고 `type_stat`에 upsert한다 | 명세 §10.4 | 저장소 | DONE |
 | REQ-STAT-23 | 통계 조회는 Redis(키 `stat:{type}:{sub}:{market}`, TTL 24시간) → DB 순서 | 명세 §10.6 | 통합 | TODO |
 | REQ-STAT-24 | 시장별 표본이 30건 미만이면 ALL 통계로 대체하고 "전체 시장 기준"을 표시한다 | 명세 §10.6 | 단위 | TODO |
 | REQ-STAT-25 | typeStatJob은 집계 후 Redis 통계 캐시를 무효화한다 | 명세 §10.5 | 배치 | TODO |
 | REQ-STAT-26 | dailyPriceJob은 다음 평일 오전에 전 거래일분을 지수 → 전 종목 → 캘린더 순으로 적재한다. KRX Open API는 당일분을 그날 밤까지 주지 않는다(2026-11-24 22:41에 당일 빈 응답, 전 거래일분은 있음, #41). 제공 시각을 재서 실행 시각을 정하는 일은 KRX client 이슈에서 한다 (ADR-0008). 캘린더는 지수 행이라(PLAN-46 D3) 지수는 먼저 조회하고 종목을 다 쓴 뒤 저장한다. 비거래일은 코스피 지수가 비어 종목 호출을 하지 않는다. 기준일을 끝으로 최근 평일 5개(설정값)를 다시 적재한다(PLAN-46 D5) | 명세 §10.5 | 배치 | TODO |
-| REQ-STAT-27 | 잡 순서는 dailyPriceJob → eventReturnJob → typeStatJob이고 앞 잡이 COMPLETED일 때만 다음 잡을 띄운다 | 명세 §10.5 | 배치 | TODO |
+| REQ-STAT-27 | 매일 `dailyStatJob` 하나가 가격 적재 → 이벤트 수익률 → 유형 통계 스텝을 차례로 돌리고, 앞 스텝이 COMPLETED일 때만 다음 스텝을 돈다. 다시 돌리면 실패한 스텝부터 이어간다. `eventReturnJob`, `typeStatJob`은 백필, 재계산용으로 따로 둔다 (PLAN-50 D6) | 명세 §10.5 | 배치 | DONE |
 | REQ-STAT-28 | 잡이 실패하면 관리자에게 잡 이름, 스텝, 예외 요약을 알린다 | 명세 §6.3, §10.5 | 배치 | DONE |
 | REQ-STAT-29 | 배치 쓰기는 upsert라 같은 기준일로 다시 돌려도 결과 행과 값이 같다 | 명세 §10.5 | 배치 | DONE |
 | REQ-STAT-30 | 배치 기준일은 `JobParameters`로 받는다 | 명세 §10.5 | 배치 | DONE |
-| REQ-STAT-31 | 전 종목, 전 기간을 한 번에 메모리에 올리지 않는다(커서나 페이징 리더, 청크 크기는 설정값) | 명세 §10.5 | 수동 | TODO |
+| REQ-STAT-31 | 전 종목, 전 기간을 한 번에 메모리에 올리지 않는다(커서나 페이징 리더, 청크 크기는 설정값). 지수 일봉과 거래일 달력은 종목 수와 무관하게 하루 2행씩만 늘어 스텝 시작 때 전 기간을 한 번에 읽는다 (PLAN-50) | 명세 §10.5 | 수동 | DONE |
 | REQ-STAT-32 | KIS 호출은 client의 RateLimiter(한도는 설정값)로 제한한다 → REQ-STAT-38 (ADR-0008) | 명세 §9 | 계약 | 폐기 |
 | REQ-STAT-33 | KIS 접근 토큰은 Redis에 캐시하고 만료 전에 Redis 잠금으로 하나만 갱신한다. KIS를 서비스에 쓰지 않아 대상이 없다 (ADR-0008) | 명세 §9 | 통합 | 폐기 |
 | REQ-STAT-34 | 초기 가격 적재는 중단 지점부터 재시작할 수 있다 | 명세 §9 | 배치 | DONE |
-| REQ-STAT-35 | 무상증자 권리락일에 −30% 이하 수익률 이상치가 없다 | 명세 §9 | 배치 | TODO |
+| REQ-STAT-35 | 무상증자 권리락일에 권리락 조정으로 생긴 −30% 이하 수익률이 없다. 실제 하한가(기준가 = 직전 종가)는 이상치가 아니다 (PLAN-50) | 명세 §9 | 배치 | DONE |
 | REQ-STAT-36 | 같은 표본을 `research/`에서 독립 계산해 CAR 평균 차이 0.1%p 이내 | 기획 §10, 명세 §10 | 교차검증 | TODO |
-| REQ-STAT-37 | 일별 수익률은 KRX 일별매매정보의 `TDD_CLSPRC`(종가)와 `CMPPREVDD_PRC`(전일대비)로 `종가 / (종가 − 전일대비) − 1`. 확인(2026-11-24, #41): 2021년 유가, 코스닥 603,794행 모두 `FLUC_RT`가 `전일대비 / (종가 − 전일대비)`와 맞는다(허용 0.006%p). 분할, 유무상증자, 유상증자 권리락 표본에서 기준가는 이론 조정가를 호가단위로 맞춘 값이다(카카오 2021-04-15 5:1 분할 기준가 112,000원, 이론 111,600원. 씨에스윈드 2021-02-08 유무상증자 비율 1.9988, 대한항공 2021-01-25 유상증자 1.2897. 기업 행위는 DART 주요사항보고서로 확인). 기준가가 다시 정해지는 날과 정지 뒤 재상장일(정지를 거친 분할 포함)은 REQ-STAT-39 | ADR-0008 | 단위 | TODO |
+| REQ-STAT-37 | 일별 수익률은 KRX 일별매매정보의 `TDD_CLSPRC`(종가)와 `CMPPREVDD_PRC`(전일대비)로 `종가 / (종가 − 전일대비) − 1`. 확인(2026-11-24, #41): 2021년 유가, 코스닥 603,794행 모두 `FLUC_RT`가 `전일대비 / (종가 − 전일대비)`와 맞는다(허용 0.006%p). 분할, 유무상증자, 유상증자 권리락 표본에서 기준가는 이론 조정가를 호가단위로 맞춘 값이다(카카오 2021-04-15 5:1 분할 기준가 112,000원, 이론 111,600원. 씨에스윈드 2021-02-08 유무상증자 비율 1.9988, 대한항공 2021-01-25 유상증자 1.2897. 기업 행위는 DART 주요사항보고서로 확인). 기준가가 다시 정해지는 날과 정지 뒤 재상장일(정지를 거친 분할 포함)은 REQ-STAT-39 | ADR-0008 | 단위 | DONE |
 | REQ-STAT-38 | KRX 호출은 client의 RateLimiter와 하루 호출 수 상한(설정값, 키당 하루 10,000건 안)으로 제한한다. 측정(#41): 거래일 하루는 유가, 코스닥 일별매매정보와 코스피, 코스닥 지수 4건(응답 약 0.3MB, 0.58MB, 15KB, 11KB, 각 0.1~2초). 2021~2025 평일 백필은 약 5,200건으로 하루 상한 안이다. 구현(#44): 상한 기본값 9,000(research 몫을 남김), KST 날짜별 Redis 카운터, 재시도도 호출 수에 넣는다, Redis 장애 때는 허용 | ADR-0008 | 계약 | DONE |
-| REQ-STAT-39 | 기준가가 다시 정해진 날의 일별 수익률은 null이다: 직전 거래일에 그 종목 행이 없는 날(신규 상장, 코넥스에서 이전한 첫날), 기준가(종가 − 전일대비)가 직전 거래일 종가와 다르고 직전 거래일 거래량이 0인 날(감자, 병합, 인적분할, 정지를 거친 분할 등 정지 뒤 재상장. 카카오 2021-04-15 분할도 04-12~14 정지 뒤라 null. 이론 조정가인 분할까지 빠지는 과잉 제외는 감수한다). 계산 창에 있으면 그 창은 null(REQ-STAT-10과 같게), 추정 구간에서는 그 관측치만 뺀다. 근거(#41): 아시아나항공 2021-01-15 3:1 감자 재상장의 이론가 12,630원, 기준가 18,000원(시초가). F&F홀딩스 2021-05-21 인적분할 재상장은 기준가 90,000원(시초가)에서 −30%. 상장 첫날 기준가는 2023-06-26 전 시초가(LG에너지솔루션), 뒤 공모가(두산로보틱스). 2021년 유가, 코스닥에서 정지 뒤 조정일 144건, 상장 첫날 130건. 코스닥→유가 이전 첫날은 기준가가 전일 종가라 해당하지 않는다(엘앤에프 2024-01-29) | 사용자 결정 2026-11-24 (#41) | 단위 | TODO |
-| REQ-STAT-40 | 공시 당시 시장은 D0 거래일 `daily_price.market`이다. D0 행이 없으면(상장 전, 폐지 뒤, 코넥스 시절) NO_PRICE로 뺀다. 기준 지수(REQ-STAT-06)는 D0 시장의 지수를 추정 구간과 계산 창 전체에 쓴다(추정 구간 중 코스닥→유가 이전 종목 포함). DART `corp_cls`는 쓰지 않는다 (OQ-22 해결) | 사용자 결정 2026-11-24 (#41) | 단위 | TODO |
+| REQ-STAT-39 | 기준가가 다시 정해진 날의 일별 수익률은 null이다: 직전 거래일에 그 종목 행이 없는 날(신규 상장, 코넥스에서 이전한 첫날), 기준가(종가 − 전일대비)가 직전 거래일 종가와 다르고 직전 거래일 거래량이 0인 날(감자, 병합, 인적분할, 정지를 거친 분할 등 정지 뒤 재상장. 카카오 2021-04-15 분할도 04-12~14 정지 뒤라 null. 이론 조정가인 분할까지 빠지는 과잉 제외는 감수한다). 계산 창에 있으면 그 창은 null(REQ-STAT-10과 같게), 추정 구간에서는 그 관측치만 뺀다. 근거(#41): 아시아나항공 2021-01-15 3:1 감자 재상장의 이론가 12,630원, 기준가 18,000원(시초가). F&F홀딩스 2021-05-21 인적분할 재상장은 기준가 90,000원(시초가)에서 −30%. 상장 첫날 기준가는 2023-06-26 전 시초가(LG에너지솔루션), 뒤 공모가(두산로보틱스). 2021년 유가, 코스닥에서 정지 뒤 조정일 144건, 상장 첫날 130건. 코스닥→유가 이전 첫날은 기준가가 전일 종가라 해당하지 않는다(엘앤에프 2024-01-29) | 사용자 결정 2026-11-24 (#41) | 단위 | DONE |
+| REQ-STAT-40 | 공시 당시 시장은 D0 거래일 `daily_price.market`이다. D0 행이 없으면(상장 전, 폐지 뒤, 코넥스 시절) NO_PRICE로 뺀다. 기준 지수(REQ-STAT-06)는 D0 시장의 지수를 추정 구간과 계산 창 전체에 쓴다(추정 구간 중 코스닥→유가 이전 종목 포함). DART `corp_cls`는 쓰지 않는다 (OQ-22 해결) | 사용자 결정 2026-11-24 (#41) | 단위 | DONE |
 
 ### SUM 요약
 
@@ -464,8 +464,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, market(KOSPI, KOSDAQ. 그날 `MKT_NM`), close numeric(14,2), change numeric(14,2)(전일대비, 부호 포함), volume. 유가, 코스닥 일별매매정보만 적재한다(REQ-COL-07). 등락률은 change / (close − change)와 같아 두지 않고, 상장주식수는 REQ-DATA-08을 따른다 (ADR-0008, 사용자 결정 2026-11-24, #41) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-11 | `daily_price`는 연 단위 파티션 + DEFAULT 파티션이고, 다음 해 파티션은 12월에 배치가 만든다 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-12 | `market_index`: (index_code(KOSPI, KOSDAQ), trade_date) PK, close numeric(10,2) | 명세 §16 | 저장소 | DONE |
-| REQ-DB-13 | `event_return`: rcept_no PK FK, model(MARKET_MODEL, MARKET_ADJ), car_0_0, car_0_1, car_0_5, car_0_20, excluded_reason, complete | 명세 §16 | 저장소 | TODO |
-| REQ-DB-14 | `type_stat`: (type_code, sub_type 기본 '-', market(KOSPI, KOSDAQ, ALL), win(0, 1, 5, 20)) PK, mean_car, median_car, win_rate, std_car, t_stat, sample_n, period_from, period_to, visible | 명세 §16 | 저장소 | TODO |
+| REQ-DB-13 | `event_return`: rcept_no PK FK, model(MARKET_MODEL, MARKET_ADJ), car_0_0, car_0_1, car_0_5, car_0_20, excluded_reason, complete | 명세 §16 | 저장소 | DONE |
+| REQ-DB-14 | `type_stat`: (type_code, sub_type 기본 '-', market(KOSPI, KOSDAQ, ALL), win(0, 1, 5, 20)) PK, mean_car, median_car, win_rate, std_car, t_stat, sample_n, period_from, period_to, visible | 명세 §16 | 저장소 | DONE |
 | REQ-DB-15 | `disclosure_summary`: rcept_no PK FK, source(AI, FALLBACK), headline varchar(60), reason varchar(120), model | 명세 §16 | 저장소 | TODO |
 | REQ-DB-16 | `subscriber`: chat_id bigint PK, plan(FREE), active, quiet_from, quiet_to(0～23), stopped_at | 명세 §16 | 저장소 | TODO |
 | REQ-DB-17 | `watchlist`: (chat_id FK ON DELETE CASCADE, stock_code FK) PK, stock_code 인덱스(공시 종목 → 구독자 역조회) | 명세 §16 | 저장소 | TODO |

@@ -1,0 +1,101 @@
+package bayes.app.batch.stats;
+
+import bayes.BayesIntegrationTest;
+import bayes.app.batch.BatchApplication;
+import bayes.fixture.StatsRows;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.batch.core.BatchStatus;
+import org.springframework.batch.core.job.Job;
+import org.springframework.batch.core.job.JobExecution;
+import org.springframework.batch.core.job.parameters.JobParametersBuilder;
+import org.springframework.batch.core.launch.JobOperator;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.assertj.core.api.SoftAssertions.assertSoftly;
+
+// EventReturnJobIntegrationTest와 같은 설정이라 같은 테스트 컨텍스트를 쓴다
+@BayesIntegrationTest
+@ContextConfiguration(classes = BatchApplication.class)
+@TestPropertySource(properties = "stats-batch.chunk-size=2")
+@Tag("REQ-STAT-22")
+@Tag("REQ-STAT-29")
+class TypeStatJobIntegrationTest {
+
+    private static final String SELECT_STATS = "SELECT * FROM type_stat ORDER BY type_code, sub_type, market, win";
+    private static final LocalDate FIRST_D0 = LocalDate.of(2025, 1, 2);
+
+    private final JobOperator jobOperator;
+    private final Job job;
+    private final JdbcTemplate jdbc;
+
+    TypeStatJobIntegrationTest(
+            JobOperator jobOperator,
+            @Qualifier(StatsJobConfig.TYPE_STAT_JOB_NAME) Job job,
+            JdbcTemplate jdbc) {
+        this.jobOperator = jobOperator;
+        this.job = job;
+        this.jdbc = jdbc;
+    }
+
+    @BeforeEach
+    void 이벤트_수익률_35건을_준비한다() {
+        StatsRows.비운다(jdbc);
+        for (int i = 0; i < 35; i++) {
+            String rceptNo = String.format("2025%010d", i + 1);
+            LocalDate d0 = FIRST_D0.plusDays(i);
+            StatsRows.공시(jdbc, rceptNo, String.format("%06d", i + 1), i < 30 ? "RIGHTS_ISSUE" : "CB_ISSUE",
+                    d0.minusDays(1), false, d0);
+            StatsRows.이벤트_수익률(jdbc, rceptNo, d0, i % 3 == 0 ? "KOSDAQ" : "KOSPI", 0.002 * (i - 10), 0.001 * i,
+                    -0.001 * i, null, null, true);
+        }
+    }
+
+    @AfterEach
+    void 비운다() {
+        StatsRows.비운다(jdbc);
+    }
+
+    private JobExecution 실행한다() throws Exception {
+        return jobOperator.start(job, new JobParametersBuilder().addString(StatsJobParameters.PARAM_DATE, "2025-12-31")
+                .addString("run", UUID.randomUUID().toString())
+                .toJobParameters());
+    }
+
+    @Test
+    void 유형_시장_창별로_집계하고_다시_실행해도_행과_값이_같다() throws Exception {
+        // given
+        JobExecution first = 실행한다();
+        List<Map<String, Object>> rows = jdbc.queryForList(SELECT_STATS);
+
+        // when
+        JobExecution second = 실행한다();
+
+        // then
+        assertSoftly(s -> {
+            s.assertThat(first.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+            s.assertThat(second.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+            // 두 유형 × (KOSPI, KOSDAQ, ALL) × 창 0, 1, 5. 창 20은 값이 없다
+            s.assertThat(rows).hasSize(18);
+            s.assertThat(jdbc.queryForList(SELECT_STATS)).isEqualTo(rows);
+            s.assertThat(rows)
+                    .filteredOn(row -> "RIGHTS_ISSUE".equals(row.get("type_code")) && "ALL".equals(row.get("market")))
+                    .extracting(row -> row.get("sample_n"), row -> row.get("visible"))
+                    .containsOnly(org.assertj.core.groups.Tuple.tuple(30, true));
+            s.assertThat(rows)
+                    .filteredOn(row -> "CB_ISSUE".equals(row.get("type_code")))
+                    .extracting(row -> row.get("visible"))
+                    .containsOnly(false);
+        });
+    }
+}

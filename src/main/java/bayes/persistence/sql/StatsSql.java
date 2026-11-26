@@ -1,0 +1,140 @@
+package bayes.persistence.sql;
+
+public final class StatsSql {
+
+    public static final String SELECT_EVENT_DAYS_AFTER = """
+            SELECT rcept_no, first_seen_at, rcept_dt, d0
+            FROM disclosure
+            WHERE stock_code IS NOT NULL AND rcept_no > :afterRceptNo
+                AND (:all OR d0 IS NULL OR rcept_dt >= :recentFrom)
+            ORDER BY rcept_no
+            LIMIT :limit
+            """;
+
+    public static final String ASSIGN_EVENT_DAY = """
+            UPDATE disclosure
+            SET d0 = :d0
+            WHERE rcept_no = :rceptNo AND d0 IS DISTINCT FROM CAST(:d0 AS date)
+            """;
+
+    public static final String SELECT_TARGETS_AFTER = """
+            SELECT d.rcept_no, d.stock_code, d.type_code, d.d0
+            FROM disclosure d
+            LEFT JOIN event_return e ON e.rcept_no = d.rcept_no
+            WHERE d.stock_code IS NOT NULL AND d.d0 IS NOT NULL AND d.d0 <= :baseDate AND NOT d.is_correction
+                AND d.type_code IN (:types)
+                AND (:recompute OR e.rcept_no IS NULL OR NOT e.complete OR e.d0 <> d.d0)
+                AND (d.stock_code, d.rcept_no) > (:afterStockCode, :afterRceptNo)
+            ORDER BY d.stock_code, d.rcept_no
+            LIMIT :limit
+            """;
+
+    public static final String SELECT_CANDIDATES = """
+            SELECT d.rcept_no, d.stock_code, d.type_code, d.d0, d.is_correction, t.is_important
+            FROM disclosure d
+            JOIN disclosure_type t ON t.type_code = d.type_code
+            WHERE d.stock_code IN (:stockCodes) AND d.d0 IS NOT NULL AND d.d0 <= :baseDate AND d.type_code <> 'OTHER'
+            ORDER BY d.stock_code, d.rcept_no
+            """;
+
+    public static final String UPSERT_EVENT_RETURN = """
+            INSERT INTO event_return (
+                rcept_no, d0, market, model, car_0_0, car_0_1, car_0_5, car_0_20,
+                car_m1_0, car_m1_1, car_m1_5, car_m1_20, excluded_reason, complete)
+            VALUES (
+                :rceptNo, :d0, :market, :model, :car00, :car01, :car05, :car020,
+                :carM10, :carM11, :carM15, :carM120, :excludedReason, :complete)
+            ON CONFLICT (rcept_no)
+            DO UPDATE SET
+                d0 = EXCLUDED.d0, market = EXCLUDED.market, model = EXCLUDED.model,
+                car_0_0 = EXCLUDED.car_0_0, car_0_1 = EXCLUDED.car_0_1, car_0_5 = EXCLUDED.car_0_5,
+                car_0_20 = EXCLUDED.car_0_20, car_m1_0 = EXCLUDED.car_m1_0, car_m1_1 = EXCLUDED.car_m1_1,
+                car_m1_5 = EXCLUDED.car_m1_5, car_m1_20 = EXCLUDED.car_m1_20,
+                excluded_reason = EXCLUDED.excluded_reason, complete = EXCLUDED.complete
+            """;
+
+    public static final String SELECT_STOCK_BARS = """
+            SELECT trade_date, market, close, change, volume
+            FROM daily_price
+            WHERE stock_code = :stockCode AND trade_date BETWEEN :from AND :to
+            ORDER BY trade_date
+            """;
+
+    public static final String SELECT_INDEX_QUOTES = """
+            SELECT index_code, trade_date, close
+            FROM market_index
+            WHERE trade_date BETWEEN :from AND :to
+            ORDER BY trade_date, index_code
+            """;
+
+    // 명세 §10.4: 집계 대상은 제외 사유가 없고 complete인 사건(REQ-STAT-12, PLAN-50 D4). 창마다 CAR가 있는 사건만 센다.
+    // mean_car는 상, 하위 1% 분위로 깎은 평균(REQ-STAT-16), median_car는 원값 중앙값(REQ-STAT-17),
+    // win_rate는 CAR > 0 비율(REQ-STAT-18), t_stat = mean_car / (std_car / sqrt(n))(REQ-STAT-19, 깎은 값의 표준편차),
+    // period는 D0 최소, 최대(REQ-STAT-20), visible은 표본 하한 이상(REQ-STAT-21). market에 ALL(REQ-STAT-15).
+    // 이번 집계에 없는 키의 행은 지운다. 갱신된 행은 upserted에 있어 한 문장에서 두 번 바뀌지 않는다
+    public static final String AGGREGATE_TYPE_STAT = """
+            WITH base AS (
+                SELECT d.type_code, e.market, w.win, w.car, e.d0
+                FROM event_return e
+                JOIN disclosure d ON d.rcept_no = e.rcept_no
+                CROSS JOIN LATERAL (VALUES (0, e.car_0_0), (1, e.car_0_1), (5, e.car_0_5), (20, e.car_0_20)) AS w (win, car)
+                WHERE e.excluded_reason IS NULL AND e.complete AND e.d0 <= :baseDate AND w.car IS NOT NULL
+                    AND NOT d.is_correction AND d.type_code IN (:types)
+            ),
+            samples AS (
+                SELECT type_code, market, win, car, d0 FROM base
+                UNION ALL
+                SELECT type_code, 'ALL', win, car, d0 FROM base
+            ),
+            bounds AS (
+                SELECT
+                    type_code, market, win,
+                    percentile_cont(:lower) WITHIN GROUP (ORDER BY car) AS lo,
+                    percentile_cont(:upper) WITHIN GROUP (ORDER BY car) AS hi,
+                    percentile_cont(0.5) WITHIN GROUP (ORDER BY car) AS median_car
+                FROM samples
+                GROUP BY type_code, market, win
+            ),
+            agg AS (
+                SELECT
+                    s.type_code, s.market, s.win,
+                    avg(LEAST(GREATEST(s.car, b.lo), b.hi)) AS mean_car,
+                    min(b.median_car) AS median_car,
+                    avg(CASE WHEN s.car > 0 THEN 1.0 ELSE 0.0 END) AS win_rate,
+                    stddev_samp(LEAST(GREATEST(s.car, b.lo), b.hi)) AS std_car,
+                    count(*) AS sample_n,
+                    min(s.d0) AS period_from,
+                    max(s.d0) AS period_to
+                FROM samples s
+                JOIN bounds b ON b.type_code = s.type_code AND b.market = s.market AND b.win = s.win
+                GROUP BY s.type_code, s.market, s.win
+            ),
+            upserted AS (
+                INSERT INTO type_stat (
+                    type_code, sub_type, market, win, mean_car, median_car, win_rate, std_car, t_stat,
+                    sample_n, period_from, period_to, visible)
+                SELECT
+                    type_code, :allSubTypes, market, win, mean_car, median_car, win_rate, std_car,
+                    CASE WHEN std_car > 0 THEN mean_car / (std_car / sqrt(sample_n)) END,
+                    sample_n, period_from, period_to, sample_n >= :minSample
+                FROM agg
+                ON CONFLICT (type_code, sub_type, market, win)
+                DO UPDATE SET
+                    mean_car = EXCLUDED.mean_car, median_car = EXCLUDED.median_car, win_rate = EXCLUDED.win_rate,
+                    std_car = EXCLUDED.std_car, t_stat = EXCLUDED.t_stat, sample_n = EXCLUDED.sample_n,
+                    period_from = EXCLUDED.period_from, period_to = EXCLUDED.period_to, visible = EXCLUDED.visible
+                RETURNING type_code, sub_type, market, win
+            ),
+            removed AS (
+                DELETE FROM type_stat t
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM upserted u
+                    WHERE u.type_code = t.type_code AND u.sub_type = t.sub_type AND u.market = t.market AND u.win = t.win)
+                RETURNING 1
+            )
+            SELECT count(*) FROM upserted
+            """;
+
+    private StatsSql() {
+    }
+}
