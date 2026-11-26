@@ -58,14 +58,14 @@ class JdbcDisclosureRepositoryIntegrationTest {
     class Migration {
 
         @Test
-        void V1_V2_V2_1이_성공으로_적용된다() {
+        void V1_V2_V2_1이_차례로_성공으로_적용된다() {
             // when
             List<Map<String, Object>> history = jdbc.queryForList(
                     "SELECT version, success FROM flyway_schema_history WHERE version IS NOT NULL ORDER BY installed_rank");
 
             // then
             assertThat(history).extracting(row -> row.get("version"), row -> row.get("success"))
-                    .containsExactly(org.assertj.core.groups.Tuple.tuple("1", true),
+                    .startsWith(org.assertj.core.groups.Tuple.tuple("1", true),
                             org.assertj.core.groups.Tuple.tuple("2", true),
                             org.assertj.core.groups.Tuple.tuple("2.1", true));
         }

@@ -28,6 +28,11 @@
 | `kospi_dd_trd/20250102.json` | `idx/kospi_dd_trd` | 코스피 (외국주포함), 코스피, 코스피 200 | 지수 일별시세 필드 (REQ-DATA-07). "(외국주포함)" 행은 값이 비어 있다 |
 | `kosdaq_dd_trd/20250102.json` | `idx/kosdaq_dd_trd` | 코스닥 (외국주포함), 코스닥 | 지수 일별시세 필드 |
 | `stk_isu_base_info/20250102.json` | `sto/stk_isu_base_info` | 095570, 005930 | 종목기본정보 필드. `ISU_CD`는 표준코드, `ISU_SRT_CD`가 단축코드 (#44) |
+| `ksq_bydd_trd/20250102-normal.json` | `sto/ksq_bydd_trd` | 060310 3S, 024810 이화전기 | 코스닥 일별매매정보. 024810은 거래정지 중이라 거래량 0 (#46 dailyPriceJob) |
+| `ksq_isu_base_info/20250102.json` | `sto/ksq_isu_base_info` | 060310, 024810 | 코스닥 종목기본정보 (#46 stockMasterJob) |
+| `stk_bydd_trd/20250909-normal.json`, `20250910-normal.json` | `sto/stk_bydd_trd` | 005930 | 이화전기 폐지 앞뒤 날의 유가 행 (#46 가격 백필) |
+| `kospi_dd_trd/20250909.json`, `20250910.json` | `idx/kospi_dd_trd` | 코스피 (외국주포함), 코스피 | 같은 날 코스피 지수 (#46) |
+| `kosdaq_dd_trd/20250909.json`, `20250910.json` | `idx/kosdaq_dd_trd` | 코스닥 (외국주포함), 코스닥 | 같은 날 코스닥 지수 (#46) |
 | `error/401-no-key.json` | `sto/stk_bydd_trd` | - | 키 없이 요청. HTTP 401 |
 | `error/401-api-not-approved.json` | `sto/stk_bydd_trd` | - | 유효한 키, API 이용 승인 전. HTTP 401 |
 
@@ -39,4 +44,4 @@
 - 오류는 `{"respMsg", "respCode"}`다. 키가 없으면 "Unauthorized Key", 키는 맞는데 그 API 승인이 없으면 "Unauthorized API Call"이고, 둘 다 HTTP 401이다
 - 지수 응답의 "코스피 (외국주포함)", "코스닥 (외국주포함)" 행은 종가, 전일대비, 등락률이 빈 문자열이다
 
-계약 테스트는 KRX client 이슈에서 쓴다.
+계약 테스트는 KRX client 이슈에서 쓴다. #46 녹화(2026-11-26)도 같은 `record` 명령으로 받았고, 배치 통합 테스트(`src/integrationTest/java/bayes/app/batch/KrxStub.java`)가 쓴다.

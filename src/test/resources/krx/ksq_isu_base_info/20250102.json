@@ -1,0 +1,32 @@
+{
+  "OutBlock_1": [
+    {
+      "ISU_CD": "KR7060310000",
+      "ISU_SRT_CD": "060310",
+      "ISU_NM": "삼에스코리아",
+      "ISU_ABBRV": "3S",
+      "ISU_ENG_NM": "3S KOREA CO., LTD",
+      "LIST_DD": "20020423",
+      "MKT_TP_NM": "KOSDAQ",
+      "SECUGRP_NM": "주권",
+      "SECT_TP_NM": "중견기업부",
+      "KIND_STKCERT_TP_NM": "보통주",
+      "PARVAL": "500",
+      "LIST_SHRS": "53059040"
+    },
+    {
+      "ISU_CD": "KR7024810004",
+      "ISU_SRT_CD": "024810",
+      "ISU_NM": "이화전기공업",
+      "ISU_ABBRV": "이화전기",
+      "ISU_ENG_NM": "EHWA TECHNOLOGIES INFORMATION CO., LTD.",
+      "LIST_DD": "19941229",
+      "MKT_TP_NM": "KOSDAQ",
+      "SECUGRP_NM": "주권",
+      "SECT_TP_NM": "관리종목(소속부없음)",
+      "KIND_STKCERT_TP_NM": "보통주",
+      "PARVAL": "200",
+      "LIST_SHRS": "218948640"
+    }
+  ]
+}
