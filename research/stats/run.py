@@ -22,6 +22,9 @@ from stats.screening import screen
 from stats.types import WINDOWS, Bar, Event, Sample, StatRow
 
 TYPES = ("RIGHTS_ISSUE", "CB_ISSUE", "BUYBACK", "STOCK_CANCEL", "BONUS_ISSUE", "SUPPLY_CONTRACT", "MAJOR_STAKE")
+MARKETS = ("KOSPI", "KOSDAQ", "ALL")
+# PLAN-52 D4: 7유형 x 3시장 x 4창 전체가 판정 대상
+EXPECTED_KEYS = [(t, m, w) for t in TYPES for m in MARKETS for w in WINDOWS]
 CAR_EPS = 1e-6
 RESULT_PATH = os.path.join(os.path.dirname(__file__), "RESULT.md")
 
@@ -34,15 +37,17 @@ def main():
     src = os.path.expanduser(args.export_dir)
 
     data = load(src)
-    days = data["days"]
-    base_date = args.base_date or days[-1]
+    all_days = data["days"]
+    base_date = args.base_date or all_days[-1]
+    # 기준일 뒤 달력은 complete 판정, 오염 판정에 쓰지 않는다. D0는 Java와 같이 전체 달력으로 정한다
+    days = [d for d in all_days if d <= base_date]
 
-    d0_rows, events, targets = assign_d0(data["disclosure"], data["important"], days, base_date)
+    d0_rows, events, targets = assign_d0(data["disclosure"], data["important"], all_days, base_date)
     results = compute_all(targets, events, data, days)
     py_stat = aggregate([to_sample(r, 0) for r in results.values() if r["market"]])
     py_m1 = aggregate([to_sample(r, -1) for r in results.values() if r["market"]])
     java_stat = load_java_stat(data["type_stat"])
-    report = compare_type_stat(py_stat, java_stat)
+    report = compare_type_stat(py_stat, java_stat, EXPECTED_KEYS)
 
     event_diffs = diff_events(results, data["event_return"])
     event_diffs.to_csv(os.path.join(src, "events_diff.csv"), index=False)
@@ -53,6 +58,8 @@ def main():
                  d0_mismatch, len(d0_rows), base_date)
     print("판정:", "통과" if report.passed else "실패", f"(키 {len(report.rows)}개)")
     print("결과:", RESULT_PATH)
+    if not report.passed:
+        raise SystemExit(1)
 
 
 def load(src):

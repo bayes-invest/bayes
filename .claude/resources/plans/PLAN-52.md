@@ -72,3 +72,4 @@
   - GATE-11 제외 사유별 건수(Python 기준, 대상 68,728): CONTAMINATED 13,324, DUPLICATE 2,630, NO_PRICE 777, NO_ESTIMATION 0. 유형별 표는 `RESULT.md`
   - D3 참고: 개수 기준 윈저라이즈로 바꾸면 visible 키 최대 0.155%p 달라진다. 분위 정의를 맞추지 않았으면 계산이 같아도 0.1%p를 넘었을 것이다
   - OQ-11: 윈저라이즈 평균 CAR(0,0) / CAR(-1,0) - RIGHTS -1.74 / -0.13, CB -0.07 / 0.73, BUYBACK 2.02 / 4.11, STOCK_CANCEL 0.41 / 1.14, BONUS 2.17 / 7.07, SUPPLY 0.00 / 1.09, MAJOR_STAKE -0.11 / -0.18 (%)
+- 리뷰 반영(logic, security): `compare_type_stat`에 기대 키(7유형 x 3시장 x 4창)를 넘겨 빠진 키와 빈 판정을 실패로 본다. 판정 실패 시 종료 코드 1. `--base-date`가 달력 끝보다 앞이면 complete와 오염 판정용 달력을 기준일까지로 자른다(D0는 Java와 같이 전체 달력). `.gitignore`에 `research/**/*.csv`. 다시 실행해 같은 결과(84키 통과)
