@@ -3,7 +3,15 @@ name = "bayes-research"
 version = "0.1.0"
 description = "Bayes 통계 교차검증과 외부 데이터 확인 스크립트"
 requires-python = ">=3.9"
-dependencies = []
+dependencies = [
+    "numpy==2.0.2",
+    "pandas==2.3.3",
+]
 
 [project.optional-dependencies]
-test = ["pytest>=8"]
+test = ["pytest==8.3.5"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["req(*ids): 추적표 REQ ID (Java의 @Tag와 같은 역할)"]
