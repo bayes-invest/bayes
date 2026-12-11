@@ -57,6 +57,16 @@ public final class StatsRows {
                         .toList());
     }
 
+    /** 조회 테스트용 유형 통계 한 행. 세부 유형은 '-', visible은 표본 30건 이상이면 true (REQ-STAT-21). */
+    public static void 유형_통계(JdbcTemplate jdbc, String typeCode, String market, int win, double meanCar, int sampleN) {
+        jdbc.update("""
+                INSERT INTO type_stat (
+                    type_code, sub_type, market, win, mean_car, median_car, win_rate, std_car, t_stat, sample_n,
+                    period_from, period_to, visible)
+                VALUES (?, '-', ?, ?, ?, 0.004, 0.55, 0.08, 2.1, ?, DATE '2021-01-04', DATE '2025-10-31', ?)
+                """, typeCode, market, win, meanCar, sampleN, sampleN >= 30);
+    }
+
     /** 집계 테스트용 이벤트 수익률. car_m1_*는 비운다. */
     public static void 이벤트_수익률(
             JdbcTemplate jdbc,

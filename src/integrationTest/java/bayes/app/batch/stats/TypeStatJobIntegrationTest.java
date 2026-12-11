@@ -13,6 +13,7 @@ import org.springframework.batch.core.job.JobExecution;
 import org.springframework.batch.core.job.parameters.JobParametersBuilder;
 import org.springframework.batch.core.launch.JobOperator;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
@@ -34,18 +35,22 @@ class TypeStatJobIntegrationTest {
 
     private static final String SELECT_STATS = "SELECT * FROM type_stat ORDER BY type_code, sub_type, market, win";
     private static final LocalDate FIRST_D0 = LocalDate.of(2025, 1, 2);
+    private static final String STAT_KEY = "stat:RIGHTS_ISSUE:-:ALL";
 
     private final JobOperator jobOperator;
     private final Job job;
     private final JdbcTemplate jdbc;
+    private final StringRedisTemplate redis;
 
     TypeStatJobIntegrationTest(
             JobOperator jobOperator,
             @Qualifier(StatsJobConfig.TYPE_STAT_JOB_NAME) Job job,
-            JdbcTemplate jdbc) {
+            JdbcTemplate jdbc,
+            StringRedisTemplate redis) {
         this.jobOperator = jobOperator;
         this.job = job;
         this.jdbc = jdbc;
+        this.redis = redis;
     }
 
     @BeforeEach
@@ -64,6 +69,7 @@ class TypeStatJobIntegrationTest {
     @AfterEach
     void 비운다() {
         StatsRows.비운다(jdbc);
+        redis.delete(STAT_KEY);
     }
 
     private JobExecution 실행한다() throws Exception {
@@ -96,6 +102,22 @@ class TypeStatJobIntegrationTest {
                     .filteredOn(row -> "CB_ISSUE".equals(row.get("type_code")))
                     .extracting(row -> row.get("visible"))
                     .containsOnly(false);
+        });
+    }
+
+    @Test
+    @Tag("REQ-STAT-25")
+    void 집계가_끝나면_통계_캐시를_지운다() throws Exception {
+        // given
+        redis.opsForValue().set(STAT_KEY, "[]");
+
+        // when
+        JobExecution execution = 실행한다();
+
+        // then
+        assertSoftly(s -> {
+            s.assertThat(execution.getStatus()).isEqualTo(BatchStatus.COMPLETED);
+            s.assertThat(redis.hasKey(STAT_KEY)).isFalse();
         });
     }
 }
