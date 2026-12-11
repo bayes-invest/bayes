@@ -72,4 +72,6 @@
 - 뼈대: `src/main/java/bayes/domain/stats/{StatMarket, TypeStatLookup}.java`(메서드가 `UnsupportedOperationException`). 값만 있는 `TypeStat`, `StatChoice` record와 포트 `TypeStatQuery`는 그대로 둔다
 - `src/main/java/bayes/persistence/CachedTypeStatQuery.java`: Spring 빈 `JsonMapper`를 주입받지 않고 자체 `JsonMapper`를 쓴다 - 이유: 캐시 형식이 앱 전역 Jackson 설정에 따라 바뀌지 않게, 그리고 Jackson 자동 설정이 없는 `ServerConfigurationBindingTest` 조립에서도 persistence 빈이 뜨게
 - `TypeStatTasklet`: 스텝에 트랜잭션 관리자를 두지 않아(Spring Batch 6 기본 `ResourcelessTransactionManager`) 집계가 저장소 트랜잭션에서 커밋된 뒤 무효화한다. 계획대로이고, 스텝에 트랜잭션 관리자를 넣으면 순서가 깨지므로 클래스 Javadoc에 남겼다
+- `CachedTypeStatQuery`: 캐시 값을 읽을 수 없으면(JSON 해석 실패) DB에서 읽고 캐시를 다시 쓴다 - 이유: 배포 사이에 `TypeStat` 모양이 바뀌어도 조회가 실패하지 않게. 계획에 없던 동작이고 통합 테스트가 있다
+- 리뷰 반영(logic): REQ-STAT-24의 "전체 시장 기준" 표시 의무를 REQ-SND-25, REQ-WEB-04에 붙였다. 이 이슈는 대체 여부(`allMarketBasis`)까지만 만들고 표시는 발송, 웹 이슈가 자기 REQ 태그로 검증한다. `subType` null을 `-`로 바꾸는 곳은 호출자를 만드는 발송 이슈에서 정한다
 - 테스트 데이터: `src/test/java/bayes/domain/fixture/TypeStatFixture.java`. `visible`은 REQ-STAT-21대로 표본 30건 이상이면 true로 채운다
