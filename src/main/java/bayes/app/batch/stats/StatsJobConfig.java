@@ -5,6 +5,7 @@ import bayes.domain.market.port.TradingCalendar;
 import bayes.domain.notify.port.AdminAlert;
 import bayes.domain.stats.port.EventReturnRepository;
 import bayes.domain.stats.port.PriceHistory;
+import bayes.domain.stats.port.TypeStatCache;
 import bayes.domain.stats.port.TypeStatRepository;
 import org.springframework.batch.core.job.Job;
 import org.springframework.batch.core.job.builder.JobBuilder;
@@ -57,8 +58,8 @@ public class StatsJobConfig {
     }
 
     @Bean
-    public Step typeStatStep(JobRepository jobRepository, TypeStatRepository stats) {
-        return new StepBuilder(TYPE_STAT_STEP_NAME, jobRepository).tasklet(new TypeStatTasklet(stats)).build();
+    public Step typeStatStep(JobRepository jobRepository, TypeStatRepository stats, TypeStatCache cache) {
+        return new StepBuilder(TYPE_STAT_STEP_NAME, jobRepository).tasklet(new TypeStatTasklet(stats, cache)).build();
     }
 
     @Bean

@@ -135,6 +135,15 @@ public final class StatsSql {
             SELECT count(*) FROM upserted
             """;
 
+    public static final String SELECT_TYPE_STAT = """
+            SELECT
+                type_code, sub_type, market, win, mean_car, median_car, win_rate, std_car, t_stat, sample_n,
+                period_from, period_to, visible
+            FROM type_stat
+            WHERE type_code = :typeCode AND sub_type = :subType AND market = :market
+            ORDER BY win
+            """;
+
     private StatsSql() {
     }
 }

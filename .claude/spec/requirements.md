@@ -291,9 +291,9 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-STAT-20 | period_from, period_to는 표본 D0의 최소, 최대 | 명세 §10.4 | 저장소 | DONE |
 | REQ-STAT-21 | 표본 30건 미만은 `visible = false`로 저장하고 발송, 웹에 노출하지 않는다. 30건이면 노출 | 기획 §6, 명세 §10.4 | 저장소 | DONE |
 | REQ-STAT-22 | 집계는 SQL 한 쿼리로 하고 `type_stat`에 upsert한다 | 명세 §10.4 | 저장소 | DONE |
-| REQ-STAT-23 | 통계 조회는 Redis(키 `stat:{type}:{sub}:{market}`, TTL 24시간) → DB 순서 | 명세 §10.6 | 통합 | TODO |
-| REQ-STAT-24 | 시장별 표본이 30건 미만이면 ALL 통계로 대체하고 "전체 시장 기준"을 표시한다 | 명세 §10.6 | 단위 | TODO |
-| REQ-STAT-25 | typeStatJob은 집계 후 Redis 통계 캐시를 무효화한다 | 명세 §10.5 | 배치 | TODO |
+| REQ-STAT-23 | 통계 조회는 Redis(키 `stat:{type}:{sub}:{market}`, TTL 24시간) → DB 순서. 행이 없는 키도 빈 목록으로 캐시한다. Redis 장애 때는 DB에서 읽고 캐시 쓰기를 건너뛴다 (PLAN-54 D2) | 명세 §10.6 | 통합 | DONE |
+| REQ-STAT-24 | 시장별 표본이 30건 미만이면 ALL 통계로 대체하고 "전체 시장 기준"을 표시한다. 판정은 창마다 하고, ALL도 30건 미만이면 노출하지 않는다(REQ-STAT-21). 조회 결과에 대체 여부만 싣고 표시 문구는 발송, 웹에서 정한다 (PLAN-54 D1) | 명세 §10.6 | 단위 | DONE |
+| REQ-STAT-25 | typeStatJob은 집계 후 Redis 통계 캐시를 무효화한다(`dailyStatJob`의 같은 스텝 포함). 무효화가 실패하면 스텝이 실패한다 (PLAN-54 D3) | 명세 §10.5 | 배치 | DONE |
 | REQ-STAT-26 | dailyPriceJob은 다음 평일 오전에 전 거래일분을 지수 → 전 종목 → 캘린더 순으로 적재한다. KRX Open API는 당일분을 그날 밤까지 주지 않는다(2026-11-24 22:41에 당일 빈 응답, 전 거래일분은 있음, #41). 제공 시각을 재서 실행 시각을 정하는 일은 KRX client 이슈에서 한다 (ADR-0008). 캘린더는 지수 행이라(PLAN-46 D3) 지수는 먼저 조회하고 종목을 다 쓴 뒤 저장한다. 비거래일은 코스피 지수가 비어 종목 호출을 하지 않는다. 기준일을 끝으로 최근 평일 5개(설정값)를 다시 적재한다(PLAN-46 D5) | 명세 §10.5 | 배치 | TODO |
 | REQ-STAT-27 | 매일 `dailyStatJob` 하나가 가격 적재 → 이벤트 수익률 → 유형 통계 스텝을 차례로 돌리고, 앞 스텝이 COMPLETED일 때만 다음 스텝을 돈다. 다시 돌리면 실패한 스텝부터 이어간다. `eventReturnJob`, `typeStatJob`은 백필, 재계산용으로 따로 둔다 (PLAN-50 D6) | 명세 §10.5 | 배치 | DONE |
 | REQ-STAT-28 | 잡이 실패하면 관리자에게 잡 이름, 스텝, 예외 요약을 알린다 | 명세 §6.3, §10.5 | 배치 | DONE |
