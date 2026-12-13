@@ -1,5 +1,5 @@
 ---
-description: 사용자에게 보이는 문구(템플릿, 메시지, 요약 프롬프트, 폴백, 봇 응답) 작성 규칙
+description: 사용자에게 보이는 문구(템플릿, 메시지, 요약 프롬프트, 폴백, 봇 응답, 프론트 화면 문구) 작성 규칙
 paths:
   - "**/src/main/resources/templates/**"
   - "**/src/main/resources/prompts/**"
@@ -9,6 +9,7 @@ paths:
   - "backend/src/main/java/bayes/module/summary/**"
   - "**/Disclaimer.java"
   - "backend/src/main/resources/compliance/**"
+  - "frontend/src/**"
 ---
 
 # Compliance
@@ -24,6 +25,7 @@ Bayes는 "추천이 아니라 검증 가능한 사실 + 과거 통계"만 준다
 ## 면책
 
 - `Disclaimer` 상수만 참조한다. 템플릿에서도 상수를 참조하고 문장을 직접 타이핑하지 않는다
+- 프론트엔드는 면책, 고지 문장을 코드에 두지 않고 API가 준 값만 쓴다 (REQ-DIS-15)
 - 면책 문구는 금지어를 부정문으로 담는다("추천하지 않습니다"). 그래서 **금지어 검사는 본문에 하고, 면책은 검사를 통과한 본문 뒤에 붙인다.**
   `Disclaimer.java`는 문구 센서에서 제외하고 compliance-reviewer가 본다 (OQ-10)
 
@@ -42,6 +44,6 @@ Bayes는 "추천이 아니라 검증 가능한 사실 + 과거 통계"만 준다
 
 ## 검토
 
-- 금지어와 면책 복사는 `bash .claude/scripts/check-compliance.sh`가 검사한다 (커밋 전, CI)
+- 금지어와 면책 복사는 `bash .claude/scripts/check-compliance.sh`가 검사한다 (커밋 전, CI). `frontend/src`의 화면 문구도 대상이다 (REQ-DIS-16)
 - 문구를 바꾸면 compliance-reviewer에게 검토를 맡긴다
 - 구체 문구(통계 표현, 고지 문장, 면책 본문)는 추적표 DIS, SND, WEB 영역을 따른다

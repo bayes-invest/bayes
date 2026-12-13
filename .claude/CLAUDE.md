@@ -11,6 +11,7 @@ DART 공시가 올라오면 요약과 "과거 같은 유형 공시 이후 주가
 - PostgreSQL + Flyway / Redis / Kafka(KRaft) + Avro + Schema Registry
 - JPA + QueryDSL + JDBC(대량, 집계) / Spring Batch / Spring AI / Resilience4j / RestClient
 - 테스트: JUnit 5, AssertJ, Testcontainers, WireMock, ArchUnit / 통계 교차검증: `research/` (Python)
+- 프론트엔드: Next.js(App Router, TypeScript), `frontend/`, Vercel 배포 (ADR-0009). Spring은 JSON API만 제공한다
 
 ## 빌드 & 실행
 
@@ -53,7 +54,7 @@ bash .claude/hooks/test-hooks.sh              # 훅 자가 테스트
 - 사용자 확인은 두 곳에서만 받는다: 계획서의 "결정 필요", 먼저 쓴 테스트. 확인받은 먼저 테스트는 구현 중 고치지 않는다.
   커밋, 푸시, PR 생성은 확인을 기다리지 않고 결과를 보고한다. 머지는 사용자가 한다.
 - 이슈, 계획서, 테스트 태그(`@Tag("REQ-CLS-05")`), PR이 같은 REQ ID로 이어진다.
-- 리뷰어: 메인 코드(`backend/src/main`), 추적표, 열린 질문이 바뀌면 logic. 사용자 노출 문구 → compliance, 외부 입력, 시크릿, client → security. 해당이 없으면 리뷰 없이 PR을 연다.
+- 리뷰어: 메인 코드(`backend/src/main`), 추적표, 열린 질문이 바뀌면 logic. 사용자 노출 문구(프론트 화면 문구 포함) → compliance, 외부 입력, 시크릿, client → security. 해당이 없으면 리뷰 없이 PR을 연다.
 - 보조 스킬: `run-test`(실행과 분석)
 
 ## 참조 지도

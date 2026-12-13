@@ -19,3 +19,4 @@
 | [0006](0006-module-layout-messaging-redis.md) | 모듈 구성 확장: messaging 계층, Redis 위치, 아키텍처 테스트 모듈 | 일부 대체됨(→ 0007) |
 | [0007](0007-single-gradle-project.md) | 단일 Gradle 프로젝트와 패키지 계층 | 채택 |
 | [0008](0008-non-commercial-krx-data.md) | 비상업 운영과 KRX Open API 가격 출처 | 채택 |
+| [0009](0009-nextjs-frontend.md) | Next.js 프론트엔드와 Vercel 배포 | 채택 |
