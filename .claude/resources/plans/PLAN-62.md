@@ -67,4 +67,5 @@
 - README에 구조 소개가 없어 고칠 경로가 없었다. 대신 최상위 구조와 백엔드 명령을 짧게 추가했다
 - `test-hooks.sh`: 기존 `./gradlew test` 사례는 두고 `cd backend && ./gradlew test` 사례를 더했다
 - `settings.json`: 복합 명령을 하위 명령별로 판정하지 않는 경우에 대비해 허용(`cd backend && ./gradlew *`)과 거부(`cd backend && ./gradlew *flywayClean*`)를 둘 다 더했다. 기존 규칙은 그대로 둔다
+- logic 리뷰 반영: 메인 세션의 Bash는 `cd`한 디렉터리를 다음 명령까지 유지해서, `cd backend && ./gradlew …` 뒤의 루트 기준 명령(`bash .claude/scripts/…`, `git add`)이 `backend/`에서 실행된다. `settings.json`에 `CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR=1`을 더해 명령마다 레포 루트로 돌아오게 했다
 - 확인 결과: 단위, 계약, 아키텍처 632개와 spotlessCheck, 통합 248개 통과(이동 전과 같은 수). 규칙 적용 경로 글롭 22개 모두 이동 전과 같은 파일 수. 문구 검사는 통과했고, `backend/src/main/resources/templates/`의 금지어 임시 파일로 실제로 실패하는 것을 확인한 뒤 지웠다
