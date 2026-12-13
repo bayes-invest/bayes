@@ -348,6 +348,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DIS-12 | 금지어 검사는 본문에만 하고 면책은 검사 통과 후 붙인다 (OQ-10 해결) | 명세 §12 | 단위 | TODO |
 | REQ-DIS-13 | 통계 표현은 방향을 단정하지 않는 중립 표현을 쓴다("상승 비율" 대신 "양(+)인 비율") | 명세 §12.1, 충돌 결정 | 단위 | TODO |
 | REQ-DIS-14 | 채널 설명에 면책 문구를 고정한다 | 명세 §13.4 | 수동 | TODO |
+| REQ-DIS-15 | 프론트엔드는 면책, 고지 문장을 코드에 두지 않고 API가 내려준 값만 쓴다. SHORT는 `meta.disclaimer`로 받고 LONG과 통계 고지도 API로 받는다 (ADR-0009) | ADR-0009 | 센서(`check-compliance.sh`) + 단위 | TODO |
+| REQ-DIS-16 | `frontend/src`의 화면 문구(문자열, JSX 텍스트)를 `forbidden-words.txt`로 검사한다. 주석 줄과 테스트 파일은 뺀다 (ADR-0009) | ADR-0009 | 센서(`check-compliance.sh`) | DONE |
 
 ### SND 발송
 
@@ -419,12 +421,12 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-WEB-01 | Thymeleaf + htmx + Chart.js 서버 렌더링, 로그인 없는 읽기 전용 | 기획 §5, 명세 §14 | 수동 | TODO |
+| REQ-WEB-01 | Thymeleaf + htmx + Chart.js 서버 렌더링, 로그인 없는 읽기 전용 → REQ-WEB-29 (ADR-0009) | 기획 §5, 명세 §14 | 수동 | 폐기 |
 | REQ-WEB-02 | 쓰기 엔드포인트(POST, PUT, DELETE)를 만들지 않는다. 텔레그램 Webhook은 웹 모듈 밖 | 명세 §14 | 통합 | TODO |
-| REQ-WEB-03 | `/`: 오늘의 중요 공시 목록(최신순, htmx로 30초마다 새 항목만 추가), 캐시 30초 | 명세 §14.1 | 통합 | TODO |
+| REQ-WEB-03 | `/`: 오늘의 중요 공시 목록(최신순, htmx로 30초마다 새 항목만 추가), 캐시 30초 → REQ-WEB-30 (ADR-0009) | 명세 §14.1 | 통합 | 폐기 |
 | REQ-WEB-04 | `/d/{rceptNo}`: 요약, 핵심 숫자, 유형 통계, CAR 분포(구간별 막대. 개별 표본은 보이지 않는다, REQ-DATA-09), 원문 링크, 정정 배지, 캐시 5분. 유형 통계를 ALL 통계로 대체했으면 "전체 시장 기준"을 함께 보인다 (REQ-STAT-24, PLAN-54) | 명세 §14.1, ADR-0008 | 통합 | TODO |
 | REQ-WEB-05 | `/stats`: 유형 × 시장 × 기간 통계 표, 캐시 1시간 | 명세 §14.1 | 통합 | TODO |
-| REQ-WEB-06 | `/stats/{type}`: D0～D+20 평균, 중앙값 CAR 곡선, 표본 기간, 방법론과 한계, 캐시 1시간 | 명세 §14.1 | 통합 | TODO |
+| REQ-WEB-06 | `/stats/{type}`: D0～D+20 평균, 중앙값 CAR 곡선, 표본 기간, 방법론과 한계, 캐시 1시간 → REQ-WEB-31 (ADR-0009) | 명세 §14.1 | 통합 | 폐기 |
 | REQ-WEB-07 | `/c/{stockCode}`: 종목별 공시 이력과 각 공시의 사후 CAR, 캐시 10분 → REQ-WEB-28 (ADR-0008) | 명세 §14.1 | 통합 | 폐기 |
 | REQ-WEB-08 | `/about/method`: 계산 방법, 생존 편향 한계, 제외 사유별 건수, 캐시 1일 | 명세 §9, §14.1 | 통합 | TODO |
 | REQ-WEB-09 | `/terms`, `/disclaimer`: 이용약관, 면책, 캐시 1일 | 명세 §14.1 | 통합 | TODO |
@@ -432,21 +434,27 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-11 | 공시 상세 URL은 rcept_no를 그대로 쓰고 원문 링크는 `dart.fss.or.kr/dsaf001/main.do?rcpNo={rceptNo}` | 명세 §14.1 | 단위 | TODO |
 | REQ-WEB-12 | rceptNo는 14자리 숫자만 허용하고 어긋나면 404 | 명세 §14.2 | 통합 | TODO |
 | REQ-WEB-13 | stockCode는 6자리 숫자만 허용하고 어긋나면 404 | 명세 §14.2 | 통합 | TODO |
-| REQ-WEB-14 | 외부 문자열은 `th:text`로만 출력한다. `th:utext` 금지 | 명세 §14.2 | 단위 | TODO |
+| REQ-WEB-14 | 외부 문자열은 `th:text`로만 출력한다. `th:utext` 금지 → REQ-WEB-32 (ADR-0009) | 명세 §14.2 | 단위 | 폐기 |
 | REQ-WEB-15 | 컨트롤러 → QueryService → 화면 전용 View record. 엔티티를 템플릿이나 JSON에 넘기지 않는다 | 명세 §14.2 | 아키텍처 | TODO |
 | REQ-WEB-16 | 차트로 보여주는 숫자는 표로도 제공한다 | 명세 §14.2 | 수동 | TODO |
 | REQ-WEB-17 | 응답은 `Cache-Control: public, max-age`로 리버스 프록시가 캐시한다 | 명세 §14.2 | 통합 | TODO |
 | REQ-WEB-18 | 애플리케이션은 Caffeine으로 조회 결과를 캐시한다 | 명세 §14.2 | 통합 | TODO |
 | REQ-WEB-19 | 상세 페이지 title은 `{회사명} {유형} 공시 요약`, description은 핵심 숫자 한 줄 | 명세 §14.2 | 통합 | TODO |
-| REQ-WEB-20 | `sitemap.xml`을 매일 생성한다 | 명세 §14.2 | 배치 | TODO |
+| REQ-WEB-20 | `sitemap.xml`을 매일 생성한다 | 명세 §14.2 | 단위 | TODO |
 | REQ-WEB-21 | `GET /api/disclosures?date=&important=`: 공시 목록 | 명세 §14.3 | 통합 | TODO |
 | REQ-WEB-22 | `GET /api/disclosures/{rceptNo}`: 공시 상세 + 통계 | 명세 §14.3 | 통합 | TODO |
-| REQ-WEB-23 | `GET /api/stats/{type}/curve?sub=&market=`: D0～D+20 평균, 중앙값 CAR 배열 | 명세 §14.3 | 통합 | TODO |
+| REQ-WEB-23 | `GET /api/stats/{type}/curve?sub=&market=`: D0～D+20 평균, 중앙값 CAR 배열 → REQ-WEB-33 (ADR-0009) | 명세 §14.3 | 통합 | 폐기 |
 | REQ-WEB-24 | API 성공 응답은 `{ data, meta: { asOf, disclaimer } }` | 명세 §14.3 | 통합 | TODO |
 | REQ-WEB-25 | 외부 공개 전까지 API는 같은 출처에서만 호출되게 CORS를 막는다 | 명세 §14.3 | 통합 | TODO |
 | REQ-WEB-26 | 공시 발생 후 1분 안에 상세 페이지를 조회할 수 있다 | 명세 §14 | 통합 | TODO |
 | REQ-WEB-27 | Lighthouse 모바일 성능 80점 이상 | 명세 §14 | 수동 | TODO |
 | REQ-WEB-28 | `/c/{stockCode}`: 종목별 공시 이력과 각 공시 유형의 통계 링크. 공시별 사후 수익률은 보이지 않는다, 캐시 10분 | 명세 §14.1, ADR-0008 | 통합 | TODO |
+| REQ-WEB-29 | 웹 화면은 `frontend/`의 Next.js(App Router, TypeScript)로 만들고 Vercel에 배포한다. 로그인 없는 읽기 전용이고, 페이지는 서버에서 API를 불러 렌더링하며 재검증 주기는 각 라우트의 캐시 시간을 따른다. Spring은 JSON API만 제공한다 (ADR-0009) | ADR-0009 | 수동 | TODO |
+| REQ-WEB-30 | `/`: 오늘의 중요 공시 목록(최신순, 30초마다 같은 출처 API를 다시 불러 새 항목만 추가), 캐시 30초 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
+| REQ-WEB-31 | `/stats/{type}`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR을 직선과 점 표시로 잇는 곡선. 보간해 매끄럽게 하거나 D+20 뒤로 늘이지 않는다. 표본 기간, 방법론과 한계, 캐시 1시간 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
+| REQ-WEB-32 | 외부 문자열은 JSX 텍스트 바인딩으로만 출력한다. `dangerouslySetInnerHTML` 금지(ESLint `react/no-danger`) (ADR-0009) | 명세 §14.2, ADR-0009 | 단위 | TODO |
+| REQ-WEB-33 | `GET /api/stats/{type}/curve?sub=&market=`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR 배열 (ADR-0009) | 명세 §14.3, ADR-0009 | 통합 | TODO |
+| REQ-WEB-34 | API는 숫자를 원값과 표시 문자열로 함께 내려준다(`meanCar`, `meanCarText`). 표시 문자열은 백엔드 포맷터 하나가 만들고, 프론트는 원값을 차트 좌표에만 쓰며 보이는 숫자는 표시 문자열을 그대로 쓴다 (ADR-0009, OQ-15) | ADR-0009 | 통합 | TODO |
 
 ### DB 스키마
 
