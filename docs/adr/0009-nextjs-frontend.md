@@ -19,11 +19,11 @@
 - **30초 갱신**: `/`는 클라이언트에서 같은 출처 API를 30초마다 다시 불러 새 항목만 더한다 (REQ-WEB-30)
 - **백엔드 역할**: Spring은 JSON API(`{ data, meta }`, REQ-WEB-24)만 제공하고 템플릿을 두지 않는다
 - **출처**: 브라우저는 Next.js rewrites로 같은 출처의 `/api/*`를 부른다. 백엔드 CORS는 외부 출처를 막은 채로 둔다 (REQ-WEB-25)
-- **숫자 표시**: API가 원값과 표시 문자열을 함께 내려준다(`meanCar`, `meanCarText`). 표시 문자열은 백엔드 포맷터 하나가 만들어 텔레그램 메시지와 같은 형식을 쓴다. 프론트는 원값을 차트 좌표에만 쓰고, 보이는 숫자는 표시 문자열을 그대로 쓴다. 자릿수는 OQ-15에서 정한다 (REQ-WEB-34, 절대 규칙 C)
-- **곡선**: `/stats/{type}`는 저장된 4개 시점(D0, D+1, D+5, D+20)의 평균, 중앙값 CAR을 직선과 점 표시로 잇는다. 사이 값을 보간해 매끄럽게 하거나 D+20 뒤로 늘이지 않는다. 없는 값이나 전망처럼 보이지 않게 하기 위해서다 (REQ-WEB-31, REQ-WEB-33, 절대 규칙 A, C)
-- **면책**: 프론트는 면책, 고지 문장을 갖지 않고 API가 내려준 값만 쓴다. SHORT는 `meta.disclaimer`(REQ-DIS-08)로 받고, LONG과 통계 고지의 전달 경로는 API 이슈에서 정한다 (REQ-DIS-15, 절대 규칙 B)
+- **숫자 표시**: API가 원값과 표시 문자열을 함께 내려준다(`meanCar`, `meanCarText`). 표시 문자열은 백엔드 포맷터 하나가 만들어 텔레그램 메시지와 같은 형식을 쓴다. 프론트는 원값을 차트 좌표에만 쓰고, 보이는 숫자(점 라벨, 툴팁, 표)는 표시 문자열을 그대로 쓴다. 차트에 숫자 축 눈금을 두지 않는다. 자릿수는 OQ-15에서 정한다 (REQ-WEB-34, 절대 규칙 C)
+- **곡선**: `/stats/{type}`는 저장된 4개 시점(D0, D+1, D+5, D+20)의 평균, 중앙값 CAR을 직선과 점 표시로 잇는다. 사이 값을 보간해 매끄럽게 하거나 D+20 뒤로 늘이지 않는다. 노출 여부와 ALL 대체는 창마다 정해지므로(REQ-STAT-21, REQ-STAT-24), 네 창이 모두 노출되고 같은 기준일 때만 곡선을 그리고 아니면 표만 보인다. x축은 거래일에 비례한다. 없는 값이나 전망처럼 보이지 않고, D+5에서 D+20 구간의 기울기가 과장되지 않게 하기 위해서다 (REQ-WEB-31, REQ-WEB-33, 절대 규칙 A, C)
+- **면책**: 프론트는 면책, 고지 문장을 갖지 않고 API가 내려준 값만 쓴다. SHORT는 `meta.disclaimer`(REQ-DIS-08)로 받고, LONG과 통계 고지의 전달 경로는 API 이슈에서 정한다. 값을 받지 못하면 통계 블록을 그리지 않는다 (REQ-DIS-15, 절대 규칙 B)
 - **출력**: 외부 문자열은 JSX 텍스트 바인딩으로만 출력하고 `dangerouslySetInnerHTML`을 쓰지 않는다 (REQ-WEB-32)
-- **문구 검사**: `check-compliance.sh`가 `frontend/src`의 화면 문구를 같은 금지어 목록으로 검사하고, 면책 문장 복사도 검사한다. 프론트 코드에 직접 쓰는 문구(제목, 라벨, 안내, 방법론 설명)는 Thymeleaf였다면 `templates/`에 있어 이미 검사 대상이었다 (REQ-DIS-16)
+- **문구 검사**: 화면 코드와 문구 파일은 `frontend/src`에 둔다. `check-compliance.sh`가 그 아래 `ts`, `tsx`, `js`, `jsx`, `md`, `mdx`, `json` 파일을 같은 금지어 목록으로 검사하고, 면책 문장 복사도 줄바꿈과 공백을 무시하고 검사한다. 프론트 코드에 직접 쓰는 문구(제목, 라벨, 안내, 방법론 설명)는 Thymeleaf였다면 `templates/`에 있어 이미 검사 대상이었다 (REQ-DIS-16)
 - **배포**: 프론트는 Vercel(Hobby, Root Directory `frontend`)에 둔다. Hobby는 비상업 용도만 허용하는데 ADR-0008의 비상업 운영과 맞는다. 백엔드는 ADR-0004 서버에 그대로 둔다
 
 ## 대안과 기각 이유
@@ -41,14 +41,15 @@
 ## 영향
 - REQ 폐기와 대체: WEB-01 → WEB-29, WEB-03 → WEB-30, WEB-06 → WEB-31, WEB-14 → WEB-32, WEB-23 → WEB-33
 - REQ 신설: WEB-34, DIS-15, DIS-16
-- REQ 수정: WEB-20 검증 방법(배치 → 단위. sitemap은 프론트가 하루 주기로 다시 만든다)
+- REQ 수정: WEB-20 검증 방법(배치 → 단위. sitemap은 프론트가 하루 주기로 다시 만든다). sitemap에 넣을 공시 목록 API는 API 이슈에서 정한다
 - 나머지 WEB, DIS 요구사항은 그대로다. 프론트에서 지키는 방식:
   - WEB-12, WEB-13 경로 변수 검증은 API와 프론트 라우트 양쪽에서 지킨다
   - WEB-17 `Cache-Control`은 API 응답에 둔다. 페이지 캐시는 Next.js 재검증이 맡는다
   - WEB-16(차트 숫자를 표로도), DIS-06(푸터 면책), DIS-07(통계 고지)은 프론트가 API 값으로 그린다
 - 규칙: `frontend.md` 신설, `web.md`(JSON API 기준), `compliance.md`(적용 경로에 `frontend/src`)
-- 센서: `check-compliance.sh`가 `frontend/src`의 `.ts`, `.tsx`를 검사한다(주석 줄, 테스트 파일 제외)
-- 리뷰 기준: 프론트 화면 문구도 compliance-reviewer 대상이다
+- 센서: `check-compliance.sh`가 `frontend/src`의 화면 코드와 문구 파일을 검사한다(주석, 테스트 파일 제외)
+- 목업 데이터: 테스트와 로컬 개발에서만 쓰고, 운영 빌드가 목업을 불러오면 실패시킨다(장치는 뼈대 이슈). 가짜 통계가 공개 화면에 나가지 않게 한다 (절대 규칙 C)
+- 리뷰 기준: 프론트 화면 문구도 compliance-reviewer 대상이다. 프론트 코드의 REQ 대비 동작(30초 갱신, 재검증 주기, 경로 변수 404)을 볼 리뷰어 배정은 뼈대 이슈에서 정한다
 - 전제 조건: Vercel이 부를 수 있는 백엔드 외부 HTTPS 주소. ADR-0004 전제 조건 표의 "외부 HTTPS"와 같은 항목이고 아직 미확인이다. 그 전에는 목업 데이터나 로컬 백엔드로 개발한다
 - 확인 필요: Hobby 플랜에서 함수 리전을 서울(`icn1`)로 고를 수 있는지는 배포 때 확인한다
 - 개발 도구(구조 결정은 아니다, 뼈대 이슈에서 설치): impeccable(디자인 스킬은 하나만), Vercel react-best-practices, composition-patterns, web-design-guidelines, typescript-lsp, next-devtools-mcp, chrome-devtools-mcp, 내장 dataviz. 다듬기 단계에서 fix-layout-shift. 디자인 스킬이 화면 문구를 지어내지 않게 `frontend.md`가 막는다
