@@ -349,7 +349,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DIS-13 | 통계 표현은 방향을 단정하지 않는 중립 표현을 쓴다("상승 비율" 대신 "양(+)인 비율") | 명세 §12.1, 충돌 결정 | 단위 | TODO |
 | REQ-DIS-14 | 채널 설명에 면책 문구를 고정한다 | 명세 §13.4 | 수동 | TODO |
 | REQ-DIS-15 | 프론트엔드는 면책, 고지 문장을 코드에 두지 않고 API가 내려준 값만 쓴다. SHORT는 `meta.disclaimer`로 받고 LONG과 통계 고지도 API로 받는다. 면책, 고지 값을 받지 못하면 통계 블록을 그리지 않는다 (ADR-0009) | ADR-0009 | 센서(`check-compliance.sh`) + 단위 | TODO |
-| REQ-DIS-16 | `frontend/src`의 화면 코드와 문구 파일(`ts`, `tsx`, `js`, `jsx`, `md`, `mdx`, `json`)을 `forbidden-words.txt`로 검사한다. 주석과 테스트 파일은 뺀다 (ADR-0009) | ADR-0009 | 센서(`check-compliance.sh`) | DONE |
+| REQ-DIS-16 | `frontend/src`의 화면 코드와 문구 파일(`ts`, `tsx`, `js`, `jsx`, `md`, `mdx`, `json`)을 `forbidden-words.txt`로 검사한다. 코드 파일은 줄 전체 `//` 주석과 블록 주석만 빼고(줄 끝 `//` 주석은 검사한다), `md`, `mdx`, `json`은 줄 전체를 본다. 테스트 파일은 뺀다 (ADR-0009) | ADR-0009 | 센서(`check-compliance.sh`) | DONE |
 
 ### SND 발송
 
@@ -451,7 +451,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-28 | `/c/{stockCode}`: 종목별 공시 이력과 각 공시 유형의 통계 링크. 공시별 사후 수익률은 보이지 않는다, 캐시 10분 | 명세 §14.1, ADR-0008 | 통합 | TODO |
 | REQ-WEB-29 | 웹 화면은 `frontend/`의 Next.js(App Router, TypeScript)로 만들고 Vercel에 배포한다. 로그인 없는 읽기 전용이고, 페이지는 서버에서 API를 불러 렌더링하며 재검증 주기는 각 라우트의 캐시 시간을 따른다. Spring은 JSON API만 제공한다 (ADR-0009) | ADR-0009 | 수동 | TODO |
 | REQ-WEB-30 | `/`: 오늘의 중요 공시 목록(최신순, 30초마다 같은 출처 API를 다시 불러 새 항목만 추가), 캐시 30초 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
-| REQ-WEB-31 | `/stats/{type}`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR을 직선과 점 표시로 잇는 곡선. 네 창이 모두 노출되고(REQ-STAT-21) 같은 기준(모두 시장별이거나 모두 ALL, REQ-STAT-24)일 때만 곡선을 그리고, 아니면 표만 보인다. x축은 거래일에 비례하고 눈금은 D0, D+1, D+5, D+20만 둔다. 보간해 매끄럽게 하거나 D+20 뒤로 늘이지 않는다. 표본 기간, 방법론과 한계, 캐시 1시간 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
+| REQ-WEB-31 | `/stats/{type}`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR을 직선과 점 표시로 잇는 곡선. 네 창이 모두 노출되고(REQ-STAT-21) 같은 기준(모두 시장별이거나 모두 ALL, REQ-STAT-24)일 때만 곡선을 그리고, 아니면 표만 보인다. ALL로 대체한 창은 곡선과 표에서 창마다 "전체 시장 기준"을 함께 보인다(REQ-STAT-24). x축은 거래일에 비례하고 눈금은 D0, D+1, D+5, D+20만 둔다. 보간해 매끄럽게 하거나 D+20 뒤로 늘이지 않는다. 표본 기간, 방법론과 한계, 캐시 1시간 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
 | REQ-WEB-32 | 외부 문자열은 JSX 텍스트 바인딩으로만 출력한다. `dangerouslySetInnerHTML` 금지(ESLint `react/no-danger`) (ADR-0009) | 명세 §14.2, ADR-0009 | 단위 | TODO |
 | REQ-WEB-33 | `GET /api/stats/{type}/curve?sub=&market=`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR 배열과 창마다 노출 여부, ALL 대체 여부 (ADR-0009) | 명세 §14.3, ADR-0009 | 통합 | TODO |
 | REQ-WEB-34 | API는 숫자를 원값과 표시 문자열로 함께 내려준다(`meanCar`, `meanCarText`). 표시 문자열은 백엔드 포맷터 하나가 만든다. 프론트는 원값을 차트 좌표에만 쓰고, 보이는 숫자(점 라벨, 툴팁, 표)는 표시 문자열을 그대로 쓴다. 차트에 숫자 축 눈금을 두지 않는다 (ADR-0009, OQ-15) | ADR-0009 | 통합 | TODO |
