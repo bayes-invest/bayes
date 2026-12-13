@@ -21,7 +21,7 @@ paths:
 | 배치 | 잡 재시작, 재실행 결과 동일성 | spring-batch-test + Testcontainers | `src/integrationTest` |
 | 교차검증 | 통계 결과 Java ↔ Python | pytest | `research/tests` (빌드 밖) |
 
-- `./gradlew test`: 도커 없이 빠르게. `./gradlew integrationTest`: 도커 필요
+- `backend/`에서 `./gradlew test`: 도커 없이 빠르게. `./gradlew integrationTest`: 도커 필요
 - H2를 쓰지 않는다. `ON CONFLICT`, `percentile_cont`, 파티션 테이블이 다르게 동작해 운영에서만 깨진다
 - 시각은 고정 `Clock`을 주입한다
 

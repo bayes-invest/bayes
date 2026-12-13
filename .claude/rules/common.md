@@ -75,7 +75,7 @@ paths:
 
 ## 포맷
 
-Spotless + Eclipse 포맷터가 자동으로 맞춘다 (파라미터 2개 이상이면 하나씩 줄바꿈, 닫는 괄호 단독 줄). 빌드의 `spotlessCheck`가 실패하면 `./gradlew spotlessApply`.
+Spotless + Eclipse 포맷터가 자동으로 맞춘다 (파라미터 2개 이상이면 하나씩 줄바꿈, 닫는 괄호 단독 줄). 빌드의 `spotlessCheck`가 실패하면 `cd backend && ./gradlew spotlessApply`.
 
 도구가 판단하지 못하는 세 가지만 지킨다:
 

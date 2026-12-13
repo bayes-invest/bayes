@@ -10,11 +10,11 @@
 #       면책은 검사를 통과한 본문 뒤에 붙인다 (OQ-10). 면책 본문은 compliance-reviewer가 본다.
 set -uo pipefail
 root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"; cd "$root"
-list=src/main/resources/compliance/forbidden-words.txt
+list=backend/src/main/resources/compliance/forbidden-words.txt
 [[ -f $list ]] || { echo "compliance: 금지어 목록 없음 ($list)"; exit 1; }
 
-RES_RE='(src/main/resources/(templates|prompts)/|fallback[^/]*\.yml$|messages[^/]*\.properties$)'
-JAVA_RE='^src/main/java/bayes/module/(notifier|summary)/.*\.java$'
+RES_RE='(backend/src/main/resources/(templates|prompts)/|fallback[^/]*\.yml$|messages[^/]*\.properties$)'
+JAVA_RE='^backend/src/main/java/bayes/module/(notifier|summary)/.*\.java$'
 
 deny=(); allow=()
 while IFS= read -r line || [[ -n "$line" ]]; do
@@ -76,7 +76,7 @@ else
   if [[ -n "$disc" ]]; then
     while IFS= read -r lit; do
       [[ ${#lit} -lt 8 ]] && continue
-      dup=$(git grep --untracked -n -F "$lit" -- 'src/main/**' 2>/dev/null | grep -v '/Disclaimer\.java:' || true)
+      dup=$(git grep --untracked -n -F "$lit" -- 'backend/src/main/**' 2>/dev/null | grep -v '/Disclaimer\.java:' || true)
       [[ -n "$dup" ]] && { echo "  면책 문구 복사 - Disclaimer 상수를 참조하세요:"; echo "$dup" | sed 's/^/    /'; fail=1; }
     done < <(grep -oE '"[^"]+"' "$disc" | tr -d '"')
   fi

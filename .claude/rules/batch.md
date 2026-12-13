@@ -1,7 +1,7 @@
 ---
 description: 배치 앱(Spring Batch 잡) 작성 규칙
 paths:
-  - "src/main/java/bayes/app/batch/**"
+  - "backend/src/main/java/bayes/app/batch/**"
 ---
 
 # Batch

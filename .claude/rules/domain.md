@@ -1,7 +1,7 @@
 ---
 description: domain 모듈의 엔티티, 값 객체, 포트 작성 규칙
 paths:
-  - "src/main/java/bayes/domain/**"
+  - "backend/src/main/java/bayes/domain/**"
 ---
 
 # Domain

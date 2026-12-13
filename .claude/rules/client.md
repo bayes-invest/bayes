@@ -1,7 +1,7 @@
 ---
 description: 외부 연동 client 모듈(DART, KRX, 텔레그램, LLM) 작성 규칙
 paths:
-  - "src/main/java/bayes/client/**"
+  - "backend/src/main/java/bayes/client/**"
 ---
 
 # Client
