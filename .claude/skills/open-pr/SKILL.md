@@ -17,7 +17,7 @@ allowed-tools: Read, Grep, Glob, Bash, Agent
 2. `git fetch origin {대상}` 후 `git log origin/{대상}..HEAD --oneline`, `git diff origin/{대상}...HEAD --stat`으로 변경 요약(이슈, 계획서, REQ, 영역별 파일)을 만든다.
    로컬 `{대상}` 브랜치는 뒤처져 있을 수 있어 기준으로 쓰지 않는다. 대상이 `develop`이 아니면 리뷰어 프롬프트에 대상 브랜치를 적는다.
 3. 바뀐 파일에 해당하는 리뷰어를 병렬로 부르고 프롬프트에 변경 요약을 넣는다. 해당하는 리뷰어가 없으면 리뷰를 건너뛰고 본문의 리뷰어 판정에 `해당 없음`을 적는다.
-   - 메인 코드(`src/main`), `requirements.md`, `open-questions.md` → logic-reviewer
+   - 메인 코드(`backend/src/main`), `requirements.md`, `open-questions.md` → logic-reviewer
    - 사용자 노출 문구(템플릿, 메시지, 프롬프트, 폴백, 봇 응답, `Disclaimer`) → compliance-reviewer
    - 외부 입력(Webhook, 경로 변수, 봇 명령), 시크릿, client → security-reviewer
 4. 판정이 `수정 필요`나 `사용자 결정 필요`면 지적을 보여주고 PR을 열지 않고 멈춘다. 문구 수준 지적은 사용자 승인 시 반영하고 재리뷰 없이 진행한다.

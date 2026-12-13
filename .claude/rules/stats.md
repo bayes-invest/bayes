@@ -1,8 +1,8 @@
 ---
 description: 통계 계산(이벤트 스터디), 통계 배치, research 교차검증 규칙
 paths:
-  - "src/main/java/bayes/module/stats/**"
-  - "src/main/java/bayes/app/batch/**"
+  - "backend/src/main/java/bayes/module/stats/**"
+  - "backend/src/main/java/bayes/app/batch/**"
   - "research/**"
 ---
 

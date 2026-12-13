@@ -1,13 +1,13 @@
 ---
 description: 기능 모듈 내부 구조, 트랜잭션, 모듈 간 이벤트 규칙
 paths:
-  - "src/main/java/bayes/module/collector/**"
-  - "src/main/java/bayes/module/classifier/**"
-  - "src/main/java/bayes/module/stats/**"
-  - "src/main/java/bayes/module/summary/**"
-  - "src/main/java/bayes/module/notifier/**"
-  - "src/main/java/bayes/module/sender/**"
-  - "src/main/java/bayes/module/web/**"
+  - "backend/src/main/java/bayes/module/collector/**"
+  - "backend/src/main/java/bayes/module/classifier/**"
+  - "backend/src/main/java/bayes/module/stats/**"
+  - "backend/src/main/java/bayes/module/summary/**"
+  - "backend/src/main/java/bayes/module/notifier/**"
+  - "backend/src/main/java/bayes/module/sender/**"
+  - "backend/src/main/java/bayes/module/web/**"
 ---
 
 # Module

@@ -5,10 +5,10 @@ paths:
   - "**/src/main/resources/prompts/**"
   - "**/fallback*.yml"
   - "**/messages*.properties"
-  - "src/main/java/bayes/module/notifier/**"
-  - "src/main/java/bayes/module/summary/**"
+  - "backend/src/main/java/bayes/module/notifier/**"
+  - "backend/src/main/java/bayes/module/summary/**"
   - "**/Disclaimer.java"
-  - "src/main/resources/compliance/**"
+  - "backend/src/main/resources/compliance/**"
 ---
 
 # Compliance
@@ -17,7 +17,7 @@ Bayes는 "추천이 아니라 검증 가능한 사실 + 과거 통계"만 준다
 
 ## 금지어
 
-- 목록은 `src/main/resources/compliance/forbidden-words.txt` 하나다. 요약 검증기, 빌드 테스트, `check-compliance.sh`가 모두 이 파일을 읽는다. 코드에 별도 목록을 만들지 않는다
+- 목록은 `backend/src/main/resources/compliance/forbidden-words.txt` 하나다. 요약 검증기, 빌드 테스트, `check-compliance.sh`가 모두 이 파일을 읽는다. 코드에 별도 목록을 만들지 않는다
 - `!`로 시작하는 줄은 **허용 복합어**다 (`!공개매수`). 검사 전에 허용어를 먼저 지운다. 공시 원문 용어가 금지어에 걸려 요약이 매번 폴백되는 걸 막는다
 - 문구가 금지어에 걸리면 **금지어를 지우지 말고** 중립 표현으로 바꾼다. 허용어를 추가해야 하면 사용자 승인을 받는다 (`protect-files.sh`가 확인을 요청한다)
 
