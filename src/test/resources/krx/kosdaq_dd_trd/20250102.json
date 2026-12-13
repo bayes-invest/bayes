@@ -10,23 +10,23 @@
       "OPNPRC_IDX": "",
       "HGPRC_IDX": "",
       "LWPRC_IDX": "",
-      "ACC_TRDVOL": "741587124",
-      "ACC_TRDVAL": "5912360145938",
-      "MKTCAP": "344423635810547"
+      "ACC_TRDVOL": "702318640",
+      "ACC_TRDVAL": "6128450972316",
+      "MKTCAP": "358206447193880"
     },
     {
       "BAS_DD": "20250102",
       "IDX_CLSS": "KOSDAQ",
       "IDX_NM": "코스닥",
-      "CLSPRC_IDX": "686.63",
-      "CMPPREVDD_IDX": "8.44",
-      "FLUC_RT": "1.24",
-      "OPNPRC_IDX": "678.98",
-      "HGPRC_IDX": "687.25",
-      "LWPRC_IDX": "675.96",
-      "ACC_TRDVOL": "689240166",
-      "ACC_TRDVAL": "5902848924843",
-      "MKTCAP": "340828537296936"
+      "CLSPRC_IDX": "712.48",
+      "CMPPREVDD_IDX": "-3.27",
+      "FLUC_RT": "-0.46",
+      "OPNPRC_IDX": "716.10",
+      "HGPRC_IDX": "718.33",
+      "LWPRC_IDX": "709.85",
+      "ACC_TRDVOL": "655904213",
+      "ACC_TRDVAL": "6117302548129",
+      "MKTCAP": "354180226905431"
     }
   ]
 }

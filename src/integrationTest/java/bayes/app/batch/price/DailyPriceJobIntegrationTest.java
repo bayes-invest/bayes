@@ -126,14 +126,15 @@ class DailyPriceJobIntegrationTest {
                                 row -> row.get("close").toString(), row -> row.get("change").toString(),
                                 row -> row.get("volume"))
                         .containsExactly(
-                                org.assertj.core.groups.Tuple.tuple("005930", "KOSPI", "53400.00", "200.00", 16630538L),
-                                org.assertj.core.groups.Tuple.tuple("024810", "KOSDAQ", "899.00", "0.00", 0L),
-                                org.assertj.core.groups.Tuple.tuple("060310", "KOSDAQ", "1890.00", "42.00", 220234L),
-                                org.assertj.core.groups.Tuple.tuple("095570", "KOSPI", "4295.00", "-10.00", 273943L));
+                                org.assertj.core.groups.Tuple.tuple("005930", "KOSPI", "61700.00", "-300.00",
+                                        14205330L),
+                                org.assertj.core.groups.Tuple.tuple("024810", "KOSDAQ", "742.00", "0.00", 0L),
+                                org.assertj.core.groups.Tuple.tuple("060310", "KOSDAQ", "2135.00", "45.00", 186420L),
+                                org.assertj.core.groups.Tuple.tuple("095570", "KOSPI", "5180.00", "20.00", 312580L));
                 s.assertThat(지수())
                         .extracting(row -> row.get("index_code"), row -> row.get("close").toString())
-                        .containsExactly(org.assertj.core.groups.Tuple.tuple("KOSDAQ", "686.63"),
-                                org.assertj.core.groups.Tuple.tuple("KOSPI", "2398.94"));
+                        .containsExactly(org.assertj.core.groups.Tuple.tuple("KOSDAQ", "712.48"),
+                                org.assertj.core.groups.Tuple.tuple("KOSPI", "2512.37"));
                 s.assertThat(probes.alerts).isEmpty();
             });
         }
@@ -200,7 +201,7 @@ class DailyPriceJobIntegrationTest {
             assertThat(jdbc.queryForMap(
                     "SELECT market, close FROM daily_price WHERE stock_code = '005930' AND trade_date = DATE '2025-01-02'"))
                     .containsEntry("market", "KOSPI")
-                    .hasEntrySatisfying("close", close -> assertThat(close.toString()).isEqualTo("53400.00"));
+                    .hasEntrySatisfying("close", close -> assertThat(close.toString()).isEqualTo("61700.00"));
         }
     }
 
@@ -211,9 +212,9 @@ class DailyPriceJobIntegrationTest {
 
         @Test
         void 형식이_틀린_행은_건너뛰고_잡이_끝날_때_건너뛴_수를_한_번_알린다() throws Exception {
-            // given: 녹화 응답의 060310 종가만 숫자가 아닌 값으로 바꾼 합성 응답
+            // given: 테스트 응답의 060310 종가만 숫자가 아닌 값으로 바꾼 합성 응답
             KrxStub.응답(KOSDAQ_DAILY, BAS_DD, KrxStub.json(KrxStub.read("ksq_bydd_trd/20250102-normal.json")
-                    .replace("\"TDD_CLSPRC\": \"1890\"", "\"TDD_CLSPRC\": \"-\"")));
+                    .replace("\"TDD_CLSPRC\": \"2135\"", "\"TDD_CLSPRC\": \"-\"")));
 
             // when
             JobExecution execution = 실행한다();

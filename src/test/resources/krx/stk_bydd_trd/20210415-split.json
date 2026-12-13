@@ -6,16 +6,16 @@
       "ISU_NM": "삼성전자",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "84100",
-      "CMPPREVDD_PRC": "100",
-      "FLUC_RT": "0.12",
-      "TDD_OPNPRC": "83700",
-      "TDD_HGPRC": "84500",
-      "TDD_LWPRC": "83400",
-      "ACC_TRDVOL": "16377412",
-      "ACC_TRDVAL": "1375438313400",
-      "MKTCAP": "502058712455000",
-      "LIST_SHRS": "5969782550"
+      "TDD_CLSPRC": "79300",
+      "CMPPREVDD_PRC": "-400",
+      "FLUC_RT": "-0.50",
+      "TDD_OPNPRC": "79800",
+      "TDD_HGPRC": "80100",
+      "TDD_LWPRC": "78900",
+      "ACC_TRDVOL": "15028640",
+      "ACC_TRDVAL": "1195152596000",
+      "MKTCAP": "466517181650000",
+      "LIST_SHRS": "5882940500"
     },
     {
       "BAS_DD": "20210415",
@@ -23,16 +23,16 @@
       "ISU_NM": "카카오",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "120500",
-      "CMPPREVDD_PRC": "8500",
-      "FLUC_RT": "7.59",
-      "TDD_OPNPRC": "120500",
-      "TDD_HGPRC": "132500",
-      "TDD_LWPRC": "118000",
-      "ACC_TRDVOL": "17115015",
-      "ACC_TRDVAL": "2099371759000",
-      "MKTCAP": "53479021252500",
-      "LIST_SHRS": "443809305"
+      "TDD_CLSPRC": "110000",
+      "CMPPREVDD_PRC": "7500",
+      "FLUC_RT": "7.32",
+      "TDD_OPNPRC": "107500",
+      "TDD_HGPRC": "115500",
+      "TDD_LWPRC": "101500",
+      "ACC_TRDVOL": "15882407",
+      "ACC_TRDVAL": "1725226460375",
+      "MKTCAP": "46381607800000",
+      "LIST_SHRS": "421650980"
     }
   ]
 }

@@ -6,16 +6,16 @@
       "ISU_NM": "AJ네트웍스",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "4295",
-      "CMPPREVDD_PRC": "-10",
-      "FLUC_RT": "-0.23",
-      "TDD_OPNPRC": "4325",
-      "TDD_HGPRC": "4495",
-      "TDD_LWPRC": "4195",
-      "ACC_TRDVOL": "273943",
-      "ACC_TRDVAL": "1166509215",
-      "MKTCAP": "194360599905",
-      "LIST_SHRS": "45252759"
+      "TDD_CLSPRC": "5180",
+      "CMPPREVDD_PRC": "20",
+      "FLUC_RT": "0.39",
+      "TDD_OPNPRC": "5170",
+      "TDD_HGPRC": "5260",
+      "TDD_LWPRC": "5110",
+      "ACC_TRDVOL": "312580",
+      "ACC_TRDVAL": "1619164400",
+      "MKTCAP": "206253406800",
+      "LIST_SHRS": "39817260"
     },
     {
       "BAS_DD": "20250102",
@@ -23,16 +23,16 @@
       "ISU_NM": "삼성전자",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "53400",
-      "CMPPREVDD_PRC": "200",
-      "FLUC_RT": "0.38",
-      "TDD_OPNPRC": "52700",
-      "TDD_HGPRC": "53600",
-      "TDD_LWPRC": "52300",
-      "ACC_TRDVOL": "16630538",
-      "ACC_TRDVAL": "878413120092",
-      "MKTCAP": "318786388170000",
-      "LIST_SHRS": "5969782550"
+      "TDD_CLSPRC": "61700",
+      "CMPPREVDD_PRC": "-300",
+      "FLUC_RT": "-0.48",
+      "TDD_OPNPRC": "61900",
+      "TDD_HGPRC": "62300",
+      "TDD_LWPRC": "61200",
+      "ACC_TRDVOL": "14205330",
+      "ACC_TRDVAL": "877534260750",
+      "MKTCAP": "358629232410000",
+      "LIST_SHRS": "5812467300"
     }
   ]
 }

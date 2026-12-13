@@ -34,7 +34,7 @@ import static bayes.app.batch.KrxStub.KOSPI_INDEX;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-// 기준일 2025-01-02. 녹화 응답(src/test/resources/krx/README.md)으로 가격 스텝이 돈다. 2024-12-30에 접수한 백필 공시의 D0는 2025-01-02다
+// 기준일 2025-01-02. KRX 테스트 응답(src/test/resources/krx/README.md)으로 가격 스텝이 돈다. 2024-12-30에 접수한 백필 공시의 D0는 2025-01-02다
 @BayesIntegrationTest
 @ContextConfiguration(classes = BatchApplication.class)
 @TestPropertySource(properties = {"client.krx.rate-limit.limit-for-period=100", "client.krx.retry.max-attempts=1"})

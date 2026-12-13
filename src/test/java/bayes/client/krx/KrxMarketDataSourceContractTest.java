@@ -152,9 +152,9 @@ class KrxMarketDataSourceContractTest {
                 s.assertThat(quote.name()).isEqualTo("AJ네트웍스");
                 s.assertThat(quote.market()).isEqualTo(Market.KOSPI);
                 s.assertThat(quote.tradeDate()).isEqualTo(LocalDate.of(2025, 1, 2));
-                s.assertThat(quote.close()).isEqualByComparingTo("4295");
-                s.assertThat(quote.change()).isEqualByComparingTo("-10");
-                s.assertThat(quote.volume()).isEqualTo(273943L);
+                s.assertThat(quote.close()).isEqualByComparingTo("5180");
+                s.assertThat(quote.change()).isEqualByComparingTo("20");
+                s.assertThat(quote.volume()).isEqualTo(312580L);
             });
         }
 
@@ -183,8 +183,8 @@ class KrxMarketDataSourceContractTest {
 
             // then
             assertSoftly(s -> {
-                s.assertThat(kakao.close()).isEqualByComparingTo("120500");
-                s.assertThat(kakao.change()).isEqualByComparingTo("8500");
+                s.assertThat(kakao.close()).isEqualByComparingTo("110000");
+                s.assertThat(kakao.change()).isEqualByComparingTo("7500");
             });
         }
 
@@ -200,7 +200,7 @@ class KrxMarketDataSourceContractTest {
             assertSoftly(s -> {
                 s.assertThat(halted.volume()).isZero();
                 s.assertThat(halted.change()).isEqualByComparingTo(BigDecimal.ZERO);
-                s.assertThat(halted.close()).isEqualByComparingTo("44700");
+                s.assertThat(halted.close()).isEqualByComparingTo("38250");
             });
         }
 
@@ -214,8 +214,8 @@ class KrxMarketDataSourceContractTest {
 
             // then
             assertSoftly(s -> {
-                s.assertThat(listed.close()).isEqualByComparingTo("505000");
-                s.assertThat(listed.change()).isEqualByComparingTo("-92000");
+                s.assertThat(listed.close()).isEqualByComparingTo("351500");
+                s.assertThat(listed.change()).isEqualByComparingTo("-60500");
             });
         }
 
@@ -255,7 +255,7 @@ class KrxMarketDataSourceContractTest {
         void 종가가_빈_행은_건너뛰고_종목코드를_남긴다() {
             // given
             String body = 녹화("stk_bydd_trd/20250102-normal.json")
-                    .replace("\"TDD_CLSPRC\": \"4295\"", "\"TDD_CLSPRC\": \"\"");
+                    .replace("\"TDD_CLSPRC\": \"5180\"", "\"TDD_CLSPRC\": \"\"");
             응답한다(KOSPI_DAILY, "20250102", 200, body);
 
             // when
@@ -272,7 +272,7 @@ class KrxMarketDataSourceContractTest {
         void 거래량에_문자가_섞인_행은_건너뛴다() {
             // given
             String body = 녹화("stk_bydd_trd/20250102-normal.json")
-                    .replace("\"ACC_TRDVOL\": \"273943\"", "\"ACC_TRDVOL\": \"273,943\"");
+                    .replace("\"ACC_TRDVOL\": \"312580\"", "\"ACC_TRDVOL\": \"312,580\"");
             응답한다(KOSPI_DAILY, "20250102", 200, body);
 
             // when & then
@@ -309,7 +309,7 @@ class KrxMarketDataSourceContractTest {
             // then
             assertThat(index).hasValueSatisfying(q -> assertSoftly(s -> {
                 s.assertThat(q.market()).isEqualTo(Market.KOSPI);
-                s.assertThat(q.close()).isEqualByComparingTo("2398.94");
+                s.assertThat(q.close()).isEqualByComparingTo("2512.37");
             }));
         }
 
@@ -320,7 +320,7 @@ class KrxMarketDataSourceContractTest {
 
             // when & then
             assertThat(source.fetchIndex(LocalDate.of(2025, 1, 2), Market.KOSDAQ))
-                    .hasValueSatisfying(q -> assertThat(q.close()).isEqualByComparingTo("686.63"));
+                    .hasValueSatisfying(q -> assertThat(q.close()).isEqualByComparingTo("712.48"));
         }
 
         @Test
@@ -356,7 +356,7 @@ class KrxMarketDataSourceContractTest {
                 s.assertThat(aj.name()).isEqualTo("AJ네트웍스");
                 s.assertThat(aj.market()).isEqualTo(Market.KOSPI);
                 s.assertThat(aj.listedDate()).isEqualTo(LocalDate.of(2015, 8, 21));
-                s.assertThat(aj.listedShares()).isEqualTo(45252759L);
+                s.assertThat(aj.listedShares()).isEqualTo(39817260L);
             });
         }
     }

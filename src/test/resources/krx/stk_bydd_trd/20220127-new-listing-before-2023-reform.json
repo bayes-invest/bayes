@@ -6,16 +6,16 @@
       "ISU_NM": "LG에너지솔루션",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "505000",
-      "CMPPREVDD_PRC": "-92000",
-      "FLUC_RT": "-15.41",
-      "TDD_OPNPRC": "597000",
-      "TDD_HGPRC": "598000",
-      "TDD_LWPRC": "450000",
-      "ACC_TRDVOL": "15946992",
-      "ACC_TRDVAL": "8155323955500",
-      "MKTCAP": "118170000000000",
-      "LIST_SHRS": "234000000"
+      "TDD_CLSPRC": "351500",
+      "CMPPREVDD_PRC": "-60500",
+      "FLUC_RT": "-14.68",
+      "TDD_OPNPRC": "412000",
+      "TDD_HGPRC": "413000",
+      "TDD_LWPRC": "330000",
+      "ACC_TRDVOL": "13052880",
+      "ACC_TRDVAL": "4916040930000",
+      "MKTCAP": "69737600000000",
+      "LIST_SHRS": "198400000"
     }
   ]
 }
