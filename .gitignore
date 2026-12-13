@@ -39,6 +39,9 @@ __pycache__/
 # research 내보내기(종목별 시세, REQ-DATA-09). 출력은 레포 밖 BAYES_EXPORT_DIR에 두고, 잘못 지정해도 커밋되지 않게 한다
 research/**/*.csv
 
+# KRX 실제 응답 녹화(record 명령 출력). 테스트에는 합성 응답만 커밋한다 (REQ-DATA-09, #58)
+research/krx/recordings/
+
 # Gradle, IDE
 .gradle/
 build/
