@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
 
-/** KRX 녹화 응답(src/test/resources/krx/README.md)의 권리락일 행. 직전 종가는 README에 적은 값이다. */
+/** KRX 합성 응답(src/test/resources/krx/README.md)의 권리락일 행. 직전 종가는 README에 적은 값이다. */
 @Tag("REQ-STAT-35")
 @Tag("REQ-STAT-37")
 class DailyReturnsRecordedTest {
@@ -37,8 +37,8 @@ class DailyReturnsRecordedTest {
 
     @ParameterizedTest(name = "{0}")
     @CsvSource({
-            "stk_bydd_trd/20210208-bonus-rights-issue.json, 2021-02-05, 2021-02-08, 169500",
-            "stk_bydd_trd/20210125-rights-issue.json, 2021-01-22, 2021-01-25, 34950"})
+            "stk_bydd_trd/20210208-bonus-rights-issue.json, 2021-02-05, 2021-02-08, 152000",
+            "stk_bydd_trd/20210125-rights-issue.json, 2021-01-22, 2021-01-25, 41250"})
     void 권리락일_수익률은_기준가로_계산해_마이너스_30퍼센트_이하로_떨어지지_않는다(
             String recording,
             LocalDate previousDay,

@@ -6,16 +6,16 @@
       "ISU_NM": "이화전기",
       "MKT_NM": "KOSDAQ",
       "SECT_TP_NM": "관리종목(소속부없음)",
-      "TDD_CLSPRC": "400",
-      "CMPPREVDD_PRC": "105",
-      "FLUC_RT": "35.59",
-      "TDD_OPNPRC": "300",
-      "TDD_HGPRC": "400",
-      "TDD_LWPRC": "255",
-      "ACC_TRDVOL": "42445877",
-      "ACC_TRDVAL": "15995697910",
-      "MKTCAP": "87579456000",
-      "LIST_SHRS": "218948640"
+      "TDD_CLSPRC": "318",
+      "CMPPREVDD_PRC": "87",
+      "FLUC_RT": "37.66",
+      "TDD_OPNPRC": "240",
+      "TDD_HGPRC": "318",
+      "TDD_LWPRC": "205",
+      "ACC_TRDVOL": "38904512",
+      "ACC_TRDVAL": "10513944368",
+      "MKTCAP": "59562179100",
+      "LIST_SHRS": "187302450"
     }
   ]
 }

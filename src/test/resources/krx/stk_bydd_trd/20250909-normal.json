@@ -6,16 +6,16 @@
       "ISU_NM": "삼성전자",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "71500",
-      "CMPPREVDD_PRC": "1400",
-      "FLUC_RT": "2.00",
-      "TDD_OPNPRC": "70100",
-      "TDD_HGPRC": "71500",
-      "TDD_LWPRC": "70000",
-      "ACC_TRDVOL": "14870245",
-      "ACC_TRDVAL": "1055356549000",
-      "MKTCAP": "423254111423000",
-      "LIST_SHRS": "5919637922"
+      "TDD_CLSPRC": "66800",
+      "CMPPREVDD_PRC": "900",
+      "FLUC_RT": "1.37",
+      "TDD_OPNPRC": "66000",
+      "TDD_HGPRC": "66900",
+      "TDD_LWPRC": "65700",
+      "ACC_TRDVOL": "13507128",
+      "ACC_TRDVAL": "896197942800",
+      "MKTCAP": "386779601840000",
+      "LIST_SHRS": "5790113800"
     }
   ]
 }

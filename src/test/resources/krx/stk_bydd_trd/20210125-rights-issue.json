@@ -6,16 +6,16 @@
       "ISU_NM": "대한항공",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "30350",
-      "CMPPREVDD_PRC": "3250",
-      "FLUC_RT": "11.99",
-      "TDD_OPNPRC": "28200",
-      "TDD_HGPRC": "31800",
-      "TDD_LWPRC": "28100",
-      "ACC_TRDVOL": "12392646",
-      "ACC_TRDVAL": "376105304050",
-      "MKTCAP": "5287264789550",
-      "LIST_SHRS": "174209713"
+      "TDD_CLSPRC": "35350",
+      "CMPPREVDD_PRC": "3400",
+      "FLUC_RT": "10.64",
+      "TDD_OPNPRC": "32400",
+      "TDD_HGPRC": "36450",
+      "TDD_LWPRC": "31900",
+      "ACC_TRDVOL": "10875220",
+      "ACC_TRDVAL": "370029360500",
+      "MKTCAP": "5957289464000",
+      "LIST_SHRS": "168523040"
     }
   ]
 }

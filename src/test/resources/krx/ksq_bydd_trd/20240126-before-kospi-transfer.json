@@ -6,16 +6,16 @@
       "ISU_NM": "엘앤에프",
       "MKT_NM": "KOSDAQ",
       "SECT_TP_NM": "우량기업부",
-      "TDD_CLSPRC": "159400",
-      "CMPPREVDD_PRC": "1900",
-      "FLUC_RT": "1.21",
-      "TDD_OPNPRC": "151500",
-      "TDD_HGPRC": "162100",
-      "TDD_LWPRC": "151200",
-      "ACC_TRDVOL": "1664781",
-      "ACC_TRDVAL": "263326790500",
-      "MKTCAP": "5777903305000",
-      "LIST_SHRS": "36247825"
+      "TDD_CLSPRC": "132700",
+      "CMPPREVDD_PRC": "2100",
+      "FLUC_RT": "1.61",
+      "TDD_OPNPRC": "130600",
+      "TDD_HGPRC": "134200",
+      "TDD_LWPRC": "129800",
+      "ACC_TRDVOL": "1248330",
+      "ACC_TRDVAL": "164561102250",
+      "MKTCAP": "4500978315000",
+      "LIST_SHRS": "33918450"
     }
   ]
 }

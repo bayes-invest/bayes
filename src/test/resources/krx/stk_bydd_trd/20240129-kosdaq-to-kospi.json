@@ -6,16 +6,16 @@
       "ISU_NM": "엘앤에프",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "145100",
-      "CMPPREVDD_PRC": "-14300",
-      "FLUC_RT": "-8.97",
-      "TDD_OPNPRC": "159300",
-      "TDD_HGPRC": "160400",
-      "TDD_LWPRC": "145000",
-      "ACC_TRDVOL": "894180",
-      "ACC_TRDVAL": "133819131200",
-      "MKTCAP": "5259559407500",
-      "LIST_SHRS": "36247825"
+      "TDD_CLSPRC": "121900",
+      "CMPPREVDD_PRC": "-10800",
+      "FLUC_RT": "-8.14",
+      "TDD_OPNPRC": "132400",
+      "TDD_HGPRC": "133000",
+      "TDD_LWPRC": "121500",
+      "ACC_TRDVOL": "712904",
+      "ACC_TRDVAL": "90681388800",
+      "MKTCAP": "4134659055000",
+      "LIST_SHRS": "33918450"
     }
   ]
 }

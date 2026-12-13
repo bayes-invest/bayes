@@ -6,16 +6,16 @@
       "ISU_NM": "F&F홀딩스",
       "MKT_NM": "KOSPI",
       "SECT_TP_NM": "",
-      "TDD_CLSPRC": "63000",
-      "CMPPREVDD_PRC": "-27000",
+      "TDD_CLSPRC": "51800",
+      "CMPPREVDD_PRC": "-22200",
       "FLUC_RT": "-30.00",
-      "TDD_OPNPRC": "90000",
-      "TDD_HGPRC": "90000",
-      "TDD_LWPRC": "63000",
-      "ACC_TRDVOL": "1058680",
-      "ACC_TRDVAL": "67010145400",
-      "MKTCAP": "487530855000",
-      "LIST_SHRS": "7738585"
+      "TDD_OPNPRC": "74000",
+      "TDD_HGPRC": "74000",
+      "TDD_LWPRC": "51800",
+      "ACC_TRDVOL": "1174265",
+      "ACC_TRDVAL": "73861268500",
+      "MKTCAP": "425559274000",
+      "LIST_SHRS": "8215430"
     }
   ]
 }

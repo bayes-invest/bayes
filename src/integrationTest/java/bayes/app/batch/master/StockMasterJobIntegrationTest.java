@@ -113,10 +113,10 @@ class StockMasterJobIntegrationTest {
                         .extracting(row -> row.get("stock_code"), row -> row.get("corp_code"),
                                 row -> row.get("name"), row -> row.get("market"), row -> row.get("listed"),
                                 row -> row.get("listed_shares"))
-                        .containsExactly(tuple("005930", null, "삼성전자", "KOSPI", true, 5969782550L),
-                                tuple("024810", null, "이화전기", "KOSDAQ", true, 218948640L),
-                                tuple("060310", null, "3S", "KOSDAQ", true, 53059040L),
-                                tuple("095570", null, "AJ네트웍스", "KOSPI", true, 45252759L));
+                        .containsExactly(tuple("005930", null, "삼성전자", "KOSPI", true, 5812467300L),
+                                tuple("024810", null, "이화전기", "KOSDAQ", true, 187302450L),
+                                tuple("060310", null, "3S", "KOSDAQ", true, 61284700L),
+                                tuple("095570", null, "AJ네트웍스", "KOSPI", true, 39817260L));
                 s.assertThat(probes.alerts).isEmpty();
             });
         }
@@ -166,7 +166,7 @@ class StockMasterJobIntegrationTest {
             // given
             jdbc.update("""
                     INSERT INTO stock_master (stock_code, name, market, listed, listed_shares)
-                    VALUES ('060310', '3S', 'KOSDAQ', true, 53059040)
+                    VALUES ('060310', '3S', 'KOSDAQ', true, 61284700)
                     """);
             KrxStub.reset();
             KrxStub.녹화(KOSPI_BASE_INFO, BAS_DD, "stk_isu_base_info/20250102.json");
@@ -196,13 +196,13 @@ class StockMasterJobIntegrationTest {
 
         @Test
         void 받은_종목만_갱신하고_목록에_없는_종목을_폐지로_바꾸지_않은_채_경고한다() throws Exception {
-            // given: 녹화 응답의 060310 상장주식수만 숫자가 아닌 값으로 바꾼 합성 응답
+            // given: 테스트 응답의 060310 상장주식수만 숫자가 아닌 값으로 바꾼 합성 응답
             jdbc.update("""
                     INSERT INTO stock_master (stock_code, name, market, listed, listed_shares)
-                    VALUES ('060310', '3S', 'KOSDAQ', true, 53059040)
+                    VALUES ('060310', '3S', 'KOSDAQ', true, 61284700)
                     """);
             KrxStub.응답(KOSDAQ_BASE_INFO, BAS_DD, KrxStub.json(KrxStub.read("ksq_isu_base_info/20250102.json")
-                    .replace("\"LIST_SHRS\": \"53059040\"", "\"LIST_SHRS\": \"-\"")));
+                    .replace("\"LIST_SHRS\": \"61284700\"", "\"LIST_SHRS\": \"-\"")));
 
             // when
             JobExecution execution = 실행한다();

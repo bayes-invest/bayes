@@ -6,16 +6,16 @@
       "ISU_NM": "엠로",
       "MKT_NM": "KOSDAQ",
       "SECT_TP_NM": "기술성장기업부",
-      "TDD_CLSPRC": "28300",
-      "CMPPREVDD_PRC": "-4400",
-      "FLUC_RT": "-13.46",
-      "TDD_OPNPRC": "32700",
-      "TDD_HGPRC": "39800",
-      "TDD_LWPRC": "28300",
-      "ACC_TRDVOL": "5678968",
-      "ACC_TRDVAL": "192346985300",
-      "MKTCAP": "153557498000",
-      "LIST_SHRS": "5426060"
+      "TDD_CLSPRC": "21050",
+      "CMPPREVDD_PRC": "-2850",
+      "FLUC_RT": "-11.92",
+      "TDD_OPNPRC": "23900",
+      "TDD_HGPRC": "27450",
+      "TDD_LWPRC": "21050",
+      "ACC_TRDVOL": "4382615",
+      "ACC_TRDVAL": "102388842938",
+      "MKTCAP": "102473505000",
+      "LIST_SHRS": "4868100"
     }
   ]
 }

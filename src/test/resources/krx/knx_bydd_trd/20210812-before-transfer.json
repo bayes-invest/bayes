@@ -6,16 +6,16 @@
       "ISU_NM": "엠로",
       "MKT_NM": "KONEX",
       "SECT_TP_NM": "일반기업부",
-      "TDD_CLSPRC": "26000",
-      "CMPPREVDD_PRC": "300",
-      "FLUC_RT": "1.17",
-      "TDD_OPNPRC": "25750",
-      "TDD_HGPRC": "26100",
-      "TDD_LWPRC": "25500",
-      "ACC_TRDVOL": "23386",
-      "ACC_TRDVAL": "604724100",
-      "MKTCAP": "139756604000",
-      "LIST_SHRS": "5375254"
+      "TDD_CLSPRC": "18450",
+      "CMPPREVDD_PRC": "250",
+      "FLUC_RT": "1.37",
+      "TDD_OPNPRC": "18200",
+      "TDD_HGPRC": "18600",
+      "TDD_LWPRC": "18100",
+      "ACC_TRDVOL": "31207",
+      "ACC_TRDVAL": "572258363",
+      "MKTCAP": "88786935000",
+      "LIST_SHRS": "4812300"
     }
   ]
 }
