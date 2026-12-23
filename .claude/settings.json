@@ -17,6 +17,9 @@
       "Grep",
       "Bash(./gradlew *)",
       "Bash(cd backend && ./gradlew *)",
+      "Bash(cd frontend && npm run *)",
+      "Bash(cd frontend && npm test*)",
+      "Bash(cd frontend && npm ci)",
       "Bash(bash .claude/scripts/check-compliance.sh*)",
       "Bash(bash .claude/hooks/test-hooks.sh*)",
       "Bash(ls)",
@@ -75,6 +78,9 @@
       "Bash(docker image prune*)",
       "Bash(docker container prune*)"
     ]
+  },
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": true
   },
   "hooks": {
     "PreToolUse": [
