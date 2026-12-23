@@ -1,0 +1,102 @@
+# [PLAN-72] 오늘의 공시 목록 화면과 웹 공통 틀
+
+> 이슈: #72 / 브랜치: feat/72-disclosure-list-page
+> 요구사항: REQ-WEB-30, REQ-WEB-21, REQ-WEB-24, REQ-WEB-29, REQ-WEB-02, REQ-WEB-15, REQ-WEB-17, REQ-WEB-25, REQ-WEB-32, REQ-WEB-35, REQ-DIS-06, REQ-DIS-08, REQ-DIS-15, REQ-BASE-27~32
+
+## 목표
+웹의 첫 화면으로 오늘의 중요 공시 목록(`/`)을 만들고, 뒤 화면이 함께 쓸 상단 띠, 면책 푸터, API 공통 응답과 오류 형식을 세운다. 통계 숫자는 다루지 않는다.
+
+## 지금 상태에서 확인한 것
+- 백엔드에 웹 서버 의존성이 없다. `module/web`은 비어 있고 app-server는 HTTP를 열지 않는다
+- 중요 공시는 하루 중앙값 36건, 95% 68건, 최대 101건이다(로컬 DB, 2025-12-01 이후). 페이지를 나누지 않고 한 번에 준다
+- `rcept_dt` 조건을 받치는 인덱스가 없어 하루 조회가 43만 행을 훑는다(약 44ms)
+- 정정 공시가 많다. 2025-12-01 이후 중요 공시 9,361건 중 5,013건(54%)이다 → D1
+- DART 목록에는 공시 시각이 없다. 우리가 아는 시각은 수집 시각(`first_seen_at`)뿐이다 → D3
+- 유형 이름은 `disclosure_type.label_ko`에 있다. 견본의 "자기주식취득", "단일판매ㆍ공급계약" 대신 이 값을 쓴다
+
+## 영향 범위
+- 신규: `backend/src/main/java/bayes/module/web/` - 컨트롤러, `DisclosureQueryService`, View, 공통 응답, 오류 처리기
+- 신규: `backend/src/main/java/bayes/domain/disclosure/port/DisclosureListQuery.java`, `backend/src/main/java/bayes/domain/disclosure/DisclosureListItem.java` - 목록 조회 포트와 결과
+- 신규: `backend/src/main/resources/db/migration/V6__disclosure_list_index.sql` - 접수일 인덱스
+- 수정: `backend/build.gradle` - `spring-boot-starter-webmvc`
+- 수정: `ServerApplication`(웹 모듈 스캔), `BatchApplication`, `SenderApplication`(웹 서버를 띄우지 않게 고정), `JdbcDisclosureRepository`, `application.yml`(오류 응답 설정)
+- 신규: `frontend/src/app/page.tsx`(빈 페이지 대체), `frontend/src/components/`(상단 띠, 푸터, 목록), `frontend/src/lib/`(API 호출, 목록 합치기), `frontend/src/mocks/`(목업 API 서버)
+- 수정: `frontend/config/backend-url.ts`의 주소 해석을 `frontend/src/lib/`로 옮긴다. 화면 코드는 `src` 밖을 import할 수 없고 서버 컴포넌트도 같은 주소가 필요하다
+- 수정: `DESIGN.md` 확정 문구, `frontend.md` 폴더 구조, `requirements.md`
+
+## 구현 계획
+> 의존 방향 순서.
+
+1. **domain**: `DisclosureListItem(rceptNo, corpName, corpCls, typeLabel, correction, firstSeenAt)`, 포트 `DisclosureListQuery.findByDate(LocalDate date, boolean importantOnly)` (REQ-WEB-21)
+2. **persistence**: 위 포트의 JDBC 구현. 정렬은 수집 시각 내림차순(없는 값은 뒤), 같으면 접수번호 내림차순. 새 공시가 항상 맨 위에 붙는다. V6 인덱스 (REQ-WEB-30)
+3. **module/web**
+   - `ApiResponse<T>(T data, Meta meta)`, `Meta(asOf, disclaimer)`. 만들 때 `Disclaimer.SHORT`가 자동으로 들어간다 (REQ-WEB-24, REQ-DIS-08)
+   - `ApiErrorStatus.of(ErrorCode)`: ErrorCode → HTTP 상태의 유일한 자리. 오류 응답은 `ProblemDetail` + `code`, 스택트레이스 없음 (REQ-BASE-27~32)
+   - `DisclosureListItemView.from(DisclosureListItem)`: 시장 이름(Y 코스피, K 코스닥, 그 밖은 비움), 시각 문자열(KST `HH:mm`). 엔티티를 넘기지 않는다 (REQ-WEB-15)
+   - `GET /api/disclosures?date=&important=`: `data: { date, items }`. `date`를 빼면 오늘(KST), `important=true`면 중요 공시만. `Cache-Control: public, max-age=30` (REQ-WEB-17, REQ-WEB-21). CORS 허용 헤더를 내지 않는다 (REQ-WEB-25)
+4. **app**: app-server만 HTTP를 연다. app-batch와 app-sender는 웹 서버 없이 뜬다
+5. **frontend 공통**: 와인색 상단 띠(로고, 메뉴), 푸터(API의 `meta.disclaimer`를 그대로 표시, 값이 없으면 문장을 지어내지 않는다) (REQ-DIS-06, REQ-DIS-15)
+6. **frontend 목록**
+   - 서버 컴포넌트가 API를 30초 캐시로 불러 그린다. 빌드 때 백엔드를 부르지 않게 요청 시점에 렌더링한다 (REQ-WEB-29)
+   - `mergeDisclosures(current, next)`: 접수번호로 중복을 빼고 새 공시만 위에 더한다. 응답 날짜가 바뀌면(자정) 목록을 새 날짜로 바꾼다
+   - 30초마다 같은 출처 `/api/disclosures`를 부른다. 탭이 가려져 있으면 쉬고, 실패하면 보이던 목록을 유지한다 (REQ-WEB-30)
+7. **목업**: `frontend/src/mocks/`의 API 서버를 `npm run mock`으로 띄운다. 회사와 공시는 지어낸 이름, 면책은 자리 표시 문자열 (REQ-WEB-35, REQ-DIS-15)
+8. **확인**: 휴대폰(320px, 390px)과 PC 너비 화면을 캡처해 PR을 열기 전에 보여준다
+
+범위 밖: `/d`, `/stats`, `/disclaimer` 화면, Vercel 배포, Lighthouse 측정(REQ-WEB-27)
+
+## 결정 필요
+> 2026-12-23 사용자 결정: D1~D8 모두 추천안(A)
+- [x] D1. 정정 공시 - A. 목록에 넣고 "정정" 배지를 단다 / B. 뺀다(채널 발송 기준 REQ-SND-01과 같게). 추천 A: 웹은 그날 올라온 공시를 빠짐없이 보는 곳이고 배지 디자인도 이미 있다. 대신 목록의 절반쯤이 정정이다
+- [x] D2. 오늘 중요 공시가 없을 때(주말, 이른 아침) - A. 없다는 안내만 보인다 / B. 가장 최근 날의 목록을 그 날짜와 함께 보인다. 추천 A: 제목이 "오늘의 중요 공시"라 지난 공시를 오늘 것으로 오해하지 않는다. B는 날짜별 보기를 만들 때 함께 정한다
+- [x] D3. 목록의 시각 - A. 수집 시각을 보인다 / B. 시각을 빼고 최신순만 지킨다. 추천 A: 공시가 올라온 시각과 폴링 간격(평일 07~20시 1분, 그 밖의 평일 10분, 주말 30분)만큼 차이 날 수 있다. 다만 서버가 멈췄다 켜지면 밀린 공시가 모두 같은 시각으로 보인다. 수집 시각이라는 설명은 방법론 화면(REQ-WEB-08)에 적는다
+- [x] D4. 아직 없는 화면으로 가는 링크 - A. 목록 항목은 상세 화면이 생길 때까지 DART 원문을 새 탭으로 열고, "통계" 메뉴와 면책 링크는 그 화면이 생길 때 넣는다 / B. 모두 연결해 두고 그때까지 404. 추천 A: 이 이슈만으로도 쓸 수 있는 화면이 된다. REQ-DIS-06은 면책 링크가 빠지므로 `TODO`로 남긴다
+- [x] D5. PC 배치 - A. 휴대폰과 같은 한 줄 목록을 가운데에(최대 너비 640px) / B. 두 열 카드. 추천 A: 최신순을 위에서 아래로 읽는 흐름이 유지된다
+- [x] D6. `date` 형식이 틀린 요청 - A. 400 / B. REQ-BASE-32대로 500. 추천 A: 보낸 쪽 잘못이고 서버 장애와 구분된다. 추적표에 쿼리 값 오류 기준이 없어 REQ-BASE-30에 추가한다
+- [x] D7. 서버 안 캐시(Caffeine, REQ-WEB-18) - A. 이 API에는 두지 않고 통계 API에서 도입한다 / B. 지금 30초로 넣는다. 추천 A: 인덱스를 넣으면 조회가 가볍고, 30초 캐시를 한 겹 더 쌓으면 새 공시가 그만큼 늦게 보인다
+- [x] D8. 새 화면 문구 - A. 아래 표대로 / B. 사용자가 고친 문구. 추천 A (`DESIGN.md`: 확정하지 않은 문구는 사용자에게 확인받는다)
+
+| 자리 | 문구 |
+|---|---|
+| 페이지 제목 | 오늘의 중요 공시 |
+| 제목 아래 날짜 | 2026년 12월 23일 |
+| 정정 배지 | 정정 |
+| 시장 | 코스피, 코스닥 |
+| 공시가 없을 때 | 오늘 올라온 중요 공시가 아직 없습니다 |
+| 불러오지 못했을 때 | 공시 목록을 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요 |
+| 브라우저 탭 | 오늘의 중요 공시 - Bayes |
+
+## 검증
+
+> 먼저 테스트 확인: 완료 (2026-12-23)
+
+| REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
+|---|---|---|---|---|
+| REQ-WEB-24, REQ-DIS-08 | 단위 | 먼저 | `backend/src/test/java/bayes/module/web/dto/ApiResponseTest.java` | 고정 시계의 시각이 `asOf`, `Disclaimer.SHORT`가 `disclaimer`에 들어간다 |
+| REQ-BASE-30~32 | 단위 | 먼저 | `backend/src/test/java/bayes/module/web/ApiErrorStatusTest.java` | 공시 없음, 종목 없음은 404, 외부 오류 4종은 503, 나머지는 500(안쪽에서 난 `INVALID_INPUT` 포함). 전체 ErrorCode를 돈다. 쿼리 값 오류 400(D6)은 통합에서 본다 |
+| REQ-WEB-15, REQ-WEB-21 | 단위 | 먼저 | `backend/src/test/java/bayes/module/web/dto/DisclosureListItemViewTest.java` | Y, K, E, 빈 값의 시장 이름. UTC 15:00 앞뒤가 KST 날짜 경계에서 `23:59`, `00:00`. 수집 시각이 없으면 빈 값 |
+| REQ-WEB-30 | 단위 | 먼저 | `frontend/src/lib/merge-disclosures.test.ts` | 새 공시만 위에 추가, 중복 없음, 순서 유지, 새 공시가 없으면 그대로, 날짜가 바뀌면 교체, 늦게 도착한 어제 응답은 무시 |
+| REQ-WEB-11 | 단위 | 먼저 | `frontend/src/lib/dart-url.test.ts` | 접수번호로 DART 원문 주소를 만든다 (D4) |
+| REQ-WEB-30 | 저장소 | 나중 | `backend/src/integrationTest/java/bayes/persistence/DisclosureListQueryIntegrationTest.java` | 날짜 경계, 중요 여부 거르기, 정정 포함(D1), 정렬, 분류 전 공시 |
+| REQ-WEB-02, 17, 21, 25, REQ-BASE-27, 28 | 통합 | 나중 | `backend/src/integrationTest/java/bayes/module/web/DisclosureApiIntegrationTest.java` | 응답 모양, 기본 날짜, 캐시 헤더, 다른 출처 요청에 허용 헤더 없음, 틀린 날짜, 없는 경로 404, 스택트레이스 없음, 쓰기 메서드 매핑 없음 |
+| REQ-BASE-07 | 통합 | 나중 | 기존 `BatchApplicationIntegrationTest` | 배치 앱이 웹 서버를 띄우지 않는다 |
+| REQ-WEB-30, REQ-DIS-15 | 단위 | 나중 | `frontend/src/app/page.test.tsx`, `frontend/src/components/*.test.tsx` | 목록, 빈 날, 실패 화면. 30초 뒤 추가, 가려진 탭에서 쉼, 실패해도 목록 유지. 푸터는 API 값만 표시하고 없으면 비움 |
+| REQ-WEB-29, REQ-WEB-35 | 수동 | 나중 | - | 목업 서버와 실제 로컬 백엔드로 각각 띄워 화면 캡처, 운영 빌드 통과 |
+
+## Deviation Log
+- 뼈대: `backend/src/main/java/bayes/domain/disclosure/DisclosureListItem.java`
+- 뼈대: `backend/src/main/java/bayes/module/web/ApiErrorStatus.java`
+- 뼈대: `backend/src/main/java/bayes/module/web/dto/ApiResponse.java`, `DisclosureListItemView.java`
+- 뼈대: `frontend/src/lib/disclosures.ts`, `merge-disclosures.ts`, `dart-url.ts`
+- 검증 표: REQ-WEB-11 먼저 테스트 추가 - 이유: D4로 목록이 DART 원문을 연다
+- `DisclosureListView`: 응답에 `dateText` 추가 - 이유: 보이는 날짜 문자열도 백엔드가 만든다 (REQ-WEB-34)
+- `mergeDisclosures`: 제네릭으로 변경 - 이유: `dateText`를 함께 넘긴다. 먼저 쓴 테스트는 그대로다
+- `frontend/src/lib/today-disclosures.ts`: 서버가 오늘 날짜를 주소에 넣어 부른다 - 이유: Next 캐시는 만료된 값을 한 번 더 내줄 수 있어 어제 목록이 오늘 것으로 나갈 수 있다 (D2)
+- `frontend/src/lib/use-refresh.ts`: 화면이 열린 직후에도 한 번 부른다 - 이유: 위와 같은 묵은 응답을 바로 메운다
+- `frontend/src/components/load-failure.tsx`: 불러오지 못한 화면도 30초마다 스스로 다시 시도한다 - 이유: 복구되면 목록과 면책이 함께 나온다
+- `frontend/config/backend-url.ts`: 주소 해석은 `src/lib/backend-url.ts`, rewrites는 `config/api-rewrites.ts`로 나눔
+- `ApiExceptionHandler`: Spring이 만든 4xx의 `code`는 `COM-001` - 이유: 맞는 ErrorCode가 따로 없다. 요청 값이 담긴 설명은 빼고 상태와 코드만 준다
+- `DisclosureApiController`: 연도가 1~9999를 벗어난 날짜는 400 - 이유: ISO 형식은 받지만 DB의 date 범위를 넘어 500이 된다
+- 검증 표: `BatchApplicationIntegrationTest` 대신 `backend/src/integrationTest/java/bayes/app/NonWebApplicationIntegrationTest.java` - 이유: `@SpringBootTest`는 main을 거치지 않아 웹을 끈 설정을 볼 수 없다. `ApiErrorIntegrationTest`도 추가
+- REQ-BASE-25, 26, 30은 `TODO`로 둔다 - 이유: 경로 변수를 받는 API가 아직 없다
+- 확인: 실제 공시를 옮긴 임시 DB와 운영 빌드로 320, 390, 1280px 화면과 30초 추가를 확인했다. 하루 조회는 V6 인덱스로 약 1ms
