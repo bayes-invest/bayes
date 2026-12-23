@@ -17,8 +17,8 @@ public class PriceBackfillJobParametersValidator implements JobParametersValidat
     static final String PARAM_FROM = "from";
     static final String PARAM_TO = "to";
 
-    // KRX 유가, 코스닥 일별매매정보와 지수의 제공 시작일 (REQ-PRE-06, REQ-DATA-07)
-    static final LocalDate SOURCE_START = LocalDate.of(2010, 1, 4);
+    // 공공데이터포털 주식시세정보, 지수시세정보의 제공 시작일 (REQ-DATA-14)
+    static final LocalDate SOURCE_START = LocalDate.of(2020, 1, 2);
 
     private final Clock clock;
 
@@ -32,7 +32,7 @@ public class PriceBackfillJobParametersValidator implements JobParametersValidat
         }
         if (from.isBefore(SOURCE_START)) {
             throw new InvalidJobParametersException(
-                    "가격 백필 from은 KRX 제공 시작일 " + SOURCE_START + " 이후다 (from=" + from + ")");
+                    "가격 백필 from은 가격 출처의 제공 시작일 " + SOURCE_START + " 이후다 (from=" + from + ")");
         }
         // 당일분은 그날 밤까지 제공되지 않는다 (REQ-STAT-26)
         LocalDate yesterday = LocalDate.now(clock).minusDays(1);

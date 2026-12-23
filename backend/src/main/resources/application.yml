@@ -33,11 +33,12 @@ client:
       max-attempts: 4
       initial-interval: 2s
       multiplier: 2.0
-  krx:
-    base-url: https://data-dbg.krx.co.kr
-    api-key: ${KRX_API_KEY:}
+  # 공공데이터포털 금융위원회 시세. 인증키는 Decoding 키를 넣는다 (PLAN-70)
+  public-data:
+    base-url: https://apis.data.go.kr
+    api-key: ${DATA_GO_KR_API_KEY:}
     connect-timeout: 3s
-    # 하루치 코스닥 일별매매정보가 약 0.6MB다 (#41)
+    # 하루치 코스닥 시세는 약 1,800행이다
     read-timeout: 30s
     retry:
       max-attempts: 4
@@ -47,7 +48,7 @@ client:
       limit-for-period: 2
       refresh-period: 1s
       timeout: 10s
-    # 키당 하루 10,000건 중 research 몫을 남긴다 (PLAN-44 D1)
+    # 포털 하루 10,000건 중 research 몫을 남긴다 (PLAN-44 D1)
     daily-limit: 9000
   telegram:
     # 관리자 전용 봇. 서비스 봇과 토큰을 나눈다 (REQ-OPS-10). 수집 회차 안에서 동기로 보내므로 타임아웃을 짧게 둔다

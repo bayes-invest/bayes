@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20210115",
+            "srtnCd": "020560",
+            "isinCd": "KR7020560009",
+            "itmsNm": "아시아나항공",
+            "mrktCtg": "KOSPI",
+            "clpr": "16350",
+            "vs": "0",
+            "fltRt": "0",
+            "mkp": "16350",
+            "hipr": "18600",
+            "lopr": "15200",
+            "trqu": "21904377",
+            "trPrc": "364160267625",
+            "lstgStCnt": "69874210",
+            "mrktTotAmt": "1142443333500"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 기준일의 유가, 코스닥 종목기본정보로 종목 마스터를 맞춘다 (REQ-COL-27, REQ-COL-28). 목록에서 빠진 종목은 listed=false다 (PLAN-46 D2). 한 시장이라도 응답이
+ * 기준일의 유가, 코스닥 시세 응답으로 종목 마스터를 맞춘다 (REQ-COL-27, REQ-COL-28). 목록에서 빠진 종목은 listed=false다 (PLAN-46 D2). 한 시장이라도 응답이
  * 비면(비거래일, 아직 제공 전) 전 종목이 폐지로 바뀌지 않게 마스터를 그대로 두고 경고한다.
  */
 @Slf4j

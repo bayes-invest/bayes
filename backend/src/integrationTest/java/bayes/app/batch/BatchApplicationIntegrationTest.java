@@ -7,6 +7,7 @@ import bayes.app.batch.master.StockMasterJobConfig;
 import bayes.app.batch.partition.PartitionJobConfig;
 import bayes.app.batch.price.PriceJobConfig;
 import bayes.app.batch.stats.StatsJobConfig;
+import bayes.client.publicdata.PublicDataMarketDataSource;
 import bayes.domain.market.port.MarketDataSource;
 import bayes.module.collector.scheduler.CollectorPollScheduler;
 import org.junit.jupiter.api.Tag;
@@ -60,7 +61,7 @@ class BatchApplicationIntegrationTest {
 
     @Test
     @Tag("REQ-COL-29")
-    @Tag("REQ-DATA-11")
+    @Tag("REQ-DATA-14")
     @Tag("REQ-DB-03")
     @Tag("REQ-STAT-27")
     void BatchApplication에는_공시_백필과_가격_마스터_파티션_유형_통계_잡이_등록된다() {
@@ -72,10 +73,12 @@ class BatchApplicationIntegrationTest {
     }
 
     @Test
-    @Tag("REQ-DATA-11")
-    void BatchApplication에는_KRX_가격_출처가_하나_연결된다() {
+    @Tag("REQ-DATA-14")
+    void BatchApplication에는_공공데이터포털_가격_출처가_하나_연결된다() {
         // when & then
-        assertThat(context.getBeansOfType(MarketDataSource.class)).hasSize(1);
+        assertThat(context.getBeansOfType(MarketDataSource.class).values())
+                .singleElement()
+                .isInstanceOf(PublicDataMarketDataSource.class);
     }
 
     @Test

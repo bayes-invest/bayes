@@ -16,7 +16,7 @@ spring:
 client:
   dart:
     api-key: TESTKEYNOTREAL00000000000000000000000000
-  krx:
+  public-data:
     api-key: TESTKEYNOTREAL
 
 bayes:

@@ -2,7 +2,7 @@ package bayes.architecture;
 
 import bayes.app.server.fixture.AppFixtures;
 import bayes.client.dart.fixture.DartFixtures;
-import bayes.client.krx.fixture.KrxFixtures;
+import bayes.client.publicdata.fixture.PublicDataFixtures;
 import bayes.common.fixture.CommonFixtures;
 import bayes.domain.fixture.DomainFixtures;
 import bayes.messaging.fixture.MessagingFixtures;
@@ -163,15 +163,15 @@ class ArchitectureRuleViolationTest {
         @Test
         void 다른_client를_참조하면_실패한다() {
             // when & then
-            assertThat(violates(BayesArchitectureRules::clientsIndependent, DartFixtures.UsesKrx.class,
-                    KrxFixtures.Target.class)).isTrue();
+            assertThat(violates(BayesArchitectureRules::clientsIndependent, DartFixtures.UsesPublicData.class,
+                    PublicDataFixtures.Target.class)).isTrue();
         }
 
         @Test
         void 다른_client를_참조하지_않으면_통과한다() {
             // when & then
             assertThat(violates(BayesArchitectureRules::clientsIndependent, DartFixtures.UsesDomain.class,
-                    KrxFixtures.Target.class)).isFalse();
+                    PublicDataFixtures.Target.class)).isFalse();
         }
     }
 

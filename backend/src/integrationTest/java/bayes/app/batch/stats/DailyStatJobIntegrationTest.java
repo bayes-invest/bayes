@@ -2,7 +2,7 @@ package bayes.app.batch.stats;
 
 import bayes.BayesIntegrationTest;
 import bayes.app.batch.BatchApplication;
-import bayes.app.batch.KrxStub;
+import bayes.app.batch.PublicDataStub;
 import bayes.app.batch.price.PriceJobConfig;
 import bayes.fixture.StatsRows;
 import org.junit.jupiter.api.AfterEach;
@@ -27,22 +27,23 @@ import org.springframework.test.context.TestPropertySource;
 import java.time.LocalDate;
 import java.util.UUID;
 
-import static bayes.app.batch.KrxStub.KOSDAQ_DAILY;
-import static bayes.app.batch.KrxStub.KOSDAQ_INDEX;
-import static bayes.app.batch.KrxStub.KOSPI_DAILY;
-import static bayes.app.batch.KrxStub.KOSPI_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSDAQ_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSDAQ_STOCKS;
+import static bayes.app.batch.PublicDataStub.Api.KOSPI_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSPI_STOCKS;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-// 기준일 2025-01-02. KRX 테스트 응답(src/test/resources/krx/README.md)으로 가격 스텝이 돈다. 2024-12-30에 접수한 백필 공시의 D0는 2025-01-02다
+// 기준일 2025-01-02. 테스트 응답(src/test/resources/publicdata/README.md)으로 가격 스텝이 돈다. 2024-12-30에 접수한 백필 공시의 D0는 2025-01-02다
 @BayesIntegrationTest
 @ContextConfiguration(classes = BatchApplication.class)
-@TestPropertySource(properties = {"client.krx.rate-limit.limit-for-period=100", "client.krx.retry.max-attempts=1"})
+@TestPropertySource(properties = {"client.public-data.rate-limit.limit-for-period=100",
+        "client.public-data.retry.max-attempts=1"})
 @Tag("REQ-STAT-27")
 class DailyStatJobIntegrationTest {
 
     private static final String DATE = "2025-01-02";
-    private static final String BAS_DD = "20250102";
+    private static final String BAS_DT = "20250102";
     private static final String RCEPT_NO = "20241230000001";
 
     private final JobOperator jobOperator;
@@ -62,20 +63,20 @@ class DailyStatJobIntegrationTest {
     }
 
     @DynamicPropertySource
-    static void KRX_주소를_WireMock으로(DynamicPropertyRegistry registry) {
-        registry.add("client.krx.base-url", KrxStub::baseUrl);
+    static void 포털_주소를_WireMock으로(DynamicPropertyRegistry registry) {
+        registry.add("client.public-data.base-url", PublicDataStub::baseUrl);
     }
 
     @BeforeEach
-    void 공시와_KRX_응답을_준비한다() {
+    void 공시와_포털_응답을_준비한다() {
         StatsRows.비운다(jdbc);
-        redis.delete(redis.keys("quota:krx:*"));
+        redis.delete(redis.keys("quota:public_data:*"));
         StatsRows.공시(jdbc, RCEPT_NO, "005930", "RIGHTS_ISSUE", LocalDate.of(2024, 12, 30), false, null);
-        KrxStub.reset();
-        KrxStub.녹화(KOSPI_INDEX, BAS_DD, "kospi_dd_trd/20250102.json");
-        KrxStub.녹화(KOSDAQ_INDEX, BAS_DD, "kosdaq_dd_trd/20250102.json");
-        KrxStub.녹화(KOSPI_DAILY, BAS_DD, "stk_bydd_trd/20250102-normal.json");
-        KrxStub.녹화(KOSDAQ_DAILY, BAS_DD, "ksq_bydd_trd/20250102-normal.json");
+        PublicDataStub.reset();
+        PublicDataStub.녹화(KOSPI_INDEX, BAS_DT, "index/kospi-20250102.json");
+        PublicDataStub.녹화(KOSDAQ_INDEX, BAS_DT, "index/kosdaq-20250102.json");
+        PublicDataStub.녹화(KOSPI_STOCKS, BAS_DT, "stock/kospi-20250102-normal.json");
+        PublicDataStub.녹화(KOSDAQ_STOCKS, BAS_DT, "stock/kosdaq-20250102-normal.json");
     }
 
     @AfterEach
@@ -117,9 +118,9 @@ class DailyStatJobIntegrationTest {
     @Test
     void 가격_적재가_실패하면_뒤_스텝은_돌지_않는다() throws Exception {
         // given
-        KrxStub.응답(KOSPI_DAILY, BAS_DD, aResponse().withStatus(401)
+        PublicDataStub.응답(KOSPI_STOCKS, BAS_DT, aResponse().withStatus(401)
                 .withHeader("Content-Type", "application/json")
-                .withBody(KrxStub.read("error/401-no-key.json")));
+                .withBody(PublicDataStub.read("error/401-no-key.json")));
 
         // when
         JobExecution execution = jobOperator.start(job, 파라미터());
@@ -141,7 +142,7 @@ class DailyStatJobIntegrationTest {
         jdbc.execute("ALTER TABLE type_stat RENAME TO type_stat_renamed");
         JobExecution failed = jobOperator.start(job, parameters);
         jdbc.execute("ALTER TABLE type_stat_renamed RENAME TO type_stat");
-        int krxCallsBefore = KrxStub.요청().size();
+        int callsBefore = PublicDataStub.요청().size();
 
         // when
         JobExecution restarted = jobOperator.start(job, parameters);
@@ -162,7 +163,7 @@ class DailyStatJobIntegrationTest {
                                     BatchStatus.FAILED));
             s.assertThat(restarted.getStatus()).isEqualTo(BatchStatus.COMPLETED);
             s.assertThat(스텝(restarted)).containsExactly(StatsJobConfig.TYPE_STAT_STEP_NAME);
-            s.assertThat(KrxStub.요청()).hasSize(krxCallsBefore);
+            s.assertThat(PublicDataStub.요청()).hasSize(callsBefore);
         });
     }
 }

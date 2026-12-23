@@ -20,6 +20,7 @@ import java.time.Clock;
 
 // 실행(시크릿은 인자로 넘기지 않고 환경변수로만 준다):
 //   매일: --spring.batch.job.enabled=true --spring.batch.job.name=dailyStatJob date={전 평일}
+//         평일 18:00에 돈다 (REQ-STAT-26, PLAN-70 D1)
 //         가격 적재 → D0 확정 → 이벤트 수익률 → 유형 통계. 스텝이 실패하면 뒤 스텝은 돌지 않고,
 //         같은 파라미터로 다시 돌리면 실패한 스텝부터 이어간다 (REQ-STAT-27, PLAN-50 D6)
 //   백필, 재계산: --spring.batch.job.name=eventReturnJob date={기준일} [recompute=true] [run={아무 값}]

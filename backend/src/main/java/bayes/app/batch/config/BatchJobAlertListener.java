@@ -59,7 +59,7 @@ public class BatchJobAlertListener implements JobExecutionListener {
         String reason = step.getExecutionContext().getString(STOP_REASON_KEY, null);
         if (STOP_RATE_LIMITED.equals(reason)) {
             String date = step.getExecutionContext().getString(STOPPED_DATE_KEY, NO_CAUSE);
-            adminAlert.send(AlertLevel.WARN, "[배치] KRX 호출 한도 초과로 " + job + " 중단",
+            adminAlert.send(AlertLevel.WARN, "[배치] 가격 출처 호출 한도 초과로 " + job + " 중단",
                     "job=" + job + ", step=" + stepName + ", date=" + date);
         }
     }

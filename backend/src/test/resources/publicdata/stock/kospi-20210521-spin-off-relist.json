@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20210521",
+            "srtnCd": "007700",
+            "isinCd": "KR7007700008",
+            "itmsNm": "F&F홀딩스",
+            "mrktCtg": "KOSPI",
+            "clpr": "51800",
+            "vs": "-22200",
+            "fltRt": "-30",
+            "mkp": "74000",
+            "hipr": "74000",
+            "lopr": "51800",
+            "trqu": "1174265",
+            "trPrc": "73861268500",
+            "lstgStCnt": "8215430",
+            "mrktTotAmt": "425559274000"
+          }
+        ]
+      }
+    }
+  }
+}

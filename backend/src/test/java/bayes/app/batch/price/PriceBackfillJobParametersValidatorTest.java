@@ -86,22 +86,22 @@ class PriceBackfillJobParametersValidatorTest {
     }
 
     @Nested
-    @DisplayName("from이 KRX 제공 시작일(2010-01-04) 근처면")
-    @Tag("REQ-DATA-11")
+    @DisplayName("from이 가격 출처의 제공 시작일(2020-01-02) 근처면")
+    @Tag("REQ-DATA-14")
     class SourceStart {
 
         @Test
         void 제공_시작일이면_통과한다() {
             // when & then
-            assertThatCode(() -> validator.validate(파라미터("2010-01-04", "2026-11-25"))).doesNotThrowAnyException();
+            assertThatCode(() -> validator.validate(파라미터("2020-01-02", "2026-11-25"))).doesNotThrowAnyException();
         }
 
         @Test
         void 제공_시작일_하루_전이면_거절한다() {
             // when & then
-            assertThatThrownBy(() -> validator.validate(파라미터("2010-01-03", "2026-11-25")))
+            assertThatThrownBy(() -> validator.validate(파라미터("2020-01-01", "2026-11-25")))
                     .isInstanceOf(InvalidJobParametersException.class)
-                    .hasMessageContaining("2010-01-04");
+                    .hasMessageContaining("2020-01-02");
         }
     }
 

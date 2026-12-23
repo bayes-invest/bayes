@@ -2,7 +2,7 @@ package bayes.app.batch.master;
 
 import bayes.BayesIntegrationTest;
 import bayes.app.batch.BatchApplication;
-import bayes.app.batch.KrxStub;
+import bayes.app.batch.PublicDataStub;
 import bayes.domain.notify.AlertLevel;
 import bayes.domain.notify.port.AdminAlert;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,23 +33,23 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import static bayes.app.batch.KrxStub.KOSDAQ_BASE_INFO;
-import static bayes.app.batch.KrxStub.KOSPI_BASE_INFO;
+import static bayes.app.batch.PublicDataStub.Api.KOSDAQ_STOCKS;
+import static bayes.app.batch.PublicDataStub.Api.KOSPI_STOCKS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 import static org.assertj.core.groups.Tuple.tuple;
 
-// 기준일 2025-01-02. 녹화 응답: 유가 095570 AJ네트웍스, 005930 삼성전자 / 코스닥 060310 3S, 024810 이화전기
+// 기준일 2025-01-02. 테스트 응답: 유가 095570 AJ네트웍스, 005930 삼성전자 / 코스닥 060310 3S, 024810 이화전기
 @BayesIntegrationTest
 @ContextConfiguration(classes = BatchApplication.class)
 @Import(StockMasterJobIntegrationTest.Probes.class)
-@TestPropertySource(properties = "client.krx.rate-limit.limit-for-period=100")
+@TestPropertySource(properties = "client.public-data.rate-limit.limit-for-period=100")
 @Tag("REQ-COL-28")
 @Tag("REQ-COL-27")
 class StockMasterJobIntegrationTest {
 
-    private static final String BAS_DD = "20250102";
-    private static final String QUOTA_KEYS = "quota:krx:*";
+    private static final String BAS_DT = "20250102";
+    private static final String QUOTA_KEYS = "quota:public_data:*";
 
     private final JobOperator jobOperator;
     private final Job stockMasterJob;
@@ -71,18 +71,18 @@ class StockMasterJobIntegrationTest {
     }
 
     @DynamicPropertySource
-    static void KRX_주소를_WireMock으로(DynamicPropertyRegistry registry) {
-        registry.add("client.krx.base-url", KrxStub::baseUrl);
+    static void 포털_주소를_WireMock으로(DynamicPropertyRegistry registry) {
+        registry.add("client.public-data.base-url", PublicDataStub::baseUrl);
     }
 
     @BeforeEach
-    void 종목_마스터와_KRX_응답을_준비한다() {
+    void 종목_마스터와_포털_응답을_준비한다() {
         jdbc.update("DELETE FROM stock_master");
         redis.delete(redis.keys(QUOTA_KEYS));
         probes.alerts.clear();
-        KrxStub.reset();
-        KrxStub.녹화(KOSPI_BASE_INFO, BAS_DD, "stk_isu_base_info/20250102.json");
-        KrxStub.녹화(KOSDAQ_BASE_INFO, BAS_DD, "ksq_isu_base_info/20250102.json");
+        PublicDataStub.reset();
+        PublicDataStub.녹화(KOSPI_STOCKS, BAS_DT, "stock/kospi-20250102-normal.json");
+        PublicDataStub.녹화(KOSDAQ_STOCKS, BAS_DT, "stock/kosdaq-20250102-normal.json");
     }
 
     private JobExecution 실행한다() throws Exception {
@@ -102,7 +102,7 @@ class StockMasterJobIntegrationTest {
 
         @Test
         @Tag("REQ-DATA-08")
-        void 유가_코스닥_종목기본정보로_시장과_상장주식수를_적재하고_corp_code는_비운다() throws Exception {
+        void 유가_코스닥_시세_응답으로_시장과_상장주식수를_적재하고_corp_code는_비운다() throws Exception {
             // when
             JobExecution execution = 실행한다();
 
@@ -158,7 +158,7 @@ class StockMasterJobIntegrationTest {
     }
 
     @Nested
-    @DisplayName("한 시장의 종목기본정보가 비어 있으면")
+    @DisplayName("한 시장의 응답이 비어 있으면")
     class EmptyMarket {
 
         @Test
@@ -168,8 +168,8 @@ class StockMasterJobIntegrationTest {
                     INSERT INTO stock_master (stock_code, name, market, listed, listed_shares)
                     VALUES ('060310', '3S', 'KOSDAQ', true, 61284700)
                     """);
-            KrxStub.reset();
-            KrxStub.녹화(KOSPI_BASE_INFO, BAS_DD, "stk_isu_base_info/20250102.json");
+            PublicDataStub.reset();
+            PublicDataStub.녹화(KOSPI_STOCKS, BAS_DT, "stock/kospi-20250102-normal.json");
 
             // when
             JobExecution execution = 실행한다();
@@ -201,8 +201,9 @@ class StockMasterJobIntegrationTest {
                     INSERT INTO stock_master (stock_code, name, market, listed, listed_shares)
                     VALUES ('060310', '3S', 'KOSDAQ', true, 61284700)
                     """);
-            KrxStub.응답(KOSDAQ_BASE_INFO, BAS_DD, KrxStub.json(KrxStub.read("ksq_isu_base_info/20250102.json")
-                    .replace("\"LIST_SHRS\": \"61284700\"", "\"LIST_SHRS\": \"-\"")));
+            PublicDataStub.응답(KOSDAQ_STOCKS, BAS_DT,
+                    PublicDataStub.json(PublicDataStub.read("stock/kosdaq-20250102-normal.json")
+                            .replace("\"lstgStCnt\": \"61284700\"", "\"lstgStCnt\": \"-\"")));
 
             // when
             JobExecution execution = 실행한다();
