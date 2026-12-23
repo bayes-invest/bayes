@@ -34,7 +34,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 ## 숫자
 - 보이는 숫자는 API의 표시 문자열(`…Text`)을 그대로 쓴다. 반올림, 단위 변환, 비율 계산을 하지 않는다 (REQ-WEB-34, 절대 규칙 C)
 - 원값은 차트 좌표에만 쓴다. 점 라벨, 툴팁, 표의 숫자는 `…Text`를 쓰고, 차트에 숫자 축 눈금을 두지 않는다(0 기준선만 둔다) (REQ-WEB-34)
-- 숫자에는 고정폭 숫자(`font-variant-numeric: tabular-nums`)를 써서 값이 바뀔 때 글자 폭이 달라져 화면이 밀리지 않게 한다
+- 표와 바뀌는 숫자에는 고정폭 숫자(`font-variant-numeric: tabular-nums`)를 써서 값이 바뀔 때 화면이 밀리지 않게 한다. 크게 쓰는 숫자는 `DESIGN.md`의 Typography를 따른다
 
 ## 면책
 - 면책, 고지 문장을 코드에 쓰지 않는다. API가 준 값(`meta.disclaimer` 등)만 표시한다. 문장을 복사하면 `check-compliance.sh`가 실패한다 (REQ-DIS-15)

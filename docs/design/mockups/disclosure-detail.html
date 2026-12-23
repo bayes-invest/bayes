@@ -28,7 +28,7 @@ body{background:var(--white);color:var(--ink);font-family:"Wanted Sans Variable"
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--wine);outline-offset:2px}
 
-.top{display:flex;align-items:center;justify-content:space-between;height:60px;padding-inline:var(--gutter)}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--s3);min-height:60px;padding-inline:var(--gutter)}
 .top a{display:inline-flex;align-items:center;min-height:44px}
 .logo{display:block;height:24px;width:auto}
 .top nav{display:flex;gap:var(--s3);font-size:var(--t-label);font-weight:400;color:var(--ink-2)}
@@ -46,7 +46,7 @@ h1{min-width:0;font-size:var(--t-name);font-weight:800;line-height:1.15;letter-s
 .when{display:block;margin-top:var(--s1);font-size:var(--t-label);font-weight:400;color:var(--ink-2)}
 .gist{margin-top:var(--s5);max-width:28em;font-size:var(--t-body);font-weight:500;line-height:1.65;letter-spacing:-.012em;text-wrap:pretty}
 .facts{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s3);margin-top:var(--s5)}
-.facts div{flex:1 0 calc(50% - 8px)}
+.facts div,.mid div{flex:1 0 calc(50% - 8px);max-width:100%}
 .facts .key{flex-basis:100%}
 .facts dt{color:var(--ink-2);font-size:var(--t-label);font-weight:500}
 .facts dd{margin-top:var(--s1);font-size:var(--t-sub);font-weight:800;line-height:1.35;letter-spacing:-.02em;white-space:nowrap}
@@ -77,23 +77,25 @@ details[open]::details-content{height:auto}
 .past{background:var(--soft);padding:var(--s6) var(--gutter);border-radius:28px 28px 0 0}
 h2{font-size:var(--t-sub);font-weight:800;line-height:1.35;letter-spacing:-.02em;text-wrap:balance}
 .basis{margin-top:var(--s2);color:var(--ink-2);font-size:var(--t-label);line-height:1.5}
-.mid{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s3);margin-top:var(--s5)}
+.mid{display:flex;flex-wrap:wrap;gap:var(--s3);margin-top:var(--s5)}
 .mid dt{color:var(--ink-2);font-size:var(--t-label);font-weight:500}
 .mid dd{margin-top:var(--s1);font-size:var(--t-stat);font-weight:800;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
-.mid .share{grid-column:1/-1;display:flex;gap:var(--s2);margin-top:var(--s3)}
+.mid .share{flex-basis:100%;display:flex;gap:var(--s2)}
 .mid .share dd{margin:0;font-size:var(--t-label);line-height:1.5;letter-spacing:0}
 .dots{margin-top:var(--s5)}
 /* 가운데 2px 칸이 0 기준선 자리다. 막대와 기준선 사이가 막대끼리의 간격과 같아진다 */
-.plot{position:relative;display:grid;grid-template-columns:repeat(4,1fr) 2px repeat(4,1fr);align-items:end;column-gap:8px;padding-bottom:8px}
+.plot{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 2px repeat(4,minmax(0,1fr));align-items:end;column-gap:8px;padding-bottom:8px}
 .col:nth-child(5){grid-column:6}
-.plot::after{content:"";position:absolute;left:50%;top:-4px;bottom:-30px;width:2px;margin-left:-1px;background:var(--ink)}
-.col{text-align:center;font-size:var(--t-note);font-weight:800;line-height:1.2}
+.plot::after{content:"";position:absolute;left:50%;top:-4px;bottom:calc(-1.4*var(--t-label) - 8px);width:2px;margin-left:-1px;background:var(--ink)}
+.col{container-type:inline-size;text-align:center;font-weight:800;line-height:1.2}
+/* 글자를 키워도 옆 기둥의 건수와 겹치지 않게 기둥 너비를 넘지 않는다 */
+.col span{display:block;white-space:nowrap;font-size:max(14px,min(var(--t-note),44cqi))}
 .col svg{display:block;width:100%;margin-top:var(--s2)}
 .col path{fill:none;stroke:var(--wine);stroke-width:5;stroke-linecap:round}
 .sides{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);padding-top:var(--s2);font-size:var(--t-label);font-weight:800;line-height:1.4}
 .sides span:first-child{text-align:right;padding-right:var(--s3)}
 .sides span:last-child{padding-left:var(--s3)}
-.read{margin-top:var(--s3);color:var(--ink-2);font-size:var(--t-note)}
+.read{margin-top:var(--s3);color:var(--ink-2);font-size:var(--t-note);line-height:1.6}
 .read span{display:inline-block}
 table{width:100%;border-collapse:collapse;font-size:var(--t-label)}
 th,td{padding:8px 0;text-align:left;font-weight:500;border-top:1px solid var(--rule)}
@@ -105,23 +107,25 @@ tbody tr:nth-child(5) :is(th,td){border-top:2px solid var(--ink)}
 .origin a{text-decoration:underline;text-underline-offset:3px}
 .origin a:hover{color:var(--wine)}
 .foot{padding:var(--s4) var(--gutter) var(--s6);background:var(--soft);border-top:1px solid var(--rule);color:var(--ink-2);font-size:var(--t-note);line-height:1.6;text-wrap:pretty}
+.foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.foot a:hover{color:var(--wine)}
 
 @media (max-width:359px){
   :root{--gutter:20px;--t-key:2.625rem;--t-name:2.125rem;--t-stat:1.625rem}
   .top nav{gap:12px}
   .plot{column-gap:5px}
 }
-@media (min-width:600px) and (max-width:959px){ :root{--gutter:max(40px,calc((100vw - 520px)/2))} }
-@media (min-width:960px){
+@media (min-width:600px) and (width<60rem){ :root{--gutter:max(40px,calc((100vw - 520px)/2))} }
+@media (min-width:60rem){
   :root{--gutter:max(56px,calc((100vw - 1200px)/2 + 56px));--t-key:4rem;--t-name:3rem;--t-stat:2.5rem;--t-sub:1.625rem;--t-body:1.25rem;--t-label:1rem;--t-note:.875rem;--s5:40px;--s6:64px}
-  .top{height:76px}
+  .top{min-height:76px}
   .logo{height:28px}
   .top nav{gap:32px}
-  main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:calc(100vh - 76px - 88px)}
+  main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:calc(100vh - 76px - 77px)}
   .now{padding:var(--s6) 72px var(--s6) var(--gutter)}
   .past{padding:var(--s6) var(--gutter) var(--s6) 72px;border-radius:36px 0 0 0}
   .plot{column-gap:14px}
-  .foot{padding-block:var(--s4) 32px}
+  .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--s4);padding-block:var(--s3)}
 }
 @media (prefers-reduced-motion:reduce){*,::details-content{transition:none!important}.source:active{transform:none}}
 </style>
@@ -190,11 +194,24 @@ tbody tr:nth-child(5) :is(th,td){border-top:2px solid var(--ink)}
     <p class="origin">주가 데이터: 금융위원회 <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">주식시세정보</a>, <a href="https://www.data.go.kr/data/15094807/openapi.do" target="_blank" rel="noopener">지수시세정보</a> (공공데이터포털, 공공누리 제1유형)</p>
   </section>
 </main>
-<footer class="foot">[DISCLAIMER_SHORT]</footer>
+<footer class="foot"><p>[DISCLAIMER_SHORT]</p><a href="/disclaimer">면책 안내</a></footer>
 <script>
-// 긴 회사명은 줄을 바꾸지 않고 글자를 줄여 한 줄에 맞춘다 (최소 22px). 1px보다 작은 넘침도 말줄임이 되므로 소수점까지 잰다
-const fitName=()=>{const h=document.querySelector('h1'),r=document.createRange();r.selectNodeContents(h);const over=()=>r.getBoundingClientRect().width>h.getBoundingClientRect().width;h.style.fontSize='';let s=parseFloat(getComputedStyle(h).fontSize);while(over()&&s>22)h.style.fontSize=--s+'px'};
-document.fonts.ready.then(fitName);addEventListener('resize',fitName);fitName();
+// 칸보다 긴 회사명과 숫자는 글자를 줄여 한 줄에 맞춘다. 1px보다 작은 넘침도 잘리므로 소수점까지 잰다
+// 회사명은 1.375rem까지 줄이고 말줄임한다. 숫자는 1.125rem까지 줄이고, 그래도 넘치면 자르지 않고 줄을 바꾼다
+const fit=(el,min)=>{
+  const r=document.createRange(),floor=min*parseFloat(getComputedStyle(document.documentElement).fontSize);
+  r.selectNodeContents(el);
+  const over=()=>r.getBoundingClientRect().width>el.getBoundingClientRect().width+.01;
+  let s=parseFloat(getComputedStyle(el).fontSize);
+  while(over()&&s>floor)el.style.fontSize=--s+'px';
+  if(over()&&el.tagName==='DD')el.style.whiteSpace='normal';
+};
+const fitAll=()=>{
+  const name=document.querySelector('h1'),nums=document.querySelectorAll('.facts dd,.mid dd');
+  [name,...nums].forEach(el=>el.removeAttribute('style'));
+  fit(name,1.375);nums.forEach(el=>fit(el,1.125));
+};
+document.fonts.ready.then(fitAll);addEventListener('resize',fitAll);fitAll();
 </script>
 </body>
 </html>
