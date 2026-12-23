@@ -457,6 +457,22 @@ class PublicDataMarketDataSourceContractTest {
             });
         }
 
+        @Test
+        void 모르는_코드가_붙은_5xx는_일시_장애로_보고_재시도한다() {
+            // given
+            시세를_준다(Market.KOSPI, "20250102", 500,
+                    녹화("error/400-no-service.json").replace("\"12\"", "\"99\""));
+
+            // when
+            ExternalSourceException e = 일별시세_실패를_받는다(LocalDate.of(2025, 1, 2));
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_UNAVAILABLE);
+                s.assertThat(wireMock.getAllServeEvents()).hasSize(4);
+            });
+        }
+
         @ParameterizedTest
         @CsvSource({"22, EXTERNAL_RATE_LIMITED", "99, EXTERNAL_BAD_RESPONSE", "원문, EXTERNAL_BAD_RESPONSE"})
         void 응답은_200이어도_결과_코드가_정상이_아니면_실패다(String code, ErrorCode expected) {

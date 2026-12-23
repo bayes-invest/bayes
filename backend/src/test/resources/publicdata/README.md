@@ -18,7 +18,23 @@
 - 행 안의 산식: `fltRt = vs / (clpr - vs) × 100`(소수 둘째 자리, REQ-STAT-37), `mrktTotAmt = clpr × lstgStCnt`
 - 거래정지일은 행이 남고 거래량, 대비, 시고저가 "0"이다
 - 비거래일, 아직 올라오지 않은 날, 2020-01-02 전은 200과 `totalCount` 0이다
-- 오류는 4xx와 `OpenAPI_ServiceResponse.cmmMsgHeader.returnReasonCode`다. 코드표는 포털 데이터 페이지의 "오픈API 에러코드 안내"
+- 오류는 4xx와 `OpenAPI_ServiceResponse.cmmMsgHeader.returnReasonCode`다. 코드표는 아래(포털 데이터 페이지 명세, 2026-12-23 확인)
+
+| 코드 | 뜻 | 처리 |
+|---|---|---|
+| 01 | APPLICATION_ERROR, 서비스 내부 오류 | 재시도 |
+| 04 | HTTP_ERROR, 기관 응답 실패 | 재시도 |
+| 05 | SERVICETIMEOUT_ERROR | 재시도 |
+| 10 | INVALID_REQUEST_PARAMETER | 응답 오류 |
+| 12 | NO_OPENAPI_SERVICE, 없거나 폐기된 서비스 | 응답 오류 |
+| 20 | 키 없음, 접근 거부 | 인증 실패 |
+| 22 | 하루 한도 초과 | 한도 초과, 재시도 안 함 |
+| 23 | 초당 한도 초과 | 재시도 |
+| 29 | 차단된 IP | 인증 실패 |
+| 30 | 등록되지 않은 키 | 인증 실패 |
+| 31 | 만료된 키 | 인증 실패 |
+
+표에 없는 코드는 응답 오류다. HTTP 5xx에 붙어 오면 일시 장애로 보고 재시도한다. 22, 23이 어떤 HTTP 상태로 오는지는 확인하지 못했다
 
 | 파일 | 종목 | 사례 |
 |---|---|---|

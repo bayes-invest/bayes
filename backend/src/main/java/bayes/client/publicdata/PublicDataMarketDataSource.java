@@ -229,12 +229,16 @@ public class PublicDataMarketDataSource implements MarketDataSource {
         };
     }
 
-    // 게이트웨이 오류는 4xx 본문의 returnReasonCode로 구분한다. 코드가 없으면 HTTP 상태로 판단한다
+    // 게이트웨이 오류는 본문의 returnReasonCode로 구분한다. 코드가 없거나 모르는 코드의 5xx면 HTTP 상태로 판단한다
     private static ExternalSourceException httpFailure(RestClientResponseException e) {
         Matcher gatewayCode = GATEWAY_CODE.matcher(e.getResponseBodyAsString());
         if (gatewayCode.find()) {
-            return codeFailure(gatewayCode.group(1));
+            ExternalSourceException byCode = codeFailure(gatewayCode.group(1));
+            if (byCode.getErrorCode() != EXTERNAL_BAD_RESPONSE || !e.getStatusCode().is5xxServerError()) {
+                return byCode;
+            }
         }
+
         int status = e.getStatusCode().value();
         if (status == HttpStatus.UNAUTHORIZED.value() || status == HttpStatus.FORBIDDEN.value()) {
             return failure(EXTERNAL_AUTH_FAILED, false, String.valueOf(status), null);
