@@ -83,3 +83,6 @@ DB 스키마와 통계 계산식은 바꾸지 않는다. 공개 범위(REQ-DATA-
 ## Deviation Log
 - 추적표: 새 ID를 먼저 테스트의 태그가 가리키도록 REQ-DATA-14, REQ-DATA-15 신설과 REQ-DATA-10, REQ-DATA-11 폐기, REQ-BASE-53 문구를 구현 전에 반영했다
 - `SecretMasking`의 KRX `AUTH_KEY` 가리기와 그 테스트는 남긴다 - 이유: 지워서 얻는 것이 없고, 남은 스크립트나 설정에서 키가 로그에 새는 것을 막는다
+- `application.yml` `price-load.daily-window`: 5 → 10 - 이유: 포털은 다음 영업일에 올려 평일 공휴일이 5일 이어지면 연휴 직전 거래일이 창에서 빠진다. 로직 리뷰 지적, 사용자 결정 2026-12-23
+- `.claude/hooks/block-dangerous-commands.sh`: `DATA_GO_KR_`, `KRX_` 환경변수 출력 차단 추가 - 이유: 새 키 이름이 차단 목록에 없었다. 보안 리뷰 지적, 사용자 승인 2026-12-23
+- 재적재: `~/.bayes/bayes.jar` 대신 `bayes-70.jar`를 따로 만들어 돌렸다 - 이유: `bayes.jar`는 GATE-10 측정용으로 해시가 고정돼 있다
