@@ -4,7 +4,34 @@ on:
   push:
     branches: [develop]
 jobs:
+  # PR은 바뀐 쪽만 돌린다. develop 푸시와 이 파일이 바뀐 PR은 늘 둘 다 돌린다 (REQ-CI-02, REQ-CI-08)
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          backend=true; frontend=true
+          if [ "$EVENT" = pull_request ]; then
+            # PR 체크아웃은 병합 커밋이라 첫 부모(대상 브랜치)와 비교한다. 폴더 밖으로 옮긴 파일도 잡게 rename을 끈다
+            files=$(git diff --name-only --no-renames HEAD^1 HEAD)
+            echo "$files"
+            grep -qE '^(backend/|\.github/workflows/ci\.yml$)' <<<"$files" || backend=false
+            grep -qE '^(frontend/|\.github/workflows/ci\.yml$)' <<<"$files" || frontend=false
+          fi
+          echo "backend=$backend" >> "$GITHUB_OUTPUT"
+          echo "frontend=$frontend" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -20,3 +47,33 @@ jobs:
         run: ./gradlew build -x integrationTest
       - name: 저장소, 통합, 배치 테스트 (Testcontainers)
         run: ./gradlew integrationTest
+
+  frontend:
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      # 빌드에 필요한 자리 값. 이 빌드는 배포하지 않는다
+      BACKEND_URL: http://localhost:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - name: 포맷 검사
+        run: npm run format:check
+      - name: 린트
+        run: npm run lint
+      - name: 타입 검사
+        run: npm run typecheck
+      - name: 단위 테스트
+        run: npm test
+      - name: 빌드 (목업 차단 포함)
+        run: npm run build
