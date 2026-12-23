@@ -13,6 +13,7 @@ description: |
 - 기대값은 `requirements.md`의 REQ 행에서 가져온다. 구현 코드에서 가져오지 않는다
 - 작성 규칙은 `.claude/rules/test.md`, 형식은 `template/test-code-template.md`
 - 모든 테스트 클래스나 메서드에 `@Tag("REQ-{ID}")`. 숫자 기준이 있으면 경계 바로 위와 아래를 모두
+- 프론트 테스트는 `.claude/rules/frontend.md`를 따른다. REQ는 `describe` 이름에 적고, 뼈대는 `throw new Error('not implemented')`, 실행은 `cd frontend && npm test`
 - 외부 응답 녹화본이 필요한데 없으면 사용자에게 요청한다. 응답 모양을 지어내지 않는다
 
 ## 먼저

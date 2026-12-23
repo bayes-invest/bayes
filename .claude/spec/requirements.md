@@ -452,9 +452,10 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-29 | 웹 화면은 `frontend/`의 Next.js(App Router, TypeScript)로 만들고 Vercel에 배포한다. 로그인 없는 읽기 전용이고, 페이지는 서버에서 API를 불러 렌더링하며 재검증 주기는 각 라우트의 캐시 시간을 따른다. Spring은 JSON API만 제공한다 (ADR-0009) | ADR-0009 | 수동 | TODO |
 | REQ-WEB-30 | `/`: 오늘의 중요 공시 목록(최신순, 30초마다 같은 출처 API를 다시 불러 새 항목만 추가), 캐시 30초 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
 | REQ-WEB-31 | `/stats/{type}`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR을 직선과 점 표시로 잇는 곡선. 네 창이 모두 노출되고(REQ-STAT-21) 같은 기준(모두 시장별이거나 모두 ALL, REQ-STAT-24)일 때만 곡선을 그리고, 아니면 표만 보인다. ALL로 대체한 창은 곡선과 표에서 창마다 "전체 시장 기준"을 함께 보인다(REQ-STAT-24). x축은 거래일에 비례하고 눈금은 D0, D+1, D+5, D+20만 둔다. 보간해 매끄럽게 하거나 D+20 뒤로 늘이지 않는다. 표본 기간, 방법론과 한계, 캐시 1시간 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
-| REQ-WEB-32 | 외부 문자열은 JSX 텍스트 바인딩으로만 출력한다. `dangerouslySetInnerHTML` 금지(ESLint `react/no-danger`) (ADR-0009) | 명세 §14.2, ADR-0009 | 단위 | TODO |
+| REQ-WEB-32 | 외부 문자열은 JSX 텍스트 바인딩으로만 출력한다. `dangerouslySetInnerHTML` 금지(ESLint `react/no-danger`) (ADR-0009) | 명세 §14.2, ADR-0009 | 단위 | DONE |
 | REQ-WEB-33 | `GET /api/stats/{type}/curve?sub=&market=`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR 배열과 창마다 노출 여부, ALL 대체 여부 (ADR-0009) | 명세 §14.3, ADR-0009 | 통합 | TODO |
 | REQ-WEB-34 | API는 숫자를 원값과 표시 문자열로 함께 내려준다(`meanCar`, `meanCarText`). 표시 문자열은 백엔드 포맷터 하나가 만든다. 프론트는 원값을 차트 좌표에만 쓰고, 보이는 숫자(점 라벨, 툴팁, 표)는 표시 문자열을 그대로 쓴다. 차트에 숫자 축 눈금을 두지 않는다 (ADR-0009, OQ-15) | ADR-0009 | 통합 | TODO |
+| REQ-WEB-35 | 프론트 목업 데이터는 `frontend/src/mocks/`에만 두고 테스트와 로컬 목업 서버에서만 쓴다. 화면 코드가 목업을 불러오면 운영 빌드가 실패한다 (ADR-0009, 절대 규칙 C) | ADR-0009, #66 | 단위 | DONE |
 
 ### DB 스키마
 
@@ -545,12 +546,13 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
 | REQ-CI-01 | 모든 PR에서 `harness.yml` 센서가 돈다 | 명세 §7.7 | 수동 | TODO |
-| REQ-CI-02 | `ci.yml`은 모든 PR과 develop 푸시에 build(단위, 아키텍처, spotlessCheck)와 integrationTest를 돌린다 | 명세 §7.7 | 수동 | TODO |
+| REQ-CI-02 | `ci.yml`은 `backend/`나 `ci.yml`이 바뀐 PR과 모든 develop 푸시에 build(단위, 아키텍처, spotlessCheck)와 integrationTest를 돌린다 (#66에서 "모든 PR"을 바뀐 쪽만으로 변경) | 명세 §7.7, #66 | 수동 | TODO |
 | REQ-CI-03 | `ci.yml`은 JaCoCo로 domain과 모듈 커버리지 70% 이상을 게이트로 건다 | 명세 §7.7 | 수동 | TODO |
 | REQ-CI-04 | `release.yml`은 main 푸시에 Jib 이미지를 GHCR에 올리고 SSH로 배포한다 | 명세 §7.7 | 수동 | TODO |
 | REQ-CI-05 | 배포 후 헬스체크가 실패하면 이전 태그로 롤백한다 | 명세 §7.7 | 수동 | TODO |
 | REQ-CI-06 | `nightly.yml`은 매일 03:00 실제 DART API 스모크 테스트로 응답 스키마 변화를 감지한다 | 명세 §7.7 | 수동 | TODO |
 | REQ-CI-07 | 브랜치, 커밋, 이슈, PR은 `git-convention.md`를 따른다 | 명세 §7.7 | 수동 | TODO |
+| REQ-CI-08 | `ci.yml`은 `frontend/`나 `ci.yml`이 바뀐 PR과 모든 develop 푸시에 프론트 포맷 검사, 린트, 타입 검사, 단위 테스트, 빌드를 돌린다 | #66 | 수동 | TODO |
 
 ### PRE 착수 전 확인
 
