@@ -31,7 +31,7 @@ bayes.module.{모듈}
 ## 트랜잭션
 
 - `@Transactional`은 서비스 메서드에만 붙인다. 조회는 `@Transactional(readOnly = true)`. 스케줄러와 리스너에는 붙이지 않는다
-- **외부 호출(DART, KRX, LLM, 텔레그램)을 DB 트랜잭션 안에 두지 않는다.** 외부 호출 → 결과를 짧은 트랜잭션으로 저장
+- **외부 호출(DART, 공공데이터포털, LLM, 텔레그램)을 DB 트랜잭션 안에 두지 않는다.** 외부 호출 → 결과를 짧은 트랜잭션으로 저장
 - **커밋 전 데이터를 다음 단계로 넘기지 않는다.** 모듈 간 이벤트는 `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)`로 받는다
 - 받는 쪽은 `@Async` + `@TransactionalEventListener(phase = AFTER_COMMIT)`. 리스너는 서비스 호출만 한다 (ADR-0003)
 - **이벤트 발행은 트랜잭션 안에서 한다.** 트랜잭션 밖에서 발행하면 `AFTER_COMMIT` 리스너가 호출되지 않는다. `fallbackExecution`을 켜지 않는다 (ADR-0003)
