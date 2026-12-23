@@ -42,6 +42,12 @@ research/**/*.csv
 # KRX 실제 응답 녹화(record 명령 출력). 테스트에는 합성 응답만 커밋한다 (REQ-DATA-09, #58)
 research/krx/recordings/
 
+# Frontend (Next.js)
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+
 # Gradle, IDE
 .gradle/
 build/
