@@ -18,6 +18,8 @@ class SecretMaskingTest {
 
     private static final String DART_KEY = "TESTKEYNOTREAL00000000000000000000000000";
     private static final String KRX_KEY = "TESTKRXKEYNOTREAL00000000000000000000000";
+    private static final String PUBLIC_DATA_KEY = "TESTPUBLICDATA%2BNOT%2FREAL0000000000%3D%3D";
+    private static final String PUBLIC_DATA_URL = "https://apis.data.go.kr/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3";
     private static final String BOT_TOKEN = "123456789:TESTTOKENNOTREAL_abc-DEF0123456789xyz";
     private static final String MASKED = "****";
 
@@ -176,6 +178,72 @@ class SecretMaskingTest {
             // when & then
             assertThat(SecretMasking.maskUri(uri))
                     .isEqualTo("https://gateway.example/api?crtfc_key=" + MASKED + "&AUTH_KEY=" + MASKED);
+        }
+    }
+
+    @Nested
+    @DisplayName("공공데이터포털 인증키를 가릴 때")
+    class PublicDataKey {
+
+        @Test
+        void 쿼리_맨_앞의_serviceKey_값을_인코딩된_문자까지_가리고_다른_쿼리는_그대로_둔다() {
+            // given
+            URI uri = URI.create(PUBLIC_DATA_URL + "?serviceKey=" + PUBLIC_DATA_KEY + "&basDt=20250102");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo(PUBLIC_DATA_URL + "?serviceKey=" + MASKED + "&basDt=20250102");
+        }
+
+        @Test
+        void 쿼리_중간의_serviceKey_값을_가린다() {
+            // given
+            URI uri = URI.create(
+                    PUBLIC_DATA_URL + "?basDt=20250102&serviceKey=" + PUBLIC_DATA_KEY + "&resultType=json");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo(PUBLIC_DATA_URL + "?basDt=20250102&serviceKey=" + MASKED + "&resultType=json");
+        }
+
+        @Test
+        void 쿼리_끝의_serviceKey_값을_가린다() {
+            // given
+            URI uri = URI.create(PUBLIC_DATA_URL + "?basDt=20250102&serviceKey=" + PUBLIC_DATA_KEY);
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo(PUBLIC_DATA_URL + "?basDt=20250102&serviceKey=" + MASKED);
+        }
+
+        @Test
+        void 인코딩되지_않은_값도_끝까지_가린다() {
+            // given
+            URI uri = URI.create(PUBLIC_DATA_URL + "?serviceKey=TESTPUBLICDATA+NOT/REAL==&basDt=20250102");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo(PUBLIC_DATA_URL + "?serviceKey=" + MASKED + "&basDt=20250102");
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"ServiceKey", "servicekey", "SERVICEKEY"})
+        void 대소문자가_달라도_serviceKey_값을_가린다(String name) {
+            // given
+            URI uri = URI.create(PUBLIC_DATA_URL + "?" + name + "=" + PUBLIC_DATA_KEY + "&basDt=20250102");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri))
+                    .isEqualTo(PUBLIC_DATA_URL + "?" + name + "=" + MASKED + "&basDt=20250102");
+        }
+
+        @Test
+        void 이름이_serviceKey로_시작할_뿐인_다른_쿼리는_그대로_둔다() {
+            // given
+            URI uri = URI.create(PUBLIC_DATA_URL + "?serviceKeys=abc&basDt=20250102");
+
+            // when & then
+            assertThat(SecretMasking.maskUri(uri)).isEqualTo(PUBLIC_DATA_URL + "?serviceKeys=abc&basDt=20250102");
         }
     }
 
