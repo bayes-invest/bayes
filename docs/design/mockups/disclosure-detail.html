@@ -1,0 +1,199 @@
+<!doctype html>
+<!--
+공시 상세 화면 확정 시안 (2026-12-23, #73). 회사와 숫자는 모두 지어낸 예시다.
+정해진 것: 배치, 색, 글자 크기와 굵기, 간격, 해요체 말투
+아직 정하지 않은 것: 용어 풀이 문구(지금 문장은 초안), 표본이 수천 건일 때 점 하나의 단위, 목록과 통계 화면
+DESIGN.md의 색, 글자, 말투는 다음 이슈에서 이 시안에 맞춘다
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>가나전자 유상증자 | Bayes</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css">
+<style>
+:root{
+  --wine:#6D1A2C; --wine-press:#581222; --ink:#241719; --ink-2:#66565A; --white:#fff;
+  --soft:#F7EFF0; --chip:#EBDCDF; --chip-press:#E3D0D4; --rule:#DCC9CD; --help-press:#EFE1E4;
+  --t-key:3rem; --t-name:2.375rem; --t-stat:1.875rem; --t-sub:1.375rem; --t-body:1.125rem; --t-label:.9375rem; --t-note:.8125rem;
+  --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:32px; --s6:48px;
+  --gutter:24px; --ease:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--white);color:var(--ink);font-family:"Wanted Sans Variable","Wanted Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:1rem;line-height:1.5;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:var(--wine);color:#fff}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:6px}
+
+.top{display:flex;align-items:center;justify-content:space-between;height:60px;padding-inline:var(--gutter)}
+.top a{display:inline-flex;align-items:center;min-height:44px}
+.logo{display:block;height:24px;width:auto}
+.top nav{display:flex;gap:var(--s3);font-size:var(--t-label);font-weight:400;color:var(--ink-2)}
+.top nav a{min-width:44px;justify-content:center;transition:color .15s}
+.top nav a:last-child{justify-content:flex-end}
+.top nav a:hover{color:var(--wine)}
+.top nav [aria-current]{color:var(--ink);font-weight:800}
+
+.now{padding:var(--s4) var(--gutter) var(--s6)}
+.who{display:flex;align-items:baseline;gap:var(--s2)}
+h1{min-width:0;font-size:var(--t-name);font-weight:800;line-height:1.15;letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.market{flex:none;color:var(--ink-2);font-size:var(--t-label);font-weight:400}
+.kind{margin-top:6px;font-size:var(--t-sub);font-weight:800;line-height:1.35;letter-spacing:-.02em;color:var(--wine)}
+.kind span{margin-left:2px;color:var(--ink)}
+.when{display:block;margin-top:var(--s1);font-size:var(--t-label);font-weight:400;color:var(--ink-2)}
+.gist{margin-top:var(--s5);max-width:28em;font-size:var(--t-body);font-weight:500;line-height:1.65;letter-spacing:-.012em;text-wrap:pretty}
+.facts{display:flex;flex-wrap:wrap;gap:var(--s4) var(--s3);margin-top:var(--s5)}
+.facts div{flex:1 0 calc(50% - 8px)}
+.facts .key{flex-basis:100%}
+.facts dt{color:var(--ink-2);font-size:var(--t-label);font-weight:500}
+.facts dd{margin-top:var(--s1);font-size:var(--t-sub);font-weight:800;line-height:1.25;letter-spacing:-.02em;white-space:nowrap}
+.facts .key dd{margin-top:0;color:var(--wine);font-size:var(--t-key);line-height:1.15;letter-spacing:-.04em;text-indent:-.03em}
+.facts dd,.mid dd{font-variant-numeric:proportional-nums}
+.source{display:flex;align-items:center;justify-content:center;min-height:56px;margin-top:var(--s5);border-radius:18px;background:var(--wine);color:#fff;font-size:1.0625rem;font-weight:800;transition:background-color .15s,transform .2s var(--ease)}
+.source:hover,.source:active{background:var(--wine-press)}
+.source:active{transform:scale(.985)}
+.source:focus-visible{outline-color:var(--wine);border-radius:18px}
+
+details{margin-top:var(--s2);interpolate-size:allow-keywords}
+summary{display:inline-flex;align-items:center;gap:var(--s1);min-height:44px;font-size:var(--t-label);font-weight:600;cursor:pointer;list-style:none;text-underline-offset:5px}
+summary::-webkit-details-marker{display:none}
+summary:hover{text-decoration:underline}
+summary svg{width:16px;height:16px;transition:transform .22s var(--ease)}
+details[open] summary svg{transform:rotate(180deg)}
+details::details-content{height:0;overflow:clip;transition:height .24s var(--ease),content-visibility .24s allow-discrete}
+details[open]::details-content{height:auto}
+.help{margin-top:var(--s3)}
+.help summary{padding:0 16px;border-radius:14px;background:var(--soft);color:var(--wine);font-weight:700}
+.help summary:hover{text-decoration:none;background:var(--help-press)}
+.help p,.help dl{margin-top:var(--s2);padding:16px;border-radius:16px;background:var(--soft);font-size:1rem;line-height:1.6}
+.past .help summary{background:var(--chip)}
+.past .help summary:hover{background:var(--chip-press)}
+.past .help dl{background:#fff}
+.help dt{font-weight:700}
+.help dd+dt{margin-top:12px}
+
+.past{background:var(--soft);padding:var(--s6) var(--gutter);border-radius:28px 28px 0 0}
+h2{font-size:var(--t-sub);font-weight:800;line-height:1.35;letter-spacing:-.025em;text-wrap:balance}
+.basis{margin-top:var(--s2);color:var(--ink-2);font-size:var(--t-label);line-height:1.6}
+.mid{display:grid;grid-template-columns:1fr 1fr;gap:0 var(--s3);margin-top:var(--s5)}
+.mid dt{color:var(--ink-2);font-size:var(--t-label);font-weight:500}
+.mid dd{margin-top:var(--s1);font-size:var(--t-stat);font-weight:800;line-height:1.25;letter-spacing:-.03em;white-space:nowrap}
+.mid .share{grid-column:1/-1;display:flex;gap:var(--s2);margin-top:var(--s3)}
+.mid .share dd{margin:0;font-size:var(--t-label);line-height:1.5;letter-spacing:0}
+.dots{margin-top:var(--s5)}
+/* 가운데 2px 칸이 0 기준선 자리다. 막대와 기준선 사이가 막대끼리의 간격과 같아진다 */
+.plot{position:relative;display:grid;grid-template-columns:repeat(4,1fr) 2px repeat(4,1fr);align-items:end;column-gap:8px;padding-bottom:8px}
+.col:nth-child(5){grid-column:6}
+.plot::after{content:"";position:absolute;left:50%;top:-4px;bottom:-30px;width:2px;margin-left:-1px;background:var(--ink)}
+.col{text-align:center;font-size:var(--t-note);font-weight:800;line-height:1.2}
+.col svg{display:block;width:100%;margin-top:var(--s2)}
+.col path{fill:none;stroke:var(--wine);stroke-width:5;stroke-linecap:round}
+.sides{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);padding-top:var(--s2);font-size:var(--t-label);font-weight:800;line-height:1.4}
+.sides span:first-child{text-align:right;padding-right:var(--s3)}
+.sides span:last-child{padding-left:var(--s3)}
+.read{margin-top:var(--s3);color:var(--ink-2);font-size:var(--t-note)}
+.read span{display:inline-block}
+table{width:100%;border-collapse:collapse;font-size:var(--t-label)}
+th,td{padding:8px 0;text-align:left;font-weight:500;border-top:1px solid var(--rule)}
+thead th{border-top:0;color:var(--ink-2);font-size:var(--t-note)}
+th:last-child,td:last-child{text-align:right}
+tbody tr:nth-child(5) :is(th,td){border-top:2px solid var(--ink)}
+.caveat{margin-top:var(--s5);text-wrap:balance;font-size:var(--t-label);font-weight:800}
+.origin{margin-top:var(--s2);color:var(--ink-2);font-size:var(--t-note);line-height:1.65}
+.foot{padding:var(--s4) var(--gutter) var(--s6);background:var(--soft);border-top:1px solid var(--rule);color:var(--ink-2);font-size:var(--t-note);line-height:1.65;text-wrap:pretty}
+
+@media (max-width:359px){
+  :root{--gutter:20px;--t-key:2.625rem;--t-name:2.125rem;--t-stat:1.625rem}
+  .top nav{gap:12px}
+  .plot{column-gap:5px}
+}
+@media (min-width:600px) and (max-width:959px){ :root{--gutter:max(40px,calc((100vw - 520px)/2))} }
+@media (min-width:960px){
+  :root{--gutter:max(56px,calc((100vw - 1200px)/2 + 56px));--t-key:4rem;--t-name:3rem;--t-stat:2.5rem;--t-sub:1.625rem;--t-body:1.25rem;--t-label:1rem;--t-note:.875rem;--s5:40px;--s6:64px}
+  .top{height:76px}
+  .logo{height:28px}
+  .top nav{gap:32px}
+  main{display:grid;grid-template-columns:1fr 1fr;min-height:calc(100vh - 76px - 88px)}
+  .now{padding:var(--s6) 72px var(--s6) var(--gutter)}
+  .past{padding:var(--s6) var(--gutter) var(--s6) 72px;border-radius:36px 0 0 0}
+  .plot{column-gap:14px}
+  .foot{padding-block:var(--s4) 32px}
+}
+@media (prefers-reduced-motion:reduce){*,::details-content{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="index.html" aria-label="Bayes 홈"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="56 190.52 400 130.96" aria-hidden="true"><path fill="#6D1A2C" d="M56 292.36V190.52H96.4Q113.14 190.52 121.58 197.9Q130.02 205.28 130.02 216.7Q130.02 225.72 124.8 231.26Q119.57 236.79 111.71 238.57V239.6Q117.45 239.87 122.54 242.88Q127.63 245.88 130.81 251.32Q133.99 256.75 133.99 264.27Q133.99 272.34 130.02 278.69Q126.06 285.05 118.27 288.71Q110.48 292.36 98.99 292.36ZM76.85 275.21H94.89Q104.12 275.21 108.32 271.65Q112.53 268.1 112.53 262.29Q112.53 255.93 107.91 251.76Q103.3 247.59 95.44 247.59H76.85ZM76.85 233.31H93.32Q100.02 233.31 104.46 229.75Q108.9 226.2 108.9 220.05Q108.9 214.51 104.97 211.02Q101.04 207.54 93.73 207.54H76.85ZM168.06 293.87Q157.13 293.87 149.88 288.09Q142.64 282.32 142.64 270.97Q142.64 262.43 146.74 257.57Q150.84 252.72 157.4 250.46Q163.96 248.21 171.48 247.52Q181.32 246.57 185.66 245.51Q190.01 244.45 190.01 240.69V240.35Q190.01 235.49 186.89 232.83Q183.78 230.16 178.04 230.16Q172.1 230.16 168.47 232.73Q164.85 235.29 163.62 238.98L144.82 235.84Q147.76 225.93 156.55 220.46Q165.33 214.99 178.11 214.99Q186.31 214.99 193.73 217.59Q201.15 220.18 205.83 225.89Q210.51 231.6 210.51 240.89V292.36H191.1V281.77H190.42Q187.61 287.1 182.08 290.48Q176.54 293.87 168.06 293.87ZM173.87 279.44Q181.05 279.44 185.6 275.28Q190.14 271.11 190.14 265.02V256.75Q188.91 257.64 186.14 258.29Q183.37 258.94 180.3 259.45Q177.22 259.96 174.97 260.24Q169.29 261.06 165.81 263.45Q162.32 265.84 162.32 270.42Q162.32 274.87 165.57 277.15Q168.82 279.44 173.87 279.44ZM226.06 319.43 230.78 303.98 233.31 304.6Q239.53 306.31 243.49 304.36Q247.46 302.41 248.14 296.67L248.69 292.57L219.98 215.95H241.78L254.63 255.59Q256.21 260.58 257.3 265.54Q258.39 270.49 259.49 275.55Q260.72 270.42 262.05 265.47Q263.38 260.51 265.02 255.59L278.42 215.95H299.95L267.48 301.39Q264 310.61 257.47 316.05Q250.94 321.48 239.46 321.48Q235.36 321.48 231.8 320.9Q228.25 320.32 226.06 319.43ZM344 293.87Q332.32 293.87 323.84 289.08Q315.36 284.3 310.82 275.48Q306.27 266.66 306.27 254.56Q306.27 242.74 310.82 233.85Q315.36 224.97 323.6 219.98Q331.84 214.99 342.98 214.99Q352.96 214.99 361.09 219.23Q369.23 223.46 374.04 232.08Q378.86 240.69 378.86 253.74V259.49H326.57Q326.92 268.85 331.77 273.63Q336.62 278.42 344.35 278.42Q349.75 278.42 353.61 276.13Q357.47 273.84 359.11 269.4L377.7 272.88Q374.9 282.38 366.12 288.13Q357.33 293.87 344 293.87ZM326.71 246.64H359.11Q358.36 239.19 354.33 234.81Q350.29 230.44 343.18 230.44Q335.8 230.44 331.56 234.98Q327.33 239.53 326.71 246.64ZM421.82 293.87Q408.02 293.87 399.03 287.99Q390.04 282.11 388.06 271.45L407.13 268.17Q410.07 278.83 422.44 278.83Q428.32 278.83 431.7 276.61Q435.08 274.39 435.08 270.97Q435.08 265.16 425.24 263.11L412.05 260.37Q390.04 255.86 390.04 238.71Q390.04 227.7 398.86 221.35Q407.68 214.99 422.17 214.99Q435.77 214.99 443.83 220.53Q451.9 226.06 454.02 235.36L435.84 238.57Q434.61 234.67 431.33 232.18Q428.04 229.68 422.44 229.68Q417.38 229.68 413.96 231.84Q410.55 233.99 410.55 237.41Q410.55 240.28 412.77 242.3Q414.99 244.31 420.39 245.41L434.13 248.14Q456 252.58 456 268.78Q456 276.3 451.63 281.94Q447.25 287.58 439.53 290.72Q431.8 293.87 421.82 293.87Z"/></svg></a>
+  <nav aria-label="메뉴"><a href="index.html" aria-current="true">오늘의 공시</a><a href="#past">통계</a></nav>
+</header>
+<main>
+  <article class="now">
+    <div class="who"><h1>가나전자</h1><span class="market">코스닥</span></div>
+    <p class="kind">유상증자 <span>정정 공시</span></p>
+    <time class="when" datetime="2026-01-05T09:12+09:00">2026년 1월 5일 09:12</time>
+    <details class="help"><summary>유상증자가 뭐예요?<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><p>회사가 새 주식을 발행하고, 그 값으로 돈을 받는 것이에요.</p></details>
+    <p class="gist">가나전자가 시설 자금을 마련하려고 새&nbsp;주식 1,200,000주를 발행하기로 했어요. 발행 금액은 300억&nbsp;원이고, 납입일은 2026년&nbsp;2월&nbsp;20일이에요.</p>
+    <dl class="facts">
+      <div class="key"><dt>발행 금액</dt><dd>300억 원</dd></div>
+      <div><dt>발행 주식 수</dt><dd>1,200,000주</dd></div>
+      <div><dt>납입일</dt><dd>2026.02.20</dd></div>
+    </dl>
+    <a class="source" href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART에서 원문 보기</a>
+  </article>
+  <section class="past" id="past" aria-labelledby="past-title">
+    <h2 id="past-title">과거 유상증자 공시,<br>그 뒤 5일은 어땠나요?</h2>
+    <p class="basis">2021년~2025년 공시 412건을 모았어요<br>누적 초과수익률, 전체 시장 기준</p>
+    <dl class="mid">
+      <div><dt>평균</dt><dd>+1.2%p</dd></div>
+      <div><dt>중앙값</dt><dd>−0.8%p</dd></div>
+      <div class="share"><dt>양(+)인 비율</dt><dd>46%</dd></div>
+    </dl>
+    <details class="help"><summary>숫자 읽는 법<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><dl><dt>누적 초과수익률</dt><dd>주가 변화에서 같은 기간 시장의 변화를 뺀 값을 더한 것이에요.</dd><dt>중앙값</dt><dd>412건을 크기 순서로 세웠을 때 한가운데 값이에요.</dd><dt>양(+)인 비율</dt><dd>412건 가운데 0보다 컸던 공시의 비율이에요.</dd></dl></details>
+    <figure class="dots">
+      <div aria-hidden="true">
+        <div class="plot">
+            <div class="col"><span>13</span><svg viewBox="0 0 35 21"><path d="M31.5 17.5h.01M24.5 17.5h.01M17.5 17.5h.01M10.5 17.5h.01M3.5 17.5h.01M31.5 10.5h.01M24.5 10.5h.01M17.5 10.5h.01M10.5 10.5h.01M3.5 10.5h.01M31.5 3.5h.01M24.5 3.5h.01M17.5 3.5h.01"/></svg></div>
+            <div class="col"><span>30</span><svg viewBox="0 0 35 42"><path d="M31.5 38.5h.01M24.5 38.5h.01M17.5 38.5h.01M10.5 38.5h.01M3.5 38.5h.01M31.5 31.5h.01M24.5 31.5h.01M17.5 31.5h.01M10.5 31.5h.01M3.5 31.5h.01M31.5 24.5h.01M24.5 24.5h.01M17.5 24.5h.01M10.5 24.5h.01M3.5 24.5h.01M31.5 17.5h.01M24.5 17.5h.01M17.5 17.5h.01M10.5 17.5h.01M3.5 17.5h.01M31.5 10.5h.01M24.5 10.5h.01M17.5 10.5h.01M10.5 10.5h.01M3.5 10.5h.01M31.5 3.5h.01M24.5 3.5h.01M17.5 3.5h.01M10.5 3.5h.01M3.5 3.5h.01"/></svg></div>
+            <div class="col"><span>63</span><svg viewBox="0 0 35 91"><path d="M31.5 87.5h.01M24.5 87.5h.01M17.5 87.5h.01M10.5 87.5h.01M3.5 87.5h.01M31.5 80.5h.01M24.5 80.5h.01M17.5 80.5h.01M10.5 80.5h.01M3.5 80.5h.01M31.5 73.5h.01M24.5 73.5h.01M17.5 73.5h.01M10.5 73.5h.01M3.5 73.5h.01M31.5 66.5h.01M24.5 66.5h.01M17.5 66.5h.01M10.5 66.5h.01M3.5 66.5h.01M31.5 59.5h.01M24.5 59.5h.01M17.5 59.5h.01M10.5 59.5h.01M3.5 59.5h.01M31.5 52.5h.01M24.5 52.5h.01M17.5 52.5h.01M10.5 52.5h.01M3.5 52.5h.01M31.5 45.5h.01M24.5 45.5h.01M17.5 45.5h.01M10.5 45.5h.01M3.5 45.5h.01M31.5 38.5h.01M24.5 38.5h.01M17.5 38.5h.01M10.5 38.5h.01M3.5 38.5h.01M31.5 31.5h.01M24.5 31.5h.01M17.5 31.5h.01M10.5 31.5h.01M3.5 31.5h.01M31.5 24.5h.01M24.5 24.5h.01M17.5 24.5h.01M10.5 24.5h.01M3.5 24.5h.01M31.5 17.5h.01M24.5 17.5h.01M17.5 17.5h.01M10.5 17.5h.01M3.5 17.5h.01M31.5 10.5h.01M24.5 10.5h.01M17.5 10.5h.01M10.5 10.5h.01M3.5 10.5h.01M31.5 3.5h.01M24.5 3.5h.01M17.5 3.5h.01"/></svg></div>
+            <div class="col"><span>116</span><svg viewBox="0 0 35 168"><path d="M31.5 164.5h.01M24.5 164.5h.01M17.5 164.5h.01M10.5 164.5h.01M3.5 164.5h.01M31.5 157.5h.01M24.5 157.5h.01M17.5 157.5h.01M10.5 157.5h.01M3.5 157.5h.01M31.5 150.5h.01M24.5 150.5h.01M17.5 150.5h.01M10.5 150.5h.01M3.5 150.5h.01M31.5 143.5h.01M24.5 143.5h.01M17.5 143.5h.01M10.5 143.5h.01M3.5 143.5h.01M31.5 136.5h.01M24.5 136.5h.01M17.5 136.5h.01M10.5 136.5h.01M3.5 136.5h.01M31.5 129.5h.01M24.5 129.5h.01M17.5 129.5h.01M10.5 129.5h.01M3.5 129.5h.01M31.5 122.5h.01M24.5 122.5h.01M17.5 122.5h.01M10.5 122.5h.01M3.5 122.5h.01M31.5 115.5h.01M24.5 115.5h.01M17.5 115.5h.01M10.5 115.5h.01M3.5 115.5h.01M31.5 108.5h.01M24.5 108.5h.01M17.5 108.5h.01M10.5 108.5h.01M3.5 108.5h.01M31.5 101.5h.01M24.5 101.5h.01M17.5 101.5h.01M10.5 101.5h.01M3.5 101.5h.01M31.5 94.5h.01M24.5 94.5h.01M17.5 94.5h.01M10.5 94.5h.01M3.5 94.5h.01M31.5 87.5h.01M24.5 87.5h.01M17.5 87.5h.01M10.5 87.5h.01M3.5 87.5h.01M31.5 80.5h.01M24.5 80.5h.01M17.5 80.5h.01M10.5 80.5h.01M3.5 80.5h.01M31.5 73.5h.01M24.5 73.5h.01M17.5 73.5h.01M10.5 73.5h.01M3.5 73.5h.01M31.5 66.5h.01M24.5 66.5h.01M17.5 66.5h.01M10.5 66.5h.01M3.5 66.5h.01M31.5 59.5h.01M24.5 59.5h.01M17.5 59.5h.01M10.5 59.5h.01M3.5 59.5h.01M31.5 52.5h.01M24.5 52.5h.01M17.5 52.5h.01M10.5 52.5h.01M3.5 52.5h.01M31.5 45.5h.01M24.5 45.5h.01M17.5 45.5h.01M10.5 45.5h.01M3.5 45.5h.01M31.5 38.5h.01M24.5 38.5h.01M17.5 38.5h.01M10.5 38.5h.01M3.5 38.5h.01M31.5 31.5h.01M24.5 31.5h.01M17.5 31.5h.01M10.5 31.5h.01M3.5 31.5h.01M31.5 24.5h.01M24.5 24.5h.01M17.5 24.5h.01M10.5 24.5h.01M3.5 24.5h.01M31.5 17.5h.01M24.5 17.5h.01M17.5 17.5h.01M10.5 17.5h.01M3.5 17.5h.01M31.5 10.5h.01M24.5 10.5h.01M17.5 10.5h.01M10.5 10.5h.01M3.5 10.5h.01M31.5 3.5h.01"/></svg></div>
+            <div class="col"><span>97</span><svg viewBox="0 0 35 140"><path d="M3.5 136.5h.01M10.5 136.5h.01M17.5 136.5h.01M24.5 136.5h.01M31.5 136.5h.01M3.5 129.5h.01M10.5 129.5h.01M17.5 129.5h.01M24.5 129.5h.01M31.5 129.5h.01M3.5 122.5h.01M10.5 122.5h.01M17.5 122.5h.01M24.5 122.5h.01M31.5 122.5h.01M3.5 115.5h.01M10.5 115.5h.01M17.5 115.5h.01M24.5 115.5h.01M31.5 115.5h.01M3.5 108.5h.01M10.5 108.5h.01M17.5 108.5h.01M24.5 108.5h.01M31.5 108.5h.01M3.5 101.5h.01M10.5 101.5h.01M17.5 101.5h.01M24.5 101.5h.01M31.5 101.5h.01M3.5 94.5h.01M10.5 94.5h.01M17.5 94.5h.01M24.5 94.5h.01M31.5 94.5h.01M3.5 87.5h.01M10.5 87.5h.01M17.5 87.5h.01M24.5 87.5h.01M31.5 87.5h.01M3.5 80.5h.01M10.5 80.5h.01M17.5 80.5h.01M24.5 80.5h.01M31.5 80.5h.01M3.5 73.5h.01M10.5 73.5h.01M17.5 73.5h.01M24.5 73.5h.01M31.5 73.5h.01M3.5 66.5h.01M10.5 66.5h.01M17.5 66.5h.01M24.5 66.5h.01M31.5 66.5h.01M3.5 59.5h.01M10.5 59.5h.01M17.5 59.5h.01M24.5 59.5h.01M31.5 59.5h.01M3.5 52.5h.01M10.5 52.5h.01M17.5 52.5h.01M24.5 52.5h.01M31.5 52.5h.01M3.5 45.5h.01M10.5 45.5h.01M17.5 45.5h.01M24.5 45.5h.01M31.5 45.5h.01M3.5 38.5h.01M10.5 38.5h.01M17.5 38.5h.01M24.5 38.5h.01M31.5 38.5h.01M3.5 31.5h.01M10.5 31.5h.01M17.5 31.5h.01M24.5 31.5h.01M31.5 31.5h.01M3.5 24.5h.01M10.5 24.5h.01M17.5 24.5h.01M24.5 24.5h.01M31.5 24.5h.01M3.5 17.5h.01M10.5 17.5h.01M17.5 17.5h.01M24.5 17.5h.01M31.5 17.5h.01M3.5 10.5h.01M10.5 10.5h.01M17.5 10.5h.01M24.5 10.5h.01M31.5 10.5h.01M3.5 3.5h.01M10.5 3.5h.01"/></svg></div>
+            <div class="col"><span>53</span><svg viewBox="0 0 35 77"><path d="M3.5 73.5h.01M10.5 73.5h.01M17.5 73.5h.01M24.5 73.5h.01M31.5 73.5h.01M3.5 66.5h.01M10.5 66.5h.01M17.5 66.5h.01M24.5 66.5h.01M31.5 66.5h.01M3.5 59.5h.01M10.5 59.5h.01M17.5 59.5h.01M24.5 59.5h.01M31.5 59.5h.01M3.5 52.5h.01M10.5 52.5h.01M17.5 52.5h.01M24.5 52.5h.01M31.5 52.5h.01M3.5 45.5h.01M10.5 45.5h.01M17.5 45.5h.01M24.5 45.5h.01M31.5 45.5h.01M3.5 38.5h.01M10.5 38.5h.01M17.5 38.5h.01M24.5 38.5h.01M31.5 38.5h.01M3.5 31.5h.01M10.5 31.5h.01M17.5 31.5h.01M24.5 31.5h.01M31.5 31.5h.01M3.5 24.5h.01M10.5 24.5h.01M17.5 24.5h.01M24.5 24.5h.01M31.5 24.5h.01M3.5 17.5h.01M10.5 17.5h.01M17.5 17.5h.01M24.5 17.5h.01M31.5 17.5h.01M3.5 10.5h.01M10.5 10.5h.01M17.5 10.5h.01M24.5 10.5h.01M31.5 10.5h.01M3.5 3.5h.01M10.5 3.5h.01M17.5 3.5h.01"/></svg></div>
+            <div class="col"><span>27</span><svg viewBox="0 0 35 42"><path d="M3.5 38.5h.01M10.5 38.5h.01M17.5 38.5h.01M24.5 38.5h.01M31.5 38.5h.01M3.5 31.5h.01M10.5 31.5h.01M17.5 31.5h.01M24.5 31.5h.01M31.5 31.5h.01M3.5 24.5h.01M10.5 24.5h.01M17.5 24.5h.01M24.5 24.5h.01M31.5 24.5h.01M3.5 17.5h.01M10.5 17.5h.01M17.5 17.5h.01M24.5 17.5h.01M31.5 17.5h.01M3.5 10.5h.01M10.5 10.5h.01M17.5 10.5h.01M24.5 10.5h.01M31.5 10.5h.01M3.5 3.5h.01M10.5 3.5h.01"/></svg></div>
+            <div class="col"><span>13</span><svg viewBox="0 0 35 21"><path d="M3.5 17.5h.01M10.5 17.5h.01M17.5 17.5h.01M24.5 17.5h.01M31.5 17.5h.01M3.5 10.5h.01M10.5 10.5h.01M17.5 10.5h.01M24.5 10.5h.01M31.5 10.5h.01M3.5 3.5h.01M10.5 3.5h.01M17.5 3.5h.01"/></svg></div>
+        </div>
+        <div class="sides"><span>0보다 작음 (−)</span><span>0 이상</span></div>
+      </div>
+      <figcaption class="read"><span>점 하나가 공시 1건이에요. 왼쪽일수록 낮은 구간이에요</span> <span>(예시 숫자)</span></figcaption>
+    </figure>
+    <details>
+      <summary>표로 보기<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary>
+      <table>
+        <thead><tr><th scope="col">구간 (낮은 순)</th><th scope="col">0 기준</th><th scope="col">건수</th></tr></thead>
+        <tbody>
+              <tr><th scope="row">1 (가장 낮음)</th><td>0보다 작음</td><td>13건</td></tr>
+              <tr><th scope="row">2</th><td>0보다 작음</td><td>30건</td></tr>
+              <tr><th scope="row">3</th><td>0보다 작음</td><td>63건</td></tr>
+              <tr><th scope="row">4</th><td>0보다 작음</td><td>116건</td></tr>
+              <tr><th scope="row">5</th><td>0 이상</td><td>97건</td></tr>
+              <tr><th scope="row">6</th><td>0 이상</td><td>53건</td></tr>
+              <tr><th scope="row">7</th><td>0 이상</td><td>27건</td></tr>
+              <tr><th scope="row">8 (가장 높음)</th><td>0 이상</td><td>13건</td></tr>
+        </tbody>
+      </table>
+    </details>
+    <p class="caveat">[STAT_NOTICE]</p>
+    <p class="origin">주가 데이터 출처: 금융위원회 주식시세정보, 지수시세정보 (공공데이터포털, 공공누리 제1유형)</p>
+  </section>
+</main>
+<footer class="foot">[DISCLAIMER_SHORT]</footer>
+<script>
+// 긴 회사명은 줄을 바꾸지 않고 글자를 줄여 한 줄에 맞춘다 (최소 22px)
+const fitName=()=>{const h=document.querySelector('h1');h.style.fontSize='';let s=parseFloat(getComputedStyle(h).fontSize);while(h.scrollWidth>h.clientWidth&&s>22)h.style.fontSize=--s+'px'};
+document.fonts.ready.then(fitName);addEventListener('resize',fitName);fitName();
+</script>
+</body>
+</html>
