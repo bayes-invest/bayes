@@ -6,9 +6,20 @@ paths:
 
 # Frontend
 
-ADR-0009. 폴더 구조, 린트, 테스트 규칙과 프론트 코드의 리뷰어 배정(REQ 대비 동작 검토)은 뼈대 이슈에서 더한다.
+ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문구는 compliance-reviewer가 본다.
 
+## 구조와 도구
 - 화면 코드와 문구 파일은 `frontend/src` 아래에 둔다. 문구 센서가 이 범위만 본다 (REQ-DIS-16)
+- `src/app/` 라우트, `src/mocks/` 목업(처음 필요할 때 만든다), `config/` 빌드 설정이 쓰는 코드(화면 코드에서 import하지 않는다). 그 밖의 폴더는 필요해질 때 만든다
+- 명령은 `frontend/`에서: `npm run dev`, `lint`, `typecheck`, `format`, `npm test`, `npm run build`. 운영 빌드에는 `BACKEND_URL`이 필요하다 (`.env.example`)
+- 경고도 린트 실패다. 규칙을 끄는 주석(`eslint-disable`)은 이유를 함께 적고, `react/no-danger`는 끄지 않는다 (REQ-WEB-32)
+- TypeScript는 6.0, ESLint는 9에 묶여 있다. `eslint-config-next`와 `eslint-plugin-react`가 다음 버전을 지원할 때 올린다
+
+## 테스트
+- Vitest + React Testing Library. 테스트는 대상 파일 옆에 `{이름}.test.ts(x)`
+- REQ는 `describe('REQ-WEB-25 …')`처럼 이름 앞에 적는다 (JUnit `@Tag` 대신). 케이스 이름은 한글 서술형
+- 기본 환경은 node다. 컴포넌트 테스트는 파일 첫 줄에 `// @vitest-environment jsdom`
+- 화면은 역할과 텍스트로 찾는다(`getByRole`). 스냅샷으로 문구를 고정하지 않는다
 
 ## 문구
 - 화면 문구는 추적표(WEB, DIS 영역)에 있는 문구나 API 값만 쓴다. 제목, 버튼, 설명 문구를 새로 지어내지 않는다. 문구가 필요하면 사용자에게 묻는다
@@ -38,6 +49,6 @@ ADR-0009. 폴더 구조, 린트, 테스트 규칙과 프론트 코드의 리뷰�
 - 읽기 전용이다. 쓰기 요청(POST, PUT, DELETE)을 보내지 않는다 (REQ-WEB-02)
 - 페이지는 서버 컴포넌트에서 API를 부르고, 재검증 주기는 추적표의 캐시 시간을 따른다 (REQ-WEB-29)
 - 브라우저에서 부르는 API는 같은 출처의 `/api/*`만 쓴다 (REQ-WEB-25)
-- 목업 데이터는 테스트와 로컬 개발에서만 쓴다. 운영 빌드가 목업을 불러오면 빌드를 실패시킨다. 장치는 뼈대 이슈에서 만든다 (절대 규칙 C)
+- 목업 데이터는 `src/mocks/`에만 두고 화면 코드에서 import하지 않는다. 로컬 개발은 목업을 별도 API 서버로 띄워 `BACKEND_URL`로 연결한다. 화면 코드가 목업을 불러오면 운영 빌드가 실패한다(`config/mock-guard.ts`). 검사를 빠져나가는 변수 경로 `import(x)`와 파일 직접 읽기로 목업을 쓰지 않는다 (REQ-WEB-35, 절대 규칙 C)
 - 목업의 면책, 고지 값은 실제 문장 대신 자리 표시 문자열(`[DISCLAIMER_SHORT]` 등)을 쓴다. 목업 폴더를 문구 센서에서 빼지 않는다 (REQ-DIS-15)
 - 경로 변수는 형식을 검증하고 어긋나면 404 (`rceptNo` 14자리 숫자 REQ-WEB-12, `stockCode` 6자리 숫자 REQ-WEB-13)
