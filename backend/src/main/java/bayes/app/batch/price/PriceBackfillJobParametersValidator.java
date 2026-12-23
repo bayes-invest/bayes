@@ -34,7 +34,7 @@ public class PriceBackfillJobParametersValidator implements JobParametersValidat
             throw new InvalidJobParametersException(
                     "가격 백필 from은 가격 출처의 제공 시작일 " + SOURCE_START + " 이후다 (from=" + from + ")");
         }
-        // 당일분은 그날 밤까지 제공되지 않는다 (REQ-STAT-26)
+        // 기준일 자료는 다음 영업일 13시 이후에 올라온다. 어제분도 그 전에는 비어 있다 (REQ-STAT-26)
         LocalDate yesterday = LocalDate.now(clock).minusDays(1);
         if (to.isAfter(yesterday)) {
             throw new InvalidJobParametersException("가격 백필 to는 어제 " + yesterday + "까지다 (to=" + to + ")");

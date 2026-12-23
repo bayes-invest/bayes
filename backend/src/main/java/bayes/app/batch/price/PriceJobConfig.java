@@ -23,7 +23,8 @@ import java.time.LocalDate;
 //         기준일을 끝으로 최근 평일 price-load.daily-window개를 다시 적재해 빠진 날을 메운다 (PLAN-46 D5).
 //         같은 date로 다시 돌리려면 run={아무 값}을 더 준다. incrementer는 두지 않는다: Spring Batch 6은 incrementer가 있는
 //         잡의 실행 인자를 버리고 run.id만으로 띄운다 (PLAN-46 Deviation)
-//   백필: --spring.batch.job.enabled=true --spring.batch.job.name=priceBackfillJob from=2020-10-01 to={어제}
+//   백필: --spring.batch.job.enabled=true --spring.batch.job.name=priceBackfillJob from=2020-10-01 to={이미 올라온 날}
+//         to의 자료가 아직 없으면 비거래일로 보고 건너뛴 채 끝난다. 기준일 다음 영업일 13시 뒤에 돌린다
 //         같은 파라미터로 다시 실행하면 하루 호출 상한으로 멈춘 날짜부터 이어간다 (REQ-STAT-34, PLAN-46 D4)
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(PriceLoadProperties.class)

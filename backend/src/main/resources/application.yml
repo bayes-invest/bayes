@@ -72,7 +72,8 @@ backfill:
 # 가격 적재 (PLAN-46). dailyPriceJob은 기준일을 끝으로 최근 평일 daily-window개를 다시 적재한다(D5).
 # write-chunk-size는 한 번에 upsert할 행 수다. 하루 유가, 코스닥 약 2,700행 (REQ-STAT-31)
 price-load:
-  daily-window: 5
+  # 포털은 다음 영업일에 올린다. 평일 공휴일이 이어져도 연휴 직전 거래일이 들어가야 한다 (REQ-STAT-26)
+  daily-window: 10
   write-chunk-size: 1000
 
 # 공시 유형 배치가 한 번에 읽고 쓸 공시 수 (REQ-STAT-31)

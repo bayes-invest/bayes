@@ -41,7 +41,7 @@ import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-// 기준일 2025-01-02(목). 최근 평일 5개는 2024-12-27, 12-30, 12-31, 2025-01-01(신정), 01-02다.
+// 기준일 2025-01-02(목). 최근 평일 10개는 2024-12-20부터 2025-01-02까지다(12-25 성탄절, 01-01 신정 포함).
 // 2025-01-02만 테스트 응답이 있고(유가 095570, 005930 / 코스닥 060310, 024810 / 지수 코스피 2512.37, 코스닥 712.48),
 // 나머지 날은 비거래일 응답(0건)이다
 @BayesIntegrationTest
@@ -139,12 +139,17 @@ class DailyPriceJobIntegrationTest {
         }
 
         @Test
-        void 기준일을_끝으로_최근_평일_5개를_묻고_비거래일은_코스피_지수만_묻는다() throws Exception {
+        void 기준일을_끝으로_최근_평일_10개를_묻고_비거래일은_코스피_지수만_묻는다() throws Exception {
             // when
             실행한다();
 
             // then
             assertThat(PublicDataStub.요청()).containsExactly(
+                    KOSPI_INDEX + " 20241220",
+                    KOSPI_INDEX + " 20241223",
+                    KOSPI_INDEX + " 20241224",
+                    KOSPI_INDEX + " 20241225",
+                    KOSPI_INDEX + " 20241226",
                     KOSPI_INDEX + " 20241227",
                     KOSPI_INDEX + " 20241230",
                     KOSPI_INDEX + " 20241231",
