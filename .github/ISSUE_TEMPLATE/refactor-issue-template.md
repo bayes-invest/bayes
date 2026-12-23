@@ -31,7 +31,7 @@ assignees:
 
 - [ ] common, domain
 - [ ] persistence
-- [ ] client (DART, KRX, 텔레그램, LLM)
+- [ ] client (DART, 공공데이터포털, 텔레그램, LLM)
 - [ ] 수집
 - [ ] 분류
 - [ ] 통계, 배치

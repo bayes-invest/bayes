@@ -2,7 +2,7 @@ package bayes.app.batch.price;
 
 import bayes.BayesIntegrationTest;
 import bayes.app.batch.BatchApplication;
-import bayes.app.batch.KrxStub;
+import bayes.app.batch.PublicDataStub;
 import bayes.domain.notify.AlertLevel;
 import bayes.domain.notify.port.AdminAlert;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,24 +34,24 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import static bayes.app.batch.KrxStub.KOSDAQ_DAILY;
-import static bayes.app.batch.KrxStub.KOSDAQ_INDEX;
-import static bayes.app.batch.KrxStub.KOSPI_DAILY;
-import static bayes.app.batch.KrxStub.KOSPI_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSDAQ_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSDAQ_STOCKS;
+import static bayes.app.batch.PublicDataStub.Api.KOSPI_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSPI_STOCKS;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 // 2025-09-09(화) ~ 09-10(수). 이화전기(024810)는 09-09가 정리매매 마지막 날이고 09-10 응답에는 없다 (REQ-DATA-06).
-// 녹화 응답: 유가 005930, 코스닥 09-09 024810 / 09-10 060310, 지수 코스피와 코스닥. 거래일 하루에 KRX를 4번 부른다
+// 테스트 응답: 유가 005930, 코스닥 09-09 024810 / 09-10 060310, 지수 코스피와 코스닥. 거래일 하루에 포털을 4번 부른다
 @BayesIntegrationTest
 @ContextConfiguration(classes = BatchApplication.class)
 @Import(PriceBackfillJobIntegrationTest.Probes.class)
-@TestPropertySource(properties = "client.krx.rate-limit.limit-for-period=100")
+@TestPropertySource(properties = "client.public-data.rate-limit.limit-for-period=100")
 @Tag("REQ-STAT-34")
 class PriceBackfillJobIntegrationTest {
 
-    private static final String QUOTA_KEYS = "quota:krx:*";
+    private static final String QUOTA_KEYS = "quota:public_data:*";
     private static final int CALLS_PER_DAY = 4;
 
     private final JobOperator jobOperator;
@@ -74,24 +74,24 @@ class PriceBackfillJobIntegrationTest {
     }
 
     @DynamicPropertySource
-    static void KRX_주소를_WireMock으로(DynamicPropertyRegistry registry) {
-        registry.add("client.krx.base-url", KrxStub::baseUrl);
+    static void 포털_주소를_WireMock으로(DynamicPropertyRegistry registry) {
+        registry.add("client.public-data.base-url", PublicDataStub::baseUrl);
     }
 
     @BeforeEach
-    void 가격_테이블과_KRX_응답을_준비한다() {
+    void 가격_테이블과_포털_응답을_준비한다() {
         jdbc.update("DELETE FROM daily_price");
         jdbc.update("DELETE FROM market_index");
         호출_수를_비운다();
         probes.alerts.clear();
-        KrxStub.reset();
+        PublicDataStub.reset();
         for (String day : List.of("20250909", "20250910")) {
-            KrxStub.녹화(KOSPI_INDEX, day, "kospi_dd_trd/" + day + ".json");
-            KrxStub.녹화(KOSDAQ_INDEX, day, "kosdaq_dd_trd/" + day + ".json");
-            KrxStub.녹화(KOSPI_DAILY, day, "stk_bydd_trd/" + day + "-normal.json");
+            PublicDataStub.녹화(KOSPI_INDEX, day, "index/kospi-" + day + ".json");
+            PublicDataStub.녹화(KOSDAQ_INDEX, day, "index/kosdaq-" + day + ".json");
+            PublicDataStub.녹화(KOSPI_STOCKS, day, "stock/kospi-" + day + "-normal.json");
         }
-        KrxStub.녹화(KOSDAQ_DAILY, "20250909", "ksq_bydd_trd/20250909-delisting-last-day.json");
-        KrxStub.녹화(KOSDAQ_DAILY, "20250910", "ksq_bydd_trd/20250910-after-delisting.json");
+        PublicDataStub.녹화(KOSDAQ_STOCKS, "20250909", "stock/kosdaq-20250909-delisting-last-day.json");
+        PublicDataStub.녹화(KOSDAQ_STOCKS, "20250910", "stock/kosdaq-20250910-after-delisting.json");
     }
 
     private void 호출_수를_비운다() {
@@ -155,21 +155,21 @@ class PriceBackfillJobIntegrationTest {
         @Tag("REQ-STAT-30")
         void 기간이_틀리면_실행하지_않고_거절한다() {
             // when
-            Throwable thrown = catchThrowable(() -> 실행한다(new JobParametersBuilder().addString("from", "2010-01-03")
+            Throwable thrown = catchThrowable(() -> 실행한다(new JobParametersBuilder().addString("from", "2020-01-01")
                     .addString("to", "2025-09-10")
                     .toJobParameters()));
 
             // then
             assertSoftly(s -> {
                 s.assertThat(thrown).isInstanceOf(InvalidJobParametersException.class);
-                s.assertThat(KrxStub.요청()).isEmpty();
+                s.assertThat(PublicDataStub.요청()).isEmpty();
             });
         }
     }
 
     @Nested
-    @DisplayName("KRX 하루 호출 상한이 하루치뿐이면")
-    @TestPropertySource(properties = "client.krx.daily-limit=" + CALLS_PER_DAY)
+    @DisplayName("하루 호출 상한이 하루치뿐이면")
+    @TestPropertySource(properties = "client.public-data.daily-limit=" + CALLS_PER_DAY)
     @Tag("REQ-STAT-38")
     class DailyLimit {
 
@@ -206,7 +206,7 @@ class PriceBackfillJobIntegrationTest {
                 s.assertThat(적재된_종목과_날짜())
                         .containsExactly("005930 2025-09-09", "005930 2025-09-10",
                                 "024810 2025-09-09", "060310 2025-09-10");
-                s.assertThat(KrxStub.요청())
+                s.assertThat(PublicDataStub.요청())
                         .hasSize(CALLS_PER_DAY * 2)
                         .filteredOn(request -> request.endsWith("20250909"))
                         .hasSize(CALLS_PER_DAY);

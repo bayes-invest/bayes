@@ -2,7 +2,7 @@ package bayes.common.error;
 
 public enum ExternalSource {
     DART,
-    KRX,
+    PUBLIC_DATA,
     TELEGRAM,
     LLM
 }

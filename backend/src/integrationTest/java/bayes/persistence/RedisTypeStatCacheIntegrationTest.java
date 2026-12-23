@@ -38,7 +38,7 @@ class RedisTypeStatCacheIntegrationTest {
     private static final String STAT_PATTERN = "stat:*";
     private static final List<String> STAT_KEYS = List.of("stat:RIGHTS_ISSUE:-:KOSDAQ", "stat:RIGHTS_ISSUE:-:ALL",
             "stat:CB_ISSUE:-:KOSPI");
-    private static final List<String> OTHER_KEYS = List.of("collector:seen:19990101", "quota:krx:19990101",
+    private static final List<String> OTHER_KEYS = List.of("collector:seen:19990101", "quota:public_data:19990101",
             "alert:dedup:test0000000000000");
     private static final int MANY_KEYS = 2500;
     private static final int CLOSED_PORT = 1;

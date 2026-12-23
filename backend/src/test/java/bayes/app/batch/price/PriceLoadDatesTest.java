@@ -57,6 +57,20 @@ class PriceLoadDatesTest {
     }
 
     @Nested
+    @DisplayName("최근 평일 10개를 고를 때")
+    class TenWeekdays {
+
+        // 2025-10-03, 10-06 ~ 10-09가 모두 평일 공휴일이라 10-02 시세는 10-10에야 올라온다
+        @Test
+        void 평일_공휴일이_5일_이어져도_연휴_직전_거래일이_들어간다() {
+            // when & then
+            assertThat(PriceLoadDates.window(LocalDate.of(2025, 10, 9), 10))
+                    .hasSize(10)
+                    .contains(LocalDate.of(2025, 10, 2));
+        }
+    }
+
+    @Nested
     @DisplayName("평일 1개를 고를 때")
     class OneWeekday {
 

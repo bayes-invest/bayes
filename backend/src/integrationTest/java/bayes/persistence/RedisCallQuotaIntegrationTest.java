@@ -30,7 +30,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 @Tag("REQ-STAT-38")
 class RedisCallQuotaIntegrationTest {
 
-    private static final String KEY_PATTERN = "quota:krx:*";
+    private static final String KEY_PATTERN = "quota:public_data:*";
     private static final LocalDate DAY = LocalDate.of(2026, 11, 25);
     private static final int LIMIT = 3;
     private static final Duration TTL = Duration.ofDays(2);
@@ -60,10 +60,10 @@ class RedisCallQuotaIntegrationTest {
         @Test
         void 상한까지는_허용하고_상한_다음은_막는다() {
             // when
-            boolean first = quota.tryAcquire(ExternalSource.KRX, DAY, LIMIT);
-            boolean second = quota.tryAcquire(ExternalSource.KRX, DAY, LIMIT);
-            boolean third = quota.tryAcquire(ExternalSource.KRX, DAY, LIMIT);
-            boolean fourth = quota.tryAcquire(ExternalSource.KRX, DAY, LIMIT);
+            boolean first = quota.tryAcquire(ExternalSource.PUBLIC_DATA, DAY, LIMIT);
+            boolean second = quota.tryAcquire(ExternalSource.PUBLIC_DATA, DAY, LIMIT);
+            boolean third = quota.tryAcquire(ExternalSource.PUBLIC_DATA, DAY, LIMIT);
+            boolean fourth = quota.tryAcquire(ExternalSource.PUBLIC_DATA, DAY, LIMIT);
 
             // then
             assertSoftly(s -> {
@@ -78,20 +78,20 @@ class RedisCallQuotaIntegrationTest {
         void 날짜가_바뀌면_다시_센다() {
             // given
             for (int i = 0; i < LIMIT; i++) {
-                quota.tryAcquire(ExternalSource.KRX, DAY, LIMIT);
+                quota.tryAcquire(ExternalSource.PUBLIC_DATA, DAY, LIMIT);
             }
 
             // when & then
-            assertThat(quota.tryAcquire(ExternalSource.KRX, DAY.plusDays(1), LIMIT)).isTrue();
+            assertThat(quota.tryAcquire(ExternalSource.PUBLIC_DATA, DAY.plusDays(1), LIMIT)).isTrue();
         }
 
         @Test
         void 날짜_키에는_만료_시간이_있다() {
             // when
-            quota.tryAcquire(ExternalSource.KRX, DAY, LIMIT);
+            quota.tryAcquire(ExternalSource.PUBLIC_DATA, DAY, LIMIT);
 
             // then
-            assertThat(redis.getExpire("quota:krx:20261125")).isBetween(TTL.toSeconds() - 5, TTL.toSeconds());
+            assertThat(redis.getExpire("quota:public_data:20261125")).isBetween(TTL.toSeconds() - 5, TTL.toSeconds());
         }
     }
 
@@ -110,7 +110,7 @@ class RedisCallQuotaIntegrationTest {
             RedisCallQuota down = new RedisCallQuota(new StringRedisTemplate(factory));
 
             // when & then
-            assertThat(down.tryAcquire(ExternalSource.KRX, DAY, LIMIT)).isTrue();
+            assertThat(down.tryAcquire(ExternalSource.PUBLIC_DATA, DAY, LIMIT)).isTrue();
         }
     }
 }

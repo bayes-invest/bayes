@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250730",
+            "srtnCd": "049770",
+            "isinCd": "KR7049770001",
+            "itmsNm": "동원F&B",
+            "mrktCtg": "KOSPI",
+            "clpr": "38250",
+            "vs": "0",
+            "fltRt": "0",
+            "mkp": "0",
+            "hipr": "0",
+            "lopr": "0",
+            "trqu": "0",
+            "trPrc": "0",
+            "lstgStCnt": "21064380",
+            "mrktTotAmt": "805712535000"
+          }
+        ]
+      }
+    }
+  }
+}

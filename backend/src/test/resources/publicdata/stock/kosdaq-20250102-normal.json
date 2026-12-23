@@ -1,0 +1,51 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 2,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250102",
+            "srtnCd": "060310",
+            "isinCd": "KR7060310000",
+            "itmsNm": "3S",
+            "mrktCtg": "KOSDAQ",
+            "clpr": "2135",
+            "vs": "45",
+            "fltRt": "2.15",
+            "mkp": "2095",
+            "hipr": "2150",
+            "lopr": "2080",
+            "trqu": "186420",
+            "trPrc": "394278300",
+            "lstgStCnt": "61284700",
+            "mrktTotAmt": "130842834500"
+          },
+          {
+            "basDt": "20250102",
+            "srtnCd": "024810",
+            "isinCd": "KR7024810004",
+            "itmsNm": "이화전기",
+            "mrktCtg": "KOSDAQ",
+            "clpr": "742",
+            "vs": "0",
+            "fltRt": "0",
+            "mkp": "0",
+            "hipr": "0",
+            "lopr": "0",
+            "trqu": "0",
+            "trPrc": "0",
+            "lstgStCnt": "187302450",
+            "mrktTotAmt": "138978417900"
+          }
+        ]
+      }
+    }
+  }
+}

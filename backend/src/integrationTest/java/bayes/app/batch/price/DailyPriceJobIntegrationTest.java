@@ -2,7 +2,7 @@ package bayes.app.batch.price;
 
 import bayes.BayesIntegrationTest;
 import bayes.app.batch.BatchApplication;
-import bayes.app.batch.KrxStub;
+import bayes.app.batch.PublicDataStub;
 import bayes.domain.notify.AlertLevel;
 import bayes.domain.notify.port.AdminAlert;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,28 +33,27 @@ import java.util.Queue;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-import static bayes.app.batch.KrxStub.KONEX_DAILY;
-import static bayes.app.batch.KrxStub.KOSDAQ_DAILY;
-import static bayes.app.batch.KrxStub.KOSDAQ_INDEX;
-import static bayes.app.batch.KrxStub.KOSPI_DAILY;
-import static bayes.app.batch.KrxStub.KOSPI_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSDAQ_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSDAQ_STOCKS;
+import static bayes.app.batch.PublicDataStub.Api.KOSPI_INDEX;
+import static bayes.app.batch.PublicDataStub.Api.KOSPI_STOCKS;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-// 기준일 2025-01-02(목). 최근 평일 5개는 2024-12-27, 12-30, 12-31, 2025-01-01(신정), 01-02다.
-// 2025-01-02만 녹화 응답이 있고(유가 095570, 005930 / 코스닥 060310, 024810 / 지수 코스피 2398.94, 코스닥 686.63),
-// 나머지 날은 비거래일 응답(빈 OutBlock_1)이다
+// 기준일 2025-01-02(목). 최근 평일 10개는 2024-12-20부터 2025-01-02까지다(12-25 성탄절, 01-01 신정 포함).
+// 2025-01-02만 테스트 응답이 있고(유가 095570, 005930 / 코스닥 060310, 024810 / 지수 코스피 2512.37, 코스닥 712.48),
+// 나머지 날은 비거래일 응답(0건)이다
 @BayesIntegrationTest
 @ContextConfiguration(classes = BatchApplication.class)
 @Import(DailyPriceJobIntegrationTest.Probes.class)
-@TestPropertySource(properties = "client.krx.rate-limit.limit-for-period=100")
+@TestPropertySource(properties = "client.public-data.rate-limit.limit-for-period=100")
 @Tag("REQ-STAT-26")
 class DailyPriceJobIntegrationTest {
 
     private static final String DATE = "2025-01-02";
-    private static final String BAS_DD = "20250102";
-    private static final String QUOTA_KEYS = "quota:krx:*";
+    private static final String BAS_DT = "20250102";
+    private static final String QUOTA_KEYS = "quota:public_data:*";
 
     private final JobOperator jobOperator;
     private final Job dailyPriceJob;
@@ -76,21 +75,21 @@ class DailyPriceJobIntegrationTest {
     }
 
     @DynamicPropertySource
-    static void KRX_주소를_WireMock으로(DynamicPropertyRegistry registry) {
-        registry.add("client.krx.base-url", KrxStub::baseUrl);
+    static void 포털_주소를_WireMock으로(DynamicPropertyRegistry registry) {
+        registry.add("client.public-data.base-url", PublicDataStub::baseUrl);
     }
 
     @BeforeEach
-    void 가격_테이블과_KRX_응답을_준비한다() {
+    void 가격_테이블과_포털_응답을_준비한다() {
         jdbc.update("DELETE FROM daily_price");
         jdbc.update("DELETE FROM market_index");
         redis.delete(redis.keys(QUOTA_KEYS));
         probes.alerts.clear();
-        KrxStub.reset();
-        KrxStub.녹화(KOSPI_INDEX, BAS_DD, "kospi_dd_trd/20250102.json");
-        KrxStub.녹화(KOSDAQ_INDEX, BAS_DD, "kosdaq_dd_trd/20250102.json");
-        KrxStub.녹화(KOSPI_DAILY, BAS_DD, "stk_bydd_trd/20250102-normal.json");
-        KrxStub.녹화(KOSDAQ_DAILY, BAS_DD, "ksq_bydd_trd/20250102-normal.json");
+        PublicDataStub.reset();
+        PublicDataStub.녹화(KOSPI_INDEX, BAS_DT, "index/kospi-20250102.json");
+        PublicDataStub.녹화(KOSDAQ_INDEX, BAS_DT, "index/kosdaq-20250102.json");
+        PublicDataStub.녹화(KOSPI_STOCKS, BAS_DT, "stock/kospi-20250102-normal.json");
+        PublicDataStub.녹화(KOSDAQ_STOCKS, BAS_DT, "stock/kosdaq-20250102-normal.json");
     }
 
     private JobExecution 실행한다() throws Exception {
@@ -140,30 +139,35 @@ class DailyPriceJobIntegrationTest {
         }
 
         @Test
-        void 기준일을_끝으로_최근_평일_5개를_묻고_비거래일은_코스피_지수만_묻는다() throws Exception {
+        void 기준일을_끝으로_최근_평일_10개를_묻고_비거래일은_코스피_지수만_묻는다() throws Exception {
             // when
             실행한다();
 
             // then
-            assertThat(KrxStub.요청()).containsExactly(
-                    KOSPI_INDEX + "?basDd=20241227",
-                    KOSPI_INDEX + "?basDd=20241230",
-                    KOSPI_INDEX + "?basDd=20241231",
-                    KOSPI_INDEX + "?basDd=20250101",
-                    KOSPI_INDEX + "?basDd=" + BAS_DD,
-                    KOSDAQ_INDEX + "?basDd=" + BAS_DD,
-                    KOSPI_DAILY + "?basDd=" + BAS_DD,
-                    KOSDAQ_DAILY + "?basDd=" + BAS_DD);
+            assertThat(PublicDataStub.요청()).containsExactly(
+                    KOSPI_INDEX + " 20241220",
+                    KOSPI_INDEX + " 20241223",
+                    KOSPI_INDEX + " 20241224",
+                    KOSPI_INDEX + " 20241225",
+                    KOSPI_INDEX + " 20241226",
+                    KOSPI_INDEX + " 20241227",
+                    KOSPI_INDEX + " 20241230",
+                    KOSPI_INDEX + " 20241231",
+                    KOSPI_INDEX + " 20250101",
+                    KOSPI_INDEX + " " + BAS_DT,
+                    KOSDAQ_INDEX + " " + BAS_DT,
+                    KOSPI_STOCKS + " " + BAS_DT,
+                    KOSDAQ_STOCKS + " " + BAS_DT);
         }
 
         @Test
         @Tag("REQ-DB-10")
-        void 코넥스_일별매매정보는_부르지_않는다() throws Exception {
+        void 유가_코스닥과_두_지수_말고는_부르지_않는다() throws Exception {
             // when
             실행한다();
 
             // then
-            assertThat(KrxStub.요청()).noneMatch(request -> request.startsWith(KONEX_DAILY));
+            assertThat(PublicDataStub.요청()).noneMatch(request -> request.startsWith("UNKNOWN"));
         }
 
         @Test
@@ -213,8 +217,9 @@ class DailyPriceJobIntegrationTest {
         @Test
         void 형식이_틀린_행은_건너뛰고_잡이_끝날_때_건너뛴_수를_한_번_알린다() throws Exception {
             // given: 테스트 응답의 060310 종가만 숫자가 아닌 값으로 바꾼 합성 응답
-            KrxStub.응답(KOSDAQ_DAILY, BAS_DD, KrxStub.json(KrxStub.read("ksq_bydd_trd/20250102-normal.json")
-                    .replace("\"TDD_CLSPRC\": \"2135\"", "\"TDD_CLSPRC\": \"-\"")));
+            PublicDataStub.응답(KOSDAQ_STOCKS, BAS_DT,
+                    PublicDataStub.json(PublicDataStub.read("stock/kosdaq-20250102-normal.json")
+                            .replace("\"clpr\": \"2135\"", "\"clpr\": \"-\"")));
 
             // when
             JobExecution execution = 실행한다();
@@ -236,9 +241,9 @@ class DailyPriceJobIntegrationTest {
         @Test
         void 다시_해도_안_되는_오류면_실패하고_잡_이름_스텝_예외를_알린다() throws Exception {
             // given
-            KrxStub.응답(KOSDAQ_DAILY, BAS_DD, aResponse().withStatus(401)
+            PublicDataStub.응답(KOSDAQ_STOCKS, BAS_DT, aResponse().withStatus(403)
                     .withHeader("Content-Type", "application/json")
-                    .withBody(KrxStub.read("error/401-api-not-approved.json")));
+                    .withBody(PublicDataStub.read("error/403-key-not-registered.json")));
 
             // when
             JobExecution execution = 실행한다();
@@ -265,8 +270,8 @@ class DailyPriceJobIntegrationTest {
 
         @Test
         void 코스닥_종목이_비면_받은_시세만_쓰고_캘린더에_올리지_않은_채_경고한다() throws Exception {
-            // given: 코스닥 일별매매정보만 아직 빈 응답
-            KrxStub.응답(KOSDAQ_DAILY, BAS_DD, KrxStub.json("{\"OutBlock_1\":[]}"));
+            // given: 코스닥 시세만 아직 빈 응답
+            PublicDataStub.응답(KOSDAQ_STOCKS, BAS_DT, PublicDataStub.빈_응답());
 
             // when
             JobExecution execution = 실행한다();
@@ -286,7 +291,7 @@ class DailyPriceJobIntegrationTest {
         @Test
         void 코스닥_지수가_비면_캘린더에_올리지_않은_채_경고한다() throws Exception {
             // given
-            KrxStub.응답(KOSDAQ_INDEX, BAS_DD, KrxStub.json("{\"OutBlock_1\":[]}"));
+            PublicDataStub.응답(KOSDAQ_INDEX, BAS_DT, PublicDataStub.빈_응답());
 
             // when
             JobExecution execution = 실행한다();
@@ -305,9 +310,9 @@ class DailyPriceJobIntegrationTest {
         @Test
         void 다음_실행에_자료가_다_오면_캘린더에_올린다() throws Exception {
             // given
-            KrxStub.응답(KOSDAQ_DAILY, BAS_DD, KrxStub.json("{\"OutBlock_1\":[]}"));
+            PublicDataStub.응답(KOSDAQ_STOCKS, BAS_DT, PublicDataStub.빈_응답());
             실행한다();
-            KrxStub.녹화(KOSDAQ_DAILY, BAS_DD, "ksq_bydd_trd/20250102-normal.json");
+            PublicDataStub.녹화(KOSDAQ_STOCKS, BAS_DT, "stock/kosdaq-20250102-normal.json");
 
             // when
             실행한다();

@@ -1,0 +1,51 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 2,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250102",
+            "srtnCd": "095570",
+            "isinCd": "KR7095570008",
+            "itmsNm": "AJ네트웍스",
+            "mrktCtg": "KOSPI",
+            "clpr": "5180",
+            "vs": "20",
+            "fltRt": ".39",
+            "mkp": "5170",
+            "hipr": "5260",
+            "lopr": "5110",
+            "trqu": "312580",
+            "trPrc": "1619164400",
+            "lstgStCnt": "39817260",
+            "mrktTotAmt": "206253406800"
+          },
+          {
+            "basDt": "20250102",
+            "srtnCd": "005930",
+            "isinCd": "KR7005930003",
+            "itmsNm": "삼성전자",
+            "mrktCtg": "KOSPI",
+            "clpr": "61700",
+            "vs": "-300",
+            "fltRt": "-.48",
+            "mkp": "61900",
+            "hipr": "62300",
+            "lopr": "61200",
+            "trqu": "14205330",
+            "trPrc": "877534260750",
+            "lstgStCnt": "5812467300",
+            "mrktTotAmt": "358629232410000"
+          }
+        ]
+      }
+    }
+  }
+}

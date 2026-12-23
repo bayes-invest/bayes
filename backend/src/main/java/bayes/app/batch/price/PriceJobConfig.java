@@ -19,12 +19,13 @@ import java.time.LocalDate;
 
 // 실행(시크릿은 인자로 넘기지 않고 환경변수로만 준다. 인자는 배치 메타 테이블에 그대로 남는다):
 //   매일: --spring.batch.job.enabled=true --spring.batch.job.name=dailyPriceJob date={전 평일}
-//         다음 평일 오전에 돈다. 실행 시각은 KRX 당일분 제공 시각 측정으로 정한다 (REQ-STAT-26)
+//         평일 18:00에 돈다. 포털은 기준일 다음 영업일 13시 이후에 올린다 (REQ-STAT-26, PLAN-70 D1)
 //         기준일을 끝으로 최근 평일 price-load.daily-window개를 다시 적재해 빠진 날을 메운다 (PLAN-46 D5).
 //         같은 date로 다시 돌리려면 run={아무 값}을 더 준다. incrementer는 두지 않는다: Spring Batch 6은 incrementer가 있는
 //         잡의 실행 인자를 버리고 run.id만으로 띄운다 (PLAN-46 Deviation)
-//   백필: --spring.batch.job.enabled=true --spring.batch.job.name=priceBackfillJob from=2020-10-01 to={어제}
-//         같은 파라미터로 다시 실행하면 KRX 하루 상한으로 멈춘 날짜부터 이어간다 (REQ-STAT-34, PLAN-46 D4)
+//   백필: --spring.batch.job.enabled=true --spring.batch.job.name=priceBackfillJob from=2020-10-01 to={이미 올라온 날}
+//         to의 자료가 아직 없으면 비거래일로 보고 건너뛴 채 끝난다. 기준일 다음 영업일 13시 뒤에 돌린다
+//         같은 파라미터로 다시 실행하면 하루 호출 상한으로 멈춘 날짜부터 이어간다 (REQ-STAT-34, PLAN-46 D4)
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(PriceLoadProperties.class)
 public class PriceJobConfig {

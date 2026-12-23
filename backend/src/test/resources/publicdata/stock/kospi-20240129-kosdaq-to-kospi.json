@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20240129",
+            "srtnCd": "066970",
+            "isinCd": "KR7066970005",
+            "itmsNm": "엘앤에프",
+            "mrktCtg": "KOSPI",
+            "clpr": "121900",
+            "vs": "-10800",
+            "fltRt": "-8.14",
+            "mkp": "132400",
+            "hipr": "133000",
+            "lopr": "121500",
+            "trqu": "712904",
+            "trPrc": "90681388800",
+            "lstgStCnt": "33918450",
+            "mrktTotAmt": "4134659055000"
+          }
+        ]
+      }
+    }
+  }
+}

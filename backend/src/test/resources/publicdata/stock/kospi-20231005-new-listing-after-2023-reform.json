@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20231005",
+            "srtnCd": "454910",
+            "isinCd": "KR7454910001",
+            "itmsNm": "두산로보틱스",
+            "mrktCtg": "KOSPI",
+            "clpr": "30100",
+            "vs": "11600",
+            "fltRt": "62.7",
+            "mkp": "33250",
+            "hipr": "36900",
+            "lopr": "27550",
+            "trqu": "20734915",
+            "trPrc": "662480534250",
+            "lstgStCnt": "58312600",
+            "mrktTotAmt": "1755209260000"
+          }
+        ]
+      }
+    }
+  }
+}

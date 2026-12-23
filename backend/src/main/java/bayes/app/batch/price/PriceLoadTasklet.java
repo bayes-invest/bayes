@@ -30,8 +30,8 @@ import java.util.regex.Pattern;
 import static bayes.common.error.ErrorCode.EXTERNAL_RATE_LIMITED;
 
 /**
- * 한 번 실행에 날짜 하나의 지수와 전 종목 시세를 적재한다 (REQ-STAT-26). 날짜 목록은 잡 파라미터에서 만든다. KRX 호출은 DB 트랜잭션 밖에서 하고(REQ-BASE-44), 다음 날짜 위치를
- * 스텝 실행 문맥에 남겨 멈춘 곳부터 이어간다(REQ-STAT-34). 쓰기는 upsert라 같은 날짜를 다시 적재해도 결과가 같다(REQ-STAT-29).
+ * 한 번 실행에 날짜 하나의 지수와 전 종목 시세를 적재한다 (REQ-STAT-26). 날짜 목록은 잡 파라미터에서 만든다. 외부 호출은 DB 트랜잭션 밖에서 하고(REQ-BASE-44), 다음 날짜 위치를 스텝
+ * 실행 문맥에 남겨 멈춘 곳부터 이어간다(REQ-STAT-34). 쓰기는 upsert라 같은 날짜를 다시 적재해도 결과가 같다(REQ-STAT-29).
  */
 @Slf4j
 @RequiredArgsConstructor

@@ -1,0 +1,51 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 2,
+      "items": {
+        "item": [
+          {
+            "basDt": "20210415",
+            "srtnCd": "005930",
+            "isinCd": "KR7005930003",
+            "itmsNm": "삼성전자",
+            "mrktCtg": "KOSPI",
+            "clpr": "79300",
+            "vs": "-400",
+            "fltRt": "-.5",
+            "mkp": "79800",
+            "hipr": "80100",
+            "lopr": "78900",
+            "trqu": "15028640",
+            "trPrc": "1195152596000",
+            "lstgStCnt": "5882940500",
+            "mrktTotAmt": "466517181650000"
+          },
+          {
+            "basDt": "20210415",
+            "srtnCd": "035720",
+            "isinCd": "KR7035720002",
+            "itmsNm": "카카오",
+            "mrktCtg": "KOSPI",
+            "clpr": "110000",
+            "vs": "7500",
+            "fltRt": "7.32",
+            "mkp": "107500",
+            "hipr": "115500",
+            "lopr": "101500",
+            "trqu": "15882407",
+            "trPrc": "1725226460375",
+            "lstgStCnt": "421650980",
+            "mrktTotAmt": "46381607800000"
+          }
+        ]
+      }
+    }
+  }
+}

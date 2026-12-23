@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20210208",
+            "srtnCd": "112610",
+            "isinCd": "KR7112610001",
+            "itmsNm": "씨에스윈드",
+            "mrktCtg": "KOSPI",
+            "clpr": "80300",
+            "vs": "4200",
+            "fltRt": "5.52",
+            "mkp": "79600",
+            "hipr": "91800",
+            "lopr": "76500",
+            "trqu": "1603248",
+            "trPrc": "131546498400",
+            "lstgStCnt": "19406320",
+            "mrktTotAmt": "1558327496000"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -13,7 +13,6 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 
-import java.time.LocalDate;
 import java.util.List;
 
 import static bayes.common.error.ErrorCode.INVALID_INPUT;
@@ -26,8 +25,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 @Tag("REQ-DATA-08")
 @Tag("REQ-COL-27")
 class JdbcStockMasterRepositoryIntegrationTest {
-
-    private static final LocalDate LISTED = LocalDate.of(2000, 1, 1);
 
     private final JdbcStockMasterRepository repository;
     private final JdbcTemplate jdbc;
@@ -43,7 +40,7 @@ class JdbcStockMasterRepositoryIntegrationTest {
     }
 
     private static ListedStock 종목(String code, String name, Market market, long shares) {
-        return new ListedStock(code, name, market, LISTED, shares);
+        return new ListedStock(code, name, market, shares);
     }
 
     private List<String> 마스터() {
