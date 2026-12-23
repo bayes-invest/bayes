@@ -21,8 +21,12 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 - 기본 환경은 node다. 컴포넌트 테스트는 파일 첫 줄에 `// @vitest-environment jsdom`
 - 화면은 역할과 텍스트로 찾는다(`getByRole`). 스냅샷으로 문구를 고정하지 않는다
 
+## 디자인
+- 화면을 만들거나 고치기 전에 레포 루트의 `DESIGN.md`(기준)와 `PRODUCT.md`(맥락)를 읽는다
+- 색, 글자 크기, 굵기, 모서리는 `src/app/globals.css`의 토큰만 쓴다. 임의 값(`text-[13px]`, `bg-[#…]`)을 쓰지 않는다. 기준이 맞지 않으면 `DESIGN.md`와 토큰을 함께 고친다
+
 ## 문구
-- 화면 문구는 추적표(WEB, DIS 영역)에 있는 문구나 API 값만 쓴다. 제목, 버튼, 설명 문구를 새로 지어내지 않는다. 문구가 필요하면 사용자에게 묻는다
+- 화면 문구는 추적표(WEB, DIS 영역)와 `DESIGN.md`의 확정한 화면 문구, API 값만 쓴다. 제목, 버튼, 설명 문구를 새로 지어내지 않는다. 문구가 필요하면 사용자에게 묻는다
 - 행동을 촉구하는 문구(버튼, 배너, 강조 문구)를 두지 않는다. 디자인 스킬이 제안한 문구도 같다 (절대 규칙 A)
 - `frontend/src`의 `ts`, `tsx`, `js`, `jsx`, `md`, `mdx`, `json` 파일은 `check-compliance.sh`가 금지어로 검사한다. 코드 파일은 줄 전체 `//` 주석과 블록 주석만 빼고(줄 끝 `//` 주석은 검사한다), `md`, `mdx`, `json`은 줄 전체를 본다. 테스트 파일은 뺀다 (REQ-DIS-16). 목록은 `backend/src/main/resources/compliance/forbidden-words.txt` 하나다
 
