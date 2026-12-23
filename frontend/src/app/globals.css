@@ -1,10 +1,13 @@
 @import 'tailwindcss';
 
 /* 값의 뜻과 쓰는 곳은 레포 루트의 DESIGN.md. 값을 바꾸면 두 파일을 함께 고친다.
-   initial은 Tailwind 기본값을 지운다. 기준에 없는 색, 크기, 굵기, 모서리는 클래스가 만들어지지 않는다. */
+   initial은 Tailwind 기본값을 지운다. 기준에 없는 색, 크기, 굵기, 모서리, 분기점은 클래스가 만들어지지 않는다. */
 @theme {
   --font-sans:
     'Wanted Sans Variable', 'Wanted Sans', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+
+  --breakpoint-*: initial;
+  --breakpoint-pc: 60rem;
 
   --color-*: initial;
   --color-brand: #6d1a2c;
@@ -12,7 +15,9 @@
   --color-on-brand: #ffffff;
   --color-page: #ffffff;
   --color-panel: #f7eff0;
+  --color-panel-pressed: #efe1e4;
   --color-panel-strong: #ebdcdf;
+  --color-panel-strong-pressed: #e3d0d4;
   --color-ink: #241719;
   --color-ink-secondary: #66565a;
   --color-line: #dcc9cd;
@@ -62,7 +67,7 @@
     }
   }
 
-  @media (min-width: 960px) {
+  @media (min-width: 60rem) {
     :root {
       --text-key: 4rem;
       --text-name: 3rem;
