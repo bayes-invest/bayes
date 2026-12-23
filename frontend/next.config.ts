@@ -20,5 +20,7 @@ function failOnMockImports() {
   const found = findMockImports(join(__dirname, 'src'));
   if (found.length === 0) return;
   const lines = found.map(({ file, specifier }) => `  src/${file} -> ${specifier}`);
-  throw new Error(`화면 코드가 목업을 불러옵니다 (REQ-WEB-35):\n${lines.join('\n')}`);
+  throw new Error(
+    `화면 코드가 목업이나 테스트 파일, src 밖 파일을 불러옵니다 (REQ-WEB-35):\n${lines.join('\n')}`,
+  );
 }

@@ -49,6 +49,6 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 - 읽기 전용이다. 쓰기 요청(POST, PUT, DELETE)을 보내지 않는다 (REQ-WEB-02)
 - 페이지는 서버 컴포넌트에서 API를 부르고, 재검증 주기는 추적표의 캐시 시간을 따른다 (REQ-WEB-29)
 - 브라우저에서 부르는 API는 같은 출처의 `/api/*`만 쓴다 (REQ-WEB-25)
-- 목업 데이터는 `src/mocks/`에만 두고 화면 코드에서 import하지 않는다. 로컬 개발은 목업을 별도 API 서버로 띄워 `BACKEND_URL`로 연결한다. 화면 코드가 목업을 불러오면 운영 빌드가 실패한다(`config/mock-guard.ts`). 검사를 빠져나가는 변수 경로 `import(x)`와 파일 직접 읽기로 목업을 쓰지 않는다 (REQ-WEB-35, 절대 규칙 C)
+- 목업 데이터는 `src/mocks/`에만 두고 화면 코드에서 import하지 않는다. 로컬 개발은 목업을 별도 API 서버로 띄워 `BACKEND_URL`로 연결한다. 화면 코드가 목업을 불러오면 운영 빌드가 실패한다(`config/mock-guard.ts`). 목업을 돌려 부르지 못하게 화면 코드가 테스트 파일이나 `src` 밖 파일을 import해도 실패한다. 검사를 빠져나가는 변수 경로 `import(x)`와 파일 직접 읽기로 목업을 쓰지 않는다 (REQ-WEB-35, 절대 규칙 C)
 - 목업의 면책, 고지 값은 실제 문장 대신 자리 표시 문자열(`[DISCLAIMER_SHORT]` 등)을 쓴다. 목업 폴더를 문구 센서에서 빼지 않는다 (REQ-DIS-15)
 - 경로 변수는 형식을 검증하고 어긋나면 404 (`rceptNo` 14자리 숫자 REQ-WEB-12, `stockCode` 6자리 숫자 REQ-WEB-13)

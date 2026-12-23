@@ -83,3 +83,4 @@ Vercel 연결, API 호출, 면책 푸터(REQ-DIS-06, API 값 필요)는 넣지 �
 - `findMockImports`는 `tsconfig.json`의 별칭을 읽어 해석한다. 별칭이 늘어도 검사가 따라간다
 - 외부 스킬 출처와 우선순위를 `.claude/skills/THIRD_PARTY.md`에, impeccable 원격 측정 끄기를 `.impeccable/config.json`에 두었다
 - 확인 결과: 단위 31개 통과. 실제 빌드에서 목업 import와 `BACKEND_URL` 누락이 각각 실패했고, 가짜 백엔드로 `/api/*` 전달과 `/actuator/health` 404를 확인했다. `frontend/src`의 금지어 임시 파일로 문구 센서가 실패하는 것도 확인하고 지웠다. MCP 두 개는 도구 목록까지 응답했다
+- 리뷰 반영(2026-12-23, 사용자 승인): 화면 코드가 테스트 파일이나 `src` 밖 파일을 거쳐 목업을 불러오는 경로, 별칭으로 부른 svg와 css를 막고 `mock-guard.test.ts`에 케이스 7개를 더했다(확인받은 기존 케이스는 그대로). CI 필터는 `core.quotepath=false`로 한글 파일명을 놓치지 않게 했다

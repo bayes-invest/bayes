@@ -50,7 +50,34 @@ describe('REQ-WEB-35 화면 코드의 목업 import를 찾는다', () => {
   });
 });
 
+describe('REQ-WEB-35 목업을 돌려서 불러오는 경로도 찾는다', () => {
+  it.each(['@/mocks/chart.svg', '@/mocks/chart.module.css', '../mocks/chart.svg'])(
+    '해석기가 풀지 못하는 파일 %s',
+    (specifier) => {
+      파일('src/app/page.tsx', `import '${specifier}';`);
+      expect(검사()).toEqual([{ file: 'app/page.tsx', specifier }]);
+    },
+  );
+
+  it.each([
+    ['테스트 파일', 'src/app/stats.test.ts', './stats.test'],
+    ['__tests__ 폴더', 'src/app/__tests__/stats.ts', './__tests__/stats'],
+    ['src 밖 파일', 'lib/stats.ts', '../../lib/stats'],
+  ])('%s을 거친 import', (_name, path, specifier) => {
+    파일(path, "export { stats } from '@/mocks/stats';");
+    파일('src/app/page.tsx', `import { stats } from '${specifier}';`);
+    expect(검사()).toEqual([{ file: 'app/page.tsx', specifier }]);
+  });
+});
+
 describe('REQ-WEB-35 허용하는 경우는 잡지 않는다', () => {
+  it('설치한 패키지', () => {
+    파일('node_modules/chart/package.json', '{ "name": "chart", "types": "index.d.ts" }');
+    파일('node_modules/chart/index.d.ts', 'export const chart: number;');
+    파일('src/app/page.tsx', "import { chart } from 'chart';");
+    expect(검사()).toEqual([]);
+  });
+
   it('목업을 쓰지 않는 화면 코드', () => {
     파일('src/lib/api.ts', 'export const api = {};');
     파일('src/app/page.tsx', "import { api } from '@/lib/api';\nimport Link from 'next/link';");
