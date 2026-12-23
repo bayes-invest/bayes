@@ -39,12 +39,12 @@ DART 공시가 올라오면 요약과 과거 같은 유형 공시 이후의 주�
 ## Brand Commitments
 
 - 이름은 Bayes, 대표 색은 앱 아이콘의 와인색
-- 말투는 사실을 담담하게 전하는 중립 문장
+- 말투는 쉬운 해요체. 사실만 전하고 전망, 권유는 하지 않는다
 
 ## Evidence on Hand
 
-- Figma `Bayes Design Tokens`: 색, 간격, 모서리, 글자 원본
-- `docs/design/sample.html`: 기준을 적용한 견본. 회사, 공시, 숫자는 모두 지어낸 예시라 실제 자료로 쓰지 않는다
+- `DESIGN.md`: 색, 간격, 모서리, 글자의 원본. Figma는 이 값을 옮겨 보고 의견을 남기는 곳이다
+- `docs/design/mockups/`: 사용자가 확정한 화면 시안. 회사, 공시, 숫자는 모두 지어낸 예시라 실제 자료로 쓰지 않는다
 
 ## Product Principles
 
