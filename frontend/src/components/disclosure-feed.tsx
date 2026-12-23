@@ -26,13 +26,13 @@ export function DisclosureFeed({ initial }: { initial: DisclosureListView }) {
 
   return (
     <>
-      <p className="mt-1 mb-4 text-sm text-ink-secondary tabular-nums">{list.dateText}</p>
+      <p className="mt-1 mb-3 text-sm text-ink-secondary tabular-nums">{list.dateText}</p>
       {list.items.length === 0 ? (
-        <p>오늘 올라온 중요 공시가 아직 없습니다</p>
+        <p>오늘 올라온 주요 공시가 아직 없습니다</p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul role="list" className="border-t border-line">
           {list.items.map((item) => (
-            <li key={item.rceptNo}>
+            <li key={item.rceptNo} className="border-b border-line">
               <DisclosureRow item={item} />
             </li>
           ))}

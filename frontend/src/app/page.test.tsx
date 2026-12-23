@@ -37,16 +37,16 @@ afterEach(() => {
   fetchMock.mockReset();
 });
 
-describe('REQ-WEB-29, REQ-WEB-30 오늘의 중요 공시 화면', () => {
+describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
   it('서버에서 읽은 공시를 DART 원문 링크로 보인다', async () => {
     fetchMock.mockImplementation(async () => respond([ITEM]));
 
     render(await HomePage());
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('오늘의 중요 공시');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('주요 공시');
     expect(screen.getByText('2026년 12월 23일')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: /가나전자/ });
-    expect(link).toHaveTextContent('가나전자유상증자코스닥정정09:12');
+    expect(link).toHaveTextContent('가나전자[정정] 유상증자코스닥09:12');
     expect(link).toHaveAttribute(
       'href',
       'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000001',
@@ -65,12 +65,12 @@ describe('REQ-WEB-29, REQ-WEB-30 오늘의 중요 공시 화면', () => {
     expect(init).toMatchObject({ next: { revalidate: 30 } });
   });
 
-  it('정정이 아니면 정정 배지가 없다', async () => {
+  it('정정이 아니면 정정 표시가 없다', async () => {
     fetchMock.mockImplementation(async () => respond([{ ...ITEM, correction: false }]));
 
     render(await HomePage());
 
-    expect(screen.queryByText('정정')).not.toBeInTheDocument();
+    expect(screen.queryByText(/정정/)).not.toBeInTheDocument();
   });
 
   it('공시가 없으면 없다고 알린다', async () => {
@@ -78,7 +78,7 @@ describe('REQ-WEB-29, REQ-WEB-30 오늘의 중요 공시 화면', () => {
 
     render(await HomePage());
 
-    expect(screen.getByText('오늘 올라온 중요 공시가 아직 없습니다')).toBeInTheDocument();
+    expect(screen.getByText('오늘 올라온 주요 공시가 아직 없습니다')).toBeInTheDocument();
   });
 
   it.each([
@@ -92,7 +92,7 @@ describe('REQ-WEB-29, REQ-WEB-30 오늘의 중요 공시 화면', () => {
     expect(
       screen.getByText('공시 목록을 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요'),
     ).toBeInTheDocument();
-    expect(screen.queryByText('오늘 올라온 중요 공시가 아직 없습니다')).not.toBeInTheDocument();
+    expect(screen.queryByText('오늘 올라온 주요 공시가 아직 없습니다')).not.toBeInTheDocument();
   });
 });
 

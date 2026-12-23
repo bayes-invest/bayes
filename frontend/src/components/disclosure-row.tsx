@@ -7,39 +7,23 @@ export function DisclosureRow({ item }: { item: DisclosureItem }) {
       href={dartUrl(item.rceptNo)}
       target="_blank"
       rel="noopener noreferrer"
-      className="flex items-center gap-2 rounded-lg border border-line bg-card p-4"
+      className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-4 py-3 text-sm hover:bg-page active:bg-page sm:grid-cols-[max-content_minmax(0,15rem)_minmax(0,1fr)_max-content]"
     >
-      <span className="min-w-0 flex-1">
-        <span className="block text-lg leading-normal font-bold">{item.corpName}</span>
-        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-secondary">
-          {item.typeLabel && <span className="font-medium text-brand">{item.typeLabel}</span>}
-          {item.marketText && <span>{item.marketText}</span>}
-          {item.correction && (
-            <span className="rounded-sm bg-brand-subtle px-2 font-medium text-brand">정정</span>
-          )}
+      <span className="col-start-2 row-start-1 truncate text-base font-bold">{item.corpName}</span>
+      <span className="col-start-2 flex flex-wrap gap-x-2 sm:contents">
+        <span className="font-medium sm:col-start-3 sm:row-start-1">
+          {item.correction && '[정정] '}
+          {item.typeLabel}
         </span>
+        {item.marketText && (
+          <span className="text-ink-secondary sm:col-start-4 sm:row-start-1">
+            {item.marketText}
+          </span>
+        )}
       </span>
-      {item.seenAtText && (
-        <span className="text-sm text-ink-secondary tabular-nums">{item.seenAtText}</span>
-      )}
-      <Chevron />
+      <span className="col-start-1 row-start-1 min-w-10 text-ink-secondary tabular-nums">
+        {item.seenAtText}
+      </span>
     </a>
-  );
-}
-
-function Chevron() {
-  return (
-    <svg
-      viewBox="0 0 20 20"
-      aria-hidden="true"
-      className="size-5 shrink-0 text-ink-muted"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M7.5 4.5 13 10l-5.5 5.5" />
-    </svg>
   );
 }

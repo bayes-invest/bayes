@@ -96,7 +96,7 @@ describe('REQ-WEB-30 30초마다 새 공시 추가', () => {
     await pass(0);
 
     expect(screen.getByText('2026년 12월 24일')).toBeInTheDocument();
-    expect(screen.getByText('오늘 올라온 중요 공시가 아직 없습니다')).toBeInTheDocument();
+    expect(screen.getByText('오늘 올라온 주요 공시가 아직 없습니다')).toBeInTheDocument();
   });
 
   it('화면을 떠나면 더 부르지 않는다', async () => {

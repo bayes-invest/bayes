@@ -99,4 +99,8 @@
 - `DisclosureApiController`: 연도가 1~9999를 벗어난 날짜는 400 - 이유: ISO 형식은 받지만 DB의 date 범위를 넘어 500이 된다
 - 검증 표: `BatchApplicationIntegrationTest` 대신 `backend/src/integrationTest/java/bayes/app/NonWebApplicationIntegrationTest.java` - 이유: `@SpringBootTest`는 main을 거치지 않아 웹을 끈 설정을 볼 수 없다. `ApiErrorIntegrationTest`도 추가
 - REQ-BASE-25, 26, 30은 `TODO`로 둔다 - 이유: 경로 변수를 받는 API가 아직 없다
+- 화면 재검토(2026-12-23, 사용자 요청): 목록을 카드에서 구분선 줄로 바꾸고 회사명을 한 줄로 고정 - 이유: 카드, 배지, 꺾쇠가 줄마다 되풀이돼 흔한 화면처럼 보이고 긴 회사명이 두 줄이 됐다
+- D1: 정정 배지를 유형 앞 `[정정]` 글자로 바꿈. 정정 공시를 목록에 넣는 결정은 그대로다
+- D8: 제목 "주요 공시", 탭 "주요 공시 - Bayes", 빈 날 "오늘 올라온 주요 공시가 아직 없습니다"로 바꿈 - 이유: 날짜가 바로 아래 있다
+- `SiteHeader`: 메뉴를 뺌 - 이유: 갈 수 있는 화면이 하나뿐이다. 통계 화면이 생길 때 넣는다
 - 확인: 실제 공시를 옮긴 임시 DB와 운영 빌드로 320, 390, 1280px 화면과 30초 추가를 확인했다. 하루 조회는 V6 인덱스로 약 1ms
