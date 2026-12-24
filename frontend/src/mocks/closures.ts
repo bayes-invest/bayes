@@ -45,6 +45,7 @@ export const MOCK_DAYS: Record<string, string> = {
   weekend: '2026-10-10',
   weekday: '2026-10-12',
   yearend: '2026-12-25',
+  marketonly: '2026-12-31',
 };
 
 const at = (date: string) => new Date(`${date}T00:00:00Z`);

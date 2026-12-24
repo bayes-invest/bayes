@@ -19,34 +19,36 @@ export function MonthCalendar({ today, months }: Props) {
       className={`${styles.calendar} mt-6 tabular-nums pc:mt-0 pc:w-full pc:max-w-110 pc:justify-self-end`}
     >
       <div className="mb-2 flex min-h-11 flex-wrap items-center">
-        <p aria-live="polite" className="mr-auto text-lead leading-normal font-heavy">
+        <p aria-live="polite" className="mr-auto min-w-30 text-lead leading-normal font-heavy">
           {month.monthText}
         </p>
-        {shown !== thisMonth && (
+        <div className="ml-auto flex">
+          {/* 이번 달에서도 자리를 비워 둬 화살표가 움직이지 않는다 */}
           <button
             type="button"
+            style={{ visibility: shown === thisMonth ? 'hidden' : 'visible' }}
             onClick={() => {
               setShown(thisMonth);
               previous.current?.focus();
             }}
-            className="min-h-11 cursor-pointer rounded-sm px-3 text-label font-bold text-brand transition-colors duration-150 hover:bg-panel-strong-pressed"
+            className="min-h-11 shrink-0 cursor-pointer rounded-sm px-3 text-label font-bold whitespace-nowrap text-brand transition-colors duration-150 hover:bg-panel-strong-pressed"
           >
             오늘
           </button>
-        )}
-        <Arrow
-          ref={previous}
-          label="이전 달"
-          path="M12.5 4 6.5 10l6 6"
-          disabled={shown === 0}
-          onClick={() => setShown(shown - 1)}
-        />
-        <Arrow
-          label="다음 달"
-          path="M7.5 4l6 6-6 6"
-          disabled={shown === months.length - 1}
-          onClick={() => setShown(shown + 1)}
-        />
+          <Arrow
+            ref={previous}
+            label="이전 달"
+            path="M12.5 4 6.5 10l6 6"
+            disabled={shown === 0}
+            onClick={() => setShown(shown - 1)}
+          />
+          <Arrow
+            label="다음 달"
+            path="M7.5 4l6 6-6 6"
+            disabled={shown === months.length - 1}
+            onClick={() => setShown(shown + 1)}
+          />
+        </div>
       </div>
       <Days today={today} month={month} />
       <Legend today={today} month={month} />
@@ -71,7 +73,7 @@ function Arrow({ ref, label, path, disabled, onClick }: ArrowProps) {
       aria-label={label}
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
-      className="grid size-11 cursor-pointer place-items-center rounded-sm transition-colors duration-150 last:-mr-2 hover:bg-panel-strong-pressed aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-dot-muted"
+      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm transition-colors duration-150 last:-mr-2 hover:bg-panel-strong-pressed aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-dot-muted"
     >
       <svg
         viewBox="0 0 20 20"
@@ -172,9 +174,10 @@ function Legend({ today, month }: { today: string; month: ClosureMonth }) {
       className="mt-2.5 flex min-h-11.5 flex-wrap content-start gap-x-4 gap-y-1 text-note leading-normal text-ink-secondary"
     >
       {hasToday && <LegendItem dot="bg-brand">오늘</LegendItem>}
-      {closures.map(({ date, dayText, name }) => (
+      {closures.map(({ date, dayText, name, marketOnly }) => (
         <LegendItem key={date} dot="bg-dot-muted">
           {dayText} {name}
+          {marketOnly && date === today && ' (주식시장만 쉬고 공시는 올라와요)'}
         </LegendItem>
       ))}
       {!hasToday && closures.length === 0 && <li>휴장일이 없는 달이에요</li>}

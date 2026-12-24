@@ -143,7 +143,11 @@ describe('REQ-WEB-38 공시가 없는 날', () => {
     await open('2026-12-31');
 
     expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(NOT_YET);
-    expect(legend()).toEqual(['오늘', '25일 성탄절', '31일 연말 휴장']);
+    expect(legend()).toEqual([
+      '오늘',
+      '25일 성탄절',
+      '31일 연말 휴장 (주식시장만 쉬고 공시는 올라와요)',
+    ]);
   });
 
   it('달을 넘겨 둔 채 자정이 지나면 새 날의 달로 돌아간다', async () => {
