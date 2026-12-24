@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { DisclosureListView } from '@/lib/disclosures';
+import type { DisclosureItem, DisclosureListView } from '@/lib/disclosures';
 import { DisclosureFeed } from './disclosure-feed';
 
 const fetchMock = vi.fn<typeof fetch>();
@@ -96,7 +96,7 @@ describe('REQ-WEB-30 30초마다 새 공시 추가', () => {
     await pass(0);
 
     expect(screen.getByText('2026년 12월 24일')).toBeInTheDocument();
-    expect(screen.getByText('오늘 올라온 주요 공시가 아직 없습니다')).toBeInTheDocument();
+    expect(screen.getByText('오늘 올라온 주요 공시가 아직 없어요')).toBeInTheDocument();
   });
 
   it('화면을 떠나면 더 부르지 않는다', async () => {
@@ -109,5 +109,125 @@ describe('REQ-WEB-30 30초마다 새 공시 추가', () => {
     await vi.advanceTimersByTimeAsync(60_000);
 
     expect(fetchMock).toHaveBeenCalledTimes(before);
+  });
+});
+
+function typedList(
+  date: string,
+  ...rows: [rceptNo: string, typeLabel: string, seenAtText: string][]
+): DisclosureListView {
+  const items = rows.map(([rceptNo, typeLabel, seenAtText]): DisclosureItem => ({
+    rceptNo,
+    corpName: `회사${rceptNo}`,
+    typeLabel,
+    marketText: '코스피',
+    correction: false,
+    seenAtText,
+  }));
+  return { date, dateText: date, items };
+}
+
+const TODAY = typedList(
+  '2026-12-23',
+  ['4', '무상증자', '15:47'],
+  ['3', '유상증자', '15:31'],
+  ['2', '유상증자', '09:12'],
+  ['1', '주식 소각', '08:41'],
+);
+
+const tabs = () =>
+  within(screen.getByRole('group', { name: '공시 유형' }))
+    .getAllByRole('button')
+    .map((tab) => tab.textContent);
+const press = (name: RegExp) => fireEvent.click(screen.getByRole('button', { name }));
+const companies = () =>
+  screen.queryAllByRole('link').map((link) => link.textContent?.match(/회사\d/)?.[0]);
+const dots = (shown: boolean) =>
+  screen.getByTestId('day-graph').querySelectorAll(`[data-shown="${shown}"]`).length;
+
+describe('REQ-WEB-36 유형 탭', () => {
+  it('전체와 유형별 건수를 보이고 고른 유형의 공시만 남긴다', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+    expect(tabs()).toEqual(['전체 4', '유상증자 2', '무상증자 1', '주식 소각 1']);
+
+    press(/유상증자/);
+    expect(companies()).toEqual(['회사3', '회사2']);
+    expect(screen.getByRole('button', { name: /유상증자/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+
+    press(/전체/);
+    expect(companies()).toHaveLength(4);
+  });
+
+  it('새 공시로 건수가 바뀌어도 탭 순서를 지키고 새 유형은 끝에 붙인다', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+    press(/유상증자/);
+
+    const added = typedList(
+      '2026-12-23',
+      ['7', '전환사채 발행', '16:02'],
+      ['6', '주식 소각', '16:01'],
+      ['5', '주식 소각', '16:00'],
+    );
+    serve({ ...TODAY, items: [...added.items, ...TODAY.items] });
+    await pass(30_000);
+
+    expect(tabs()).toEqual([
+      '전체 7',
+      '유상증자 2',
+      '무상증자 1',
+      '주식 소각 3',
+      '전환사채 발행 1',
+    ]);
+    expect(companies()).toEqual(['회사3', '회사2']);
+  });
+
+  it('날짜가 바뀌면 고른 유형을 풀고 새 날의 유형을 보인다', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+    press(/유상증자/);
+
+    serve(typedList('2026-12-24', ['8', '무상증자', '08:05']));
+    await pass(30_000);
+
+    expect(tabs()).toEqual(['전체 1', '무상증자 1']);
+    expect(companies()).toEqual(['회사8']);
+  });
+});
+
+describe('REQ-WEB-37 하루 그래프', () => {
+  it('공시마다 점을 찍고 고른 유형의 점만 진하게 둔다', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+    expect([dots(true), dots(false)]).toEqual([4, 0]);
+
+    press(/유상증자/);
+    expect([dots(true), dots(false)]).toEqual([2, 2]);
+  });
+
+  it('칸을 누르면 시간대와 고른 유형의 건수를 보이고 바깥을 누르면 닫는다', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+    const graph = screen.getByTestId('day-graph');
+    vi.spyOn(graph, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 220, 112));
+
+    // 08시부터 30분에 10px. 15:30 칸은 150~160px
+    fireEvent(graph, new MouseEvent('pointerdown', { bubbles: true, clientX: 155 }));
+    expect(screen.getByText(/15:30 - 16:00/)).toHaveTextContent('15:30 - 16:00 2건');
+
+    press(/유상증자/);
+    expect(screen.getByText(/15:30 - 16:00/)).toHaveTextContent('15:30 - 16:00 1건');
+
+    fireEvent(document.body, new MouseEvent('pointerdown', { bubbles: true }));
+    expect(screen.queryByText(/15:30 - 16:00/)).not.toBeInTheDocument();
   });
 });

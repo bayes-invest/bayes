@@ -1,0 +1,57 @@
+/* 점 크기는 칸 너비와 가장 많은 칸의 건수에 맞춘다. 많은 날에도 같은 높이에 담는다 */
+.plot {
+  container-type: size;
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  align-items: end;
+  height: 112px;
+  padding-bottom: 5px;
+  touch-action: pan-y;
+}
+
+.column {
+  --pitch: max(
+    4px,
+    round(down, min(17px, 100cqw / var(--columns), (100cqh - 3px) / var(--most)), 1px)
+  );
+  --dot: max(3px, round(down, min(100cqw / var(--columns) - 2px, var(--pitch) * 0.8), 1px));
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: calc(var(--pitch) - var(--dot));
+  height: 100%;
+}
+
+.column::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -5px;
+}
+
+.active::before {
+  background-color: var(--color-panel-strong-pressed);
+}
+
+.tick {
+  box-shadow: -1px 0 0 var(--color-line);
+}
+
+.dot {
+  position: relative;
+  flex: none;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+}
+
+.axis {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+}
+
+@media (min-width: 60rem) {
+  .plot {
+    height: 140px;
+  }
+}

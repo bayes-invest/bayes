@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { DisclosureFeed } from '@/components/disclosure-feed';
+import { ListHead } from '@/components/list-head';
 import { LoadFailure } from '@/components/load-failure';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -13,11 +14,17 @@ export default async function HomePage() {
   const response = await loadTodayDisclosures(new Date());
 
   return (
-    <div className="min-h-dvh bg-card">
+    <div className="flex min-h-dvh flex-col bg-panel-strong">
       <SiteHeader />
-      <main className="mx-auto max-w-160 px-4 py-6">
-        <h1 className="text-2xl font-bold">주요 공시</h1>
-        {response ? <DisclosureFeed initial={response.data} /> : <LoadFailure />}
+      <main className="flex flex-1 flex-col">
+        {response ? (
+          <DisclosureFeed initial={response.data} />
+        ) : (
+          <>
+            <ListHead />
+            <LoadFailure />
+          </>
+        )}
       </main>
       <SiteFooter disclaimer={response?.meta.disclaimer} />
     </div>

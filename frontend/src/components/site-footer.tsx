@@ -2,7 +2,7 @@
 export function SiteFooter({ disclaimer }: { disclaimer?: string }) {
   if (!disclaimer) return null;
   return (
-    <footer className="mx-auto max-w-160 px-4 pb-6 text-sm text-ink-secondary">
+    <footer className="border-t border-line bg-panel px-gutter pt-6 pb-12 text-note text-ink-secondary pc:border-0 pc:bg-transparent pc:pt-0 pc:pb-10">
       <p>{disclaimer}</p>
     </footer>
   );

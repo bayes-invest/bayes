@@ -46,7 +46,8 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('주요 공시');
     expect(screen.getByText('2026년 12월 23일')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: /가나전자/ });
-    expect(link).toHaveTextContent('가나전자[정정] 유상증자코스닥09:12');
+    expect(link).toHaveTextContent('가나전자 [정정] 유상증자 코스닥');
+    expect(screen.getByText('09:12')).toBeInTheDocument();
     expect(link).toHaveAttribute(
       'href',
       'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000001',
@@ -78,7 +79,7 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
 
     render(await HomePage());
 
-    expect(screen.getByText('오늘 올라온 주요 공시가 아직 없습니다')).toBeInTheDocument();
+    expect(screen.getByText('오늘 올라온 주요 공시가 아직 없어요')).toBeInTheDocument();
   });
 
   it.each([
@@ -90,9 +91,9 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
     render(await HomePage());
 
     expect(
-      screen.getByText('공시 목록을 불러오지 못했습니다. 잠시 뒤 다시 확인해 주세요'),
+      screen.getByText('공시 목록을 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요'),
     ).toBeInTheDocument();
-    expect(screen.queryByText('오늘 올라온 주요 공시가 아직 없습니다')).not.toBeInTheDocument();
+    expect(screen.queryByText('오늘 올라온 주요 공시가 아직 없어요')).not.toBeInTheDocument();
   });
 });
 

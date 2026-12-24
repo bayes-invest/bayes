@@ -1,29 +1,35 @@
 import { dartUrl } from '@/lib/dart-url';
 import type { DisclosureItem } from '@/lib/disclosures';
 
-export function DisclosureRow({ item }: { item: DisclosureItem }) {
+export function DisclosureRow({ item, fresh }: { item: DisclosureItem; fresh: boolean }) {
   return (
     <a
       href={dartUrl(item.rceptNo)}
       target="_blank"
       rel="noopener noreferrer"
-      className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-4 py-3 text-sm hover:bg-page active:bg-page sm:grid-cols-[max-content_minmax(0,15rem)_minmax(0,1fr)_max-content]"
+      className={`group/row grid grid-cols-[minmax(0,1fr)_20px] items-center rounded-sm px-3 py-2.5 transition-colors duration-150 hover:bg-panel active:bg-panel-pressed narrow:grid-cols-[minmax(0,1fr)] narrow:pr-1 narrow:pl-2 pc:grid-cols-[20rem_minmax(0,1fr)_5rem_20px] pc:items-baseline pc:gap-x-6 pc:px-4 pc:py-3.5 ${fresh ? 'animate-tint' : ''}`}
     >
-      <span className="col-start-2 row-start-1 truncate text-base font-bold">{item.corpName}</span>
-      <span className="col-start-2 flex flex-wrap gap-x-2 sm:contents">
-        <span className="font-medium sm:col-start-3 sm:row-start-1">
-          {item.correction && '[정정] '}
+      <span className="truncate text-lead leading-[1.4] font-heavy tracking-[-0.02em]">
+        {item.corpName}
+      </span>{' '}
+      <span className="col-start-1 row-start-2 flex items-baseline gap-2 whitespace-nowrap narrow:gap-1 pc:contents">
+        <span className="text-body leading-normal font-bold text-brand narrow:text-label pc:col-start-2 pc:row-start-1">
+          {item.correction && <span className="font-normal text-ink-secondary">{'[정정] '}</span>}
           {item.typeLabel}
-        </span>
+        </span>{' '}
         {item.marketText && (
-          <span className="text-ink-secondary sm:col-start-4 sm:row-start-1">
+          <span className="text-note text-ink-secondary pc:col-start-3 pc:row-start-1 pc:text-label">
             {item.marketText}
           </span>
         )}
       </span>
-      <span className="col-start-1 row-start-1 min-w-10 text-ink-secondary tabular-nums">
-        {item.seenAtText}
-      </span>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="col-start-2 row-span-2 row-start-1 size-5 fill-none stroke-current stroke-[1.75] text-ink-secondary [stroke-linecap:round] [stroke-linejoin:round] group-hover/row:text-brand narrow:hidden pc:col-start-4 pc:row-span-1 pc:self-center"
+      >
+        <path d="m9.5 6 6 6-6 6" />
+      </svg>
     </a>
   );
 }
