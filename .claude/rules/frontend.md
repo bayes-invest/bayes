@@ -32,7 +32,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 - `frontend/src`의 `ts`, `tsx`, `js`, `jsx`, `md`, `mdx`, `json` 파일은 `check-compliance.sh`가 금지어로 검사한다. 코드 파일은 줄 전체 `//` 주석과 블록 주석만 빼고(줄 끝 `//` 주석은 검사한다), `md`, `mdx`, `json`은 줄 전체를 본다. 테스트 파일은 뺀다 (REQ-DIS-16). 목록은 `backend/src/main/resources/compliance/forbidden-words.txt` 하나다
 
 ## 숫자
-- 보이는 숫자는 API의 표시 문자열(`…Text`)을 그대로 쓴다. 반올림, 단위 변환, 비율 계산을 하지 않는다 (REQ-WEB-34, 절대 규칙 C)
+- 보이는 숫자는 API의 표시 문자열(`…Text`)을 그대로 쓴다. 반올림, 단위 변환, 비율 계산을 하지 않는다. 목록 화면의 건수만 예외로 보이는 목록의 공시를 센다 (REQ-WEB-34, 절대 규칙 C)
 - 원값은 차트 좌표에만 쓴다. 점 라벨, 툴팁, 표의 숫자는 `…Text`를 쓰고, 차트에 숫자 축 눈금을 두지 않는다(0 기준선만 둔다) (REQ-WEB-34)
 - 표와 바뀌는 숫자에는 고정폭 숫자(`font-variant-numeric: tabular-nums`)를 써서 값이 바뀔 때 화면이 밀리지 않게 한다. 크게 쓰는 숫자는 `DESIGN.md`의 Typography를 따른다
 
