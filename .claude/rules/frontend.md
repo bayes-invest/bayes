@@ -10,7 +10,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 
 ## 구조와 도구
 - 화면 코드와 문구 파일은 `frontend/src` 아래에 둔다. 문구 센서가 이 범위만 본다 (REQ-DIS-16)
-- `src/app/` 라우트, `src/mocks/` 목업(처음 필요할 때 만든다), `config/` 빌드 설정이 쓰는 코드(화면 코드에서 import하지 않는다). 그 밖의 폴더는 필요해질 때 만든다
+- `src/app/` 라우트, `src/components/` 화면 조각, `src/lib/` API 호출과 순수 로직, `src/mocks/` 목업 API 서버(`npm run mock`, 많은 날, 빈 날, 실패는 `MOCK_CASE=busy`, `empty`, `error`), `config/` 빌드 설정이 쓰는 코드(화면 코드에서 import하지 않는다). 그 밖의 폴더는 필요해질 때 만든다
 - 명령은 `frontend/`에서: `npm run dev`, `lint`, `typecheck`, `format`, `npm test`, `npm run build`. 운영 빌드에는 `BACKEND_URL`이 필요하다 (`.env.example`)
 - 경고도 린트 실패다. 규칙을 끄는 주석(`eslint-disable`)은 이유를 함께 적고, `react/no-danger`는 끄지 않는다 (REQ-WEB-32)
 - TypeScript는 6.0, ESLint는 9에 묶여 있다. `eslint-config-next`와 `eslint-plugin-react`가 다음 버전을 지원할 때 올린다
@@ -32,7 +32,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 - `frontend/src`의 `ts`, `tsx`, `js`, `jsx`, `md`, `mdx`, `json` 파일은 `check-compliance.sh`가 금지어로 검사한다. 코드 파일은 줄 전체 `//` 주석과 블록 주석만 빼고(줄 끝 `//` 주석은 검사한다), `md`, `mdx`, `json`은 줄 전체를 본다. 테스트 파일은 뺀다 (REQ-DIS-16). 목록은 `backend/src/main/resources/compliance/forbidden-words.txt` 하나다
 
 ## 숫자
-- 보이는 숫자는 API의 표시 문자열(`…Text`)을 그대로 쓴다. 반올림, 단위 변환, 비율 계산을 하지 않는다 (REQ-WEB-34, 절대 규칙 C)
+- 보이는 숫자는 API의 표시 문자열(`…Text`)을 그대로 쓴다. 반올림, 단위 변환, 비율 계산을 하지 않는다. 목록 화면의 건수만 예외로 보이는 목록의 공시를 센다 (REQ-WEB-34, 절대 규칙 C)
 - 원값은 차트 좌표에만 쓴다. 점 라벨, 툴팁, 표의 숫자는 `…Text`를 쓰고, 차트에 숫자 축 눈금을 두지 않는다(0 기준선만 둔다) (REQ-WEB-34)
 - 표와 바뀌는 숫자에는 고정폭 숫자(`font-variant-numeric: tabular-nums`)를 써서 값이 바뀔 때 화면이 밀리지 않게 한다. 크게 쓰는 숫자는 `DESIGN.md`의 Typography를 따른다
 

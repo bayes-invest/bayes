@@ -1,12 +1,14 @@
 package bayes.persistence;
 
 import bayes.domain.disclosure.Disclosure;
+import bayes.domain.disclosure.DisclosureListItem;
 import bayes.domain.disclosure.DisclosureState;
 import bayes.domain.disclosure.DisclosureTitle;
 import bayes.domain.disclosure.DisclosureTypeCode;
 import bayes.domain.disclosure.ProcessingStage;
 import bayes.domain.disclosure.RawDisclosure;
 import bayes.domain.disclosure.port.DisclosureClassificationRepository;
+import bayes.domain.disclosure.port.DisclosureListQuery;
 import bayes.domain.disclosure.port.DisclosureRepository;
 import bayes.domain.disclosure.port.DisclosureTypeAssignmentRepository;
 import bayes.persistence.sql.DisclosureSql;
@@ -33,7 +35,8 @@ public class JdbcDisclosureRepository
         implements
             DisclosureRepository,
             DisclosureClassificationRepository,
-            DisclosureTypeAssignmentRepository {
+            DisclosureTypeAssignmentRepository,
+            DisclosureListQuery {
 
     private static final String BEFORE_FIRST_RCEPT_NO = "";
 
@@ -125,5 +128,15 @@ public class JdbcDisclosureRepository
                         .addValue("typeCode", entry.getValue().name()))
                 .toArray(SqlParameterSource[]::new);
         return Arrays.stream(jdbc.batchUpdate(DisclosureSql.ASSIGN_TYPE, batch)).sum();
+    }
+
+    @Override
+    public List<DisclosureListItem> findByDate(LocalDate date, boolean importantOnly) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("date", date)
+                .addValue("importantOnly", importantOnly);
+        return jdbc.query(DisclosureSql.SELECT_LIST_BY_DATE, params,
+                (rs, rowNum) -> new DisclosureListItem(rs.getString("rcept_no"), rs.getString("corp_name"),
+                        rs.getString("corp_cls"), rs.getString("label_ko"), rs.getBoolean("is_correction"),
+                        instant(rs, "first_seen_at")));
     }
 }

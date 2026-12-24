@@ -1,5 +1,8 @@
 @import 'tailwindcss';
 
+/* 360px보다 좁은 휴대폰 */
+@custom-variant narrow (@media (width < 360px));
+
 /* 값의 뜻과 쓰는 곳은 레포 루트의 DESIGN.md. 값을 바꾸면 두 파일을 함께 고친다.
    initial은 Tailwind 기본값을 지운다. 기준에 없는 색, 크기, 굵기, 모서리, 분기점은 클래스가 만들어지지 않는다. */
 @theme {
@@ -21,6 +24,7 @@
   --color-ink: #241719;
   --color-ink-secondary: #66565a;
   --color-line: #dcc9cd;
+  --color-dot-muted: #cdb4ba;
 
   --text-*: initial;
   --text-key: 3rem;
@@ -55,6 +59,32 @@
   --radius-sm: 0.875rem;
   --radius-md: 1.125rem;
   --radius-lg: 1.75rem;
+
+  /* 화면 좌우 여백 */
+  --spacing-gutter: 24px;
+
+  /* 목록에 새 공시가 들어올 때: 자리가 열리고 옅은 바탕이 사라진다 */
+  --animate-open: open 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-tint: tint 1.6s ease-out;
+
+  @keyframes open {
+    from {
+      grid-template-rows: 0fr;
+    }
+    to {
+      grid-template-rows: 1fr;
+    }
+  }
+
+  @keyframes tint {
+    0%,
+    35% {
+      background-color: var(--color-panel);
+    }
+    100% {
+      background-color: transparent;
+    }
+  }
 }
 
 /* 화면 너비에 따라 달라지는 값. 클래스는 그대로 두고 여기서만 바꾼다 */
@@ -64,6 +94,14 @@
       --text-key: 2.625rem;
       --text-name: 2.125rem;
       --text-stat: 1.625rem;
+      --spacing-gutter: 20px;
+    }
+  }
+
+  /* 너비 520px 한 단을 가운데에 둔다 */
+  @media (min-width: 600px) {
+    :root {
+      --spacing-gutter: max(40px, calc((100vw - 520px) / 2));
     }
   }
 
@@ -76,6 +114,7 @@
       --text-lead: 1.25rem;
       --text-label: 1rem;
       --radius-lg: 2.25rem;
+      --spacing-gutter: max(56px, calc((100vw - 1200px) / 2 + 56px));
     }
   }
 }

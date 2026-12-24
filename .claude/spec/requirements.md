@@ -97,6 +97,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DATA-13 | KIS Open API는 서비스 출처로 쓰지 않고 `research/` 교차검증(내부 연구)에만 쓴다 | ADR-0008 | 수동 | TODO |
 | REQ-DATA-14 | 가격, 지수, 시장 구분, 상장주식수의 서비스 출처는 공공데이터포털 금융위원회 주식시세정보, 지수시세정보(V3)다. 제공 시작일은 2020-01-02다. 가격 출처는 도메인 포트 `MarketDataSource` 뒤에 둔다. 응답의 `totalCount`와 받은 행 수가 다르면 실패로 본다. 구현 `PublicDataMarketDataSource`, 배치 앱이 `PublicDataClientConfiguration`을 import한다. 재적재 결과(2026-12-23, #70, 로컬 백필 DB 2020-10-01~2026-11-25): KRX 적재분과 가격 3,938,338행, 지수 3,012행이 모두 같다. 기준일 2026-11-25로 다시 만든 종목 마스터 2,772종목, 이벤트 수익률 68,728건, 유형 통계 84행도 차이가 없다 (PLAN-70) | 사용자 결정 2026-12-23 (#70) | 계약 | DONE |
 | REQ-DATA-15 | 통계를 싣는 웹 화면과 채널 설명에 "주가 데이터: 금융위원회 주식시세정보, 지수시세정보 (공공데이터포털, 공공누리 제1유형)" 출처를 표시한다. 웹에서는 "주식시세정보"(https://www.data.go.kr/data/15094808/openapi.do)와 "지수시세정보"(https://www.data.go.kr/data/15094807/openapi.do)에 각각 링크를 건다 (PLAN-70 D2) | 사용자 결정 2026-12-23 (#70) | 통합 | TODO |
+| REQ-DATA-16 | 앞으로의 공휴일은 공공데이터포털의 한국천문연구원 특일 정보로 받는다. 연말 휴장일은 공휴일이 아니라 따로 다룬다. 통계의 거래일 달력(REQ-DATA-07)에는 쓰지 않는다 | 사용자 결정 2026-12-24 (#81) | 계약 | TODO |
 
 ### ARCH 모듈 구조, 의존 방향, 패키지
 
@@ -154,12 +155,12 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-24 | 예외는 경계 처리기에서 한 번만 ERROR로 기록한다. `catch (Exception e)`는 경계에서만 | 명세 §6 | 수동 | TODO |
 | REQ-BASE-25 | 웹: `*_NOT_FOUND`와 경로 변수 형식 오류는 404 템플릿으로 응답한다 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-26 | 웹: 그 밖의 예외는 500 템플릿으로 응답한다 | 명세 §6.3 | 통합 | TODO |
-| REQ-BASE-27 | 웹과 API 오류 응답 본문에 스택트레이스가 없다(`include-stacktrace=never`, whitelabel 끔) | 명세 §6.3 | 통합 | TODO |
-| REQ-BASE-28 | `/api/**` 오류는 `ProblemDetail`에 `code` 속성을 담는다 | 명세 §6.3 | 통합 | TODO |
+| REQ-BASE-27 | 웹과 API 오류 응답 본문에 스택트레이스가 없다(`include-stacktrace=never`, whitelabel 끔) | 명세 §6.3 | 통합 | DONE |
+| REQ-BASE-28 | `/api/**` 오류는 `ProblemDetail`에 `code` 속성을 담는다 | 명세 §6.3 | 통합 | DONE |
 | REQ-BASE-29 | ErrorCode → HTTP 매핑은 `bayes.module.web` 한 곳에서만 한다 | 명세 §6.3 | 아키텍처 | TODO |
-| REQ-BASE-30 | DISCLOSURE_NOT_FOUND, STOCK_NOT_FOUND, 경로 변수 INVALID_INPUT → 404 | 명세 §6.3 | 단위 | TODO |
-| REQ-BASE-31 | EXTERNAL_\* → 503 | 명세 §6.3 | 단위 | TODO |
-| REQ-BASE-32 | 그 밖의 ErrorCode → 500 | 명세 §6.3 | 단위 | TODO |
+| REQ-BASE-30 | DISCLOSURE_NOT_FOUND, STOCK_NOT_FOUND, 경로 변수 INVALID_INPUT → 404. 쿼리 값의 형식 오류는 400 (PLAN-72 D6) | 명세 §6.3 | 단위 | TODO |
+| REQ-BASE-31 | EXTERNAL_\* → 503 | 명세 §6.3 | 단위 | DONE |
+| REQ-BASE-32 | 그 밖의 ErrorCode → 500 | 명세 §6.3 | 단위 | DONE |
 | REQ-BASE-33 | 비동기 리스너 예외는 `EventFailureHandler`가 rceptNo와 함께 기록하고 `pipeline.failures{stage}`를 올린다 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-34 | `@Scheduled` 예외는 `ErrorHandler`가 기록하고 스케줄은 계속 돈다 | 명세 §6.3 | 통합 | TODO |
 | REQ-BASE-35 | `@Scheduled`에서 EXTERNAL_AUTH_FAILED가 나면 즉시 관리자 알림 | 명세 §6.3 | 통합 | TODO |
@@ -343,7 +344,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DIS-05 | 채널과 개인 공시 알림 메시지는 SHORT로 끝난다. `/start`, `/help`, 오류 안내, 관리자 봇 알림은 대상이 아니다 | 명세 §12.1 | 단위 | TODO |
 | REQ-DIS-06 | 웹 모든 페이지 푸터에 SHORT와 `/disclaimer` 링크 | 명세 §12.1 | 통합 | TODO |
 | REQ-DIS-07 | 통계 블록 바로 아래 `Disclaimer.STAT_NOTICE`를 붙인다(메시지, 웹) | 명세 §12.1 | 단위 | TODO |
-| REQ-DIS-08 | API 응답 `meta.disclaimer`에 SHORT를 응답 래퍼가 자동으로 넣는다 | 명세 §12.1, §14.3 | 통합 | TODO |
+| REQ-DIS-08 | API 응답 `meta.disclaimer`에 SHORT를 응답 래퍼가 자동으로 넣는다 | 명세 §12.1, §14.3 | 통합 | DONE |
 | REQ-DIS-09 | `/start` 첫 메시지에 LONG을 보낸다 | 명세 §12.1 | 단위 | TODO |
 | REQ-DIS-10 | 금지어 목록은 `forbidden-words.txt` 하나이고 요약 검증기와 빌드 테스트가 함께 쓴다 | 명세 §12 | 단위 | TODO |
 | REQ-DIS-11 | 템플릿, 프롬프트, 메시지 파일 전체를 빌드 시 금지어로 검사한다 | 명세 §12 | 단위 | TODO |
@@ -424,13 +425,13 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
 | REQ-WEB-01 | Thymeleaf + htmx + Chart.js 서버 렌더링, 로그인 없는 읽기 전용 → REQ-WEB-29 (ADR-0009) | 기획 §5, 명세 §14 | 수동 | 폐기 |
-| REQ-WEB-02 | 쓰기 엔드포인트(POST, PUT, DELETE)를 만들지 않는다. 텔레그램 Webhook은 웹 모듈 밖 | 명세 §14 | 통합 | TODO |
+| REQ-WEB-02 | 쓰기 엔드포인트(POST, PUT, DELETE)를 만들지 않는다. 텔레그램 Webhook은 웹 모듈 밖 | 명세 §14 | 통합 | DONE |
 | REQ-WEB-03 | `/`: 오늘의 중요 공시 목록(최신순, htmx로 30초마다 새 항목만 추가), 캐시 30초 → REQ-WEB-30 (ADR-0009) | 명세 §14.1 | 통합 | 폐기 |
 | REQ-WEB-04 | `/d/{rceptNo}`: 요약, 핵심 숫자, 유형 통계, CAR 분포(구간별 건수를 점으로. 개별 표본은 보이지 않는다, REQ-DATA-09), 원문 링크, 정정 표시, 캐시 5분. 유형 통계를 ALL 통계로 대체했으면 "전체 시장 기준"을 함께 보인다 (REQ-STAT-24, PLAN-54) | 명세 §14.1, ADR-0008, 사용자 결정 2026-12-23 (#75) | 통합 | TODO |
 | REQ-WEB-05 | `/stats`: 유형 × 시장 × 기간 통계 표, 캐시 1시간 | 명세 §14.1 | 통합 | TODO |
 | REQ-WEB-06 | `/stats/{type}`: D0～D+20 평균, 중앙값 CAR 곡선, 표본 기간, 방법론과 한계, 캐시 1시간 → REQ-WEB-31 (ADR-0009) | 명세 §14.1 | 통합 | 폐기 |
 | REQ-WEB-07 | `/c/{stockCode}`: 종목별 공시 이력과 각 공시의 사후 CAR, 캐시 10분 → REQ-WEB-28 (ADR-0008) | 명세 §14.1 | 통합 | 폐기 |
-| REQ-WEB-08 | `/about/method`: 계산 방법, 생존 편향 한계, 제외 사유별 건수, 캐시 1일 | 명세 §9, §14.1 | 통합 | TODO |
+| REQ-WEB-08 | `/about/method`: 계산 방법, 생존 편향 한계, 제외 사유별 건수, 목록과 하루 그래프의 시각이 수집 시각이라는 설명(PLAN-72 D3), 캐시 1일 | 명세 §9, §14.1 | 통합 | TODO |
 | REQ-WEB-09 | `/terms`, `/disclaimer`: 이용약관, 면책, 캐시 1일 | 명세 §14.1 | 통합 | TODO |
 | REQ-WEB-10 | `/actuator/health`는 외부에 공개하지 않는다(리버스 프록시 차단) | 명세 §14.1 | 수동 | TODO |
 | REQ-WEB-11 | 공시 상세 URL은 rcept_no를 그대로 쓰고 원문 링크는 `dart.fss.or.kr/dsaf001/main.do?rcpNo={rceptNo}` | 명세 §14.1 | 단위 | TODO |
@@ -439,25 +440,28 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-14 | 외부 문자열은 `th:text`로만 출력한다. `th:utext` 금지 → REQ-WEB-32 (ADR-0009) | 명세 §14.2 | 단위 | 폐기 |
 | REQ-WEB-15 | 컨트롤러 → QueryService → 화면 전용 View record. 엔티티를 템플릿이나 JSON에 넘기지 않는다 | 명세 §14.2 | 아키텍처 | TODO |
 | REQ-WEB-16 | 차트로 보여주는 숫자는 표로도 제공한다 | 명세 §14.2 | 수동 | TODO |
-| REQ-WEB-17 | 응답은 `Cache-Control: public, max-age`로 리버스 프록시가 캐시한다 | 명세 §14.2 | 통합 | TODO |
+| REQ-WEB-17 | 응답은 `Cache-Control: public, max-age`로 리버스 프록시가 캐시한다 | 명세 §14.2 | 통합 | DONE |
 | REQ-WEB-18 | 애플리케이션은 Caffeine으로 조회 결과를 캐시한다 | 명세 §14.2 | 통합 | TODO |
 | REQ-WEB-19 | 상세 페이지 title은 `{회사명} {유형} 공시 요약`, description은 핵심 숫자 한 줄 | 명세 §14.2 | 통합 | TODO |
 | REQ-WEB-20 | `sitemap.xml`을 매일 생성한다 | 명세 §14.2 | 단위 | TODO |
-| REQ-WEB-21 | `GET /api/disclosures?date=&important=`: 공시 목록 | 명세 §14.3 | 통합 | TODO |
+| REQ-WEB-21 | `GET /api/disclosures?date=&important=`: 공시 목록 | 명세 §14.3 | 통합 | DONE |
 | REQ-WEB-22 | `GET /api/disclosures/{rceptNo}`: 공시 상세 + 통계 | 명세 §14.3 | 통합 | TODO |
 | REQ-WEB-23 | `GET /api/stats/{type}/curve?sub=&market=`: D0～D+20 평균, 중앙값 CAR 배열 → REQ-WEB-33 (ADR-0009) | 명세 §14.3 | 통합 | 폐기 |
-| REQ-WEB-24 | API 성공 응답은 `{ data, meta: { asOf, disclaimer } }` | 명세 §14.3 | 통합 | TODO |
-| REQ-WEB-25 | 외부 공개 전까지 API는 같은 출처에서만 호출되게 CORS를 막는다 | 명세 §14.3 | 통합 | TODO |
+| REQ-WEB-24 | API 성공 응답은 `{ data, meta: { asOf, disclaimer } }` | 명세 §14.3 | 통합 | DONE |
+| REQ-WEB-25 | 외부 공개 전까지 API는 같은 출처에서만 호출되게 CORS를 막는다 | 명세 §14.3 | 통합 | DONE |
 | REQ-WEB-26 | 공시 발생 후 1분 안에 상세 페이지를 조회할 수 있다 | 명세 §14 | 통합 | TODO |
 | REQ-WEB-27 | Lighthouse 모바일 성능 80점 이상 | 명세 §14 | 수동 | TODO |
 | REQ-WEB-28 | `/c/{stockCode}`: 종목별 공시 이력과 각 공시 유형의 통계 링크. 공시별 사후 수익률은 보이지 않는다, 캐시 10분 | 명세 §14.1, ADR-0008 | 통합 | TODO |
 | REQ-WEB-29 | 웹 화면은 `frontend/`의 Next.js(App Router, TypeScript)로 만들고 Vercel에 배포한다. 로그인 없는 읽기 전용이고, 페이지는 서버에서 API를 불러 렌더링하며 재검증 주기는 각 라우트의 캐시 시간을 따른다. Spring은 JSON API만 제공한다 (ADR-0009) | ADR-0009 | 수동 | TODO |
-| REQ-WEB-30 | `/`: 오늘의 중요 공시 목록(최신순, 30초마다 같은 출처 API를 다시 불러 새 항목만 추가), 캐시 30초 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
+| REQ-WEB-30 | `/`: 오늘의 중요 공시 목록(최신순, 30초마다 같은 출처 API를 다시 불러 새 항목만 추가), 캐시 30초 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | DONE |
 | REQ-WEB-31 | `/stats/{type}`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR을 직선과 점 표시로 잇는 곡선. 네 창이 모두 노출되고(REQ-STAT-21) 같은 기준(모두 시장별이거나 모두 ALL, REQ-STAT-24)일 때만 곡선을 그리고, 아니면 표만 보인다. ALL로 대체한 창은 곡선과 표에서 창마다 "전체 시장 기준"을 함께 보인다(REQ-STAT-24). x축은 거래일에 비례하고 눈금은 D0, D+1, D+5, D+20만 둔다. 보간해 매끄럽게 하거나 D+20 뒤로 늘이지 않는다. 표본 기간, 방법론과 한계, 캐시 1시간 (ADR-0009) | 명세 §14.1, ADR-0009 | 단위 | TODO |
 | REQ-WEB-32 | 외부 문자열은 JSX 텍스트 바인딩으로만 출력한다. `dangerouslySetInnerHTML` 금지(ESLint `react/no-danger`) (ADR-0009) | 명세 §14.2, ADR-0009 | 단위 | DONE |
 | REQ-WEB-33 | `GET /api/stats/{type}/curve?sub=&market=`: D0, D+1, D+5, D+20의 평균, 중앙값 CAR 배열과 창마다 노출 여부, ALL 대체 여부 (ADR-0009) | 명세 §14.3, ADR-0009 | 통합 | TODO |
-| REQ-WEB-34 | API는 숫자를 원값과 표시 문자열로 함께 내려준다(`meanCar`, `meanCarText`). 표시 문자열은 백엔드 포맷터 하나가 만든다. 프론트는 원값을 차트 좌표에만 쓰고, 보이는 숫자(점 라벨, 툴팁, 표)는 표시 문자열을 그대로 쓴다. 차트에 숫자 축 눈금을 두지 않는다 (ADR-0009, OQ-15) | ADR-0009 | 통합 | TODO |
+| REQ-WEB-34 | API는 숫자를 원값과 표시 문자열로 함께 내려준다(`meanCar`, `meanCarText`). 표시 문자열은 백엔드 포맷터 하나가 만든다. 프론트는 원값을 차트 좌표에만 쓰고, 보이는 숫자(점 라벨, 툴팁, 표)는 표시 문자열을 그대로 쓴다. 예외로 목록 화면의 건수(유형 탭, 하루 그래프)는 프론트가 보이는 목록의 공시를 센다(PLAN-72 D9). 차트에 숫자 축 눈금을 두지 않는다 (ADR-0009, OQ-15) | ADR-0009 | 통합 | TODO |
 | REQ-WEB-35 | 프론트 목업 데이터는 `frontend/src/mocks/`에만 두고 테스트와 로컬 목업 서버에서만 쓴다. 화면 코드가 목업을 불러오면 운영 빌드가 실패한다 (ADR-0009, 절대 규칙 C) | ADR-0009, #66 | 단위 | DONE |
+| REQ-WEB-36 | `/` 유형 탭: "전체"와 오늘 목록에 있는 유형별 건수를 보이고, 고른 유형의 공시만 목록에 보인다. 새 공시가 들어오면 건수도 바뀐다 | #72, PLAN-72 | 단위 | DONE |
+| REQ-WEB-37 | `/` 하루 그래프: 오늘 목록의 공시를 수집 시각에 따라 30분 칸에 점으로 쌓는다(점 하나가 1건). 유형을 고르면 그 유형의 점만 진하게 보인다. 축은 08~19시이고, 그 밖에 수집된 공시가 있는 날만 한 시간 단위로 앞뒤를 늘린다(PLAN-72 D10). 수집 시각이 없는 공시는 목록에만 보인다. 칸을 가리키거나 누르면 시간대와 건수를 보인다. 같은 내용을 목록이 글자로 준다(REQ-WEB-16) | #72, PLAN-72 | 단위 | DONE |
+| REQ-WEB-38 | `/` 공시가 없는 날: 주말과 공휴일이면 이유(휴일 이름이나 요일)와 다음 접수일을, 언제나 다가오는 휴장일 5개와 이번 달 달력을 보인다. 연말 휴장일은 시장만 쉬므로 이유로 쓰지 않는다. 평일이면 이유를 단정하지 않는다 | 사용자 결정 2026-12-24 (#81) | 단위 | TODO |
 
 ### DB 스키마
 
@@ -465,13 +469,13 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 |---|---|---|---|---|
 | REQ-DB-01 | PostgreSQL 16, Flyway. 마이그레이션은 `src/main/resources/db/migration/` (ADR-0002, ADR-0007) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-02 | 시각 컬럼은 `timestamptz`, 애플리케이션에서 KST로 바꾼다 | 명세 §16 | 저장소 | DONE |
-| REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 분류(`disclosure_type`), V5 통계, V6 분류 뷰, V7 요약, V8 발송. 분류를 통계보다 먼저 만들어 한 칸씩 밀었다(PLAN-48) | 명세 §16 | 수동 | TODO |
+| REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 분류(`disclosure_type`), V5 통계(V5_1 목록 인덱스), V6 분류 뷰, V7 요약, V8 발송. 분류를 통계보다 먼저 만들어 한 칸씩 밀었다(PLAN-48) | 명세 §16 | 수동 | TODO |
 | REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | DONE |
 | REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스. corp_code는 DART `corpCode.xml` 매핑 이슈(REQ-COL-26) 전까지 NULL이다. 목록에서 빠진 종목은 지우지 않고 listed=false (PLAN-46 D1, D2) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | DONE |
 | REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, corp_cls(char(1), 조회 시점 값, REQ-COL-36), report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | DONE |
-| REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
+| REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt)(V5_1에서 만들었다, PLAN-72), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, market(KOSPI, KOSDAQ. 그날 `MKT_NM`), close numeric(14,2), change numeric(14,2)(전일대비, 부호 포함), volume. 유가, 코스닥 일별매매정보만 적재한다(REQ-COL-07). 등락률은 change / (close − change)와 같아 두지 않고, 상장주식수는 REQ-DATA-08을 따른다 (ADR-0008, 사용자 결정 2026-11-24, #41) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-11 | `daily_price`는 연 단위 파티션 + DEFAULT 파티션이고, 다음 해 파티션은 12월에 배치가 만든다 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-12 | `market_index`: (index_code(KOSPI, KOSDAQ), trade_date) PK, close numeric(10,2) | 명세 §16 | 저장소 | DONE |

@@ -50,6 +50,14 @@ public final class DisclosureSql {
             WHERE rcept_no = :rceptNo AND type_code IS DISTINCT FROM CAST(:typeCode AS varchar)
             """;
 
+    public static final String SELECT_LIST_BY_DATE = """
+            SELECT d.rcept_no, d.corp_name, d.corp_cls, t.label_ko, d.is_correction, d.first_seen_at
+            FROM disclosure d
+            LEFT JOIN disclosure_type t ON t.type_code = d.type_code
+            WHERE d.rcept_dt = :date AND (NOT :importantOnly OR t.is_important)
+            ORDER BY date_trunc('minute', d.first_seen_at) DESC NULLS LAST, d.first_seen_at, d.rcept_no DESC
+            """;
+
     private DisclosureSql() {
     }
 }

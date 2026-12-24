@@ -6,6 +6,7 @@ import bayes.client.telegram.LoggingAdminAlert;
 import bayes.client.telegram.TelegramClientConfiguration;
 import bayes.persistence.PersistenceConfiguration;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
 
@@ -16,6 +17,8 @@ import org.springframework.context.annotation.Import;
 public class BatchApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(BatchApplication.class, args);
+        SpringApplication app = new SpringApplication(BatchApplication.class);
+        app.setWebApplicationType(WebApplicationType.NONE);
+        app.run(args);
     }
 }

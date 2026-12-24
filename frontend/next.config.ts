@@ -1,8 +1,9 @@
 import { join } from 'node:path';
 import type { NextConfig } from 'next';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
-import { apiRewrites, resolveBackendUrl } from './config/backend-url';
+import { apiRewrites } from './config/api-rewrites';
 import { findMockImports } from './config/mock-guard';
+import { resolveBackendUrl } from './src/lib/backend-url';
 
 export default function config(phase: string): NextConfig {
   if (phase === PHASE_PRODUCTION_BUILD) failOnMockImports();
