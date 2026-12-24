@@ -58,6 +58,7 @@ OQ-11에서 미룬 백필 공시의 창 선택이 지금 표본 전체와 GATE-0
   - 2회차 2026-12-24 13:13 ~ 13:45 KST: 16건, p50 23.2ms, p99 = 최대 71.4ms. 중단 없음
   - 같은 jar로 로컬 app-server(수집, 분류)를 띄웠다. 100건에서 멈추고 실행을 합치는 것은 사용자 결정이다. 표본이 100건이라 p99는 위에서 두 번째 값이다
   - 실행마다 첫 수집 회차는 밀린 공시를 한꺼번에 넣는 따라잡기라 뺐다. 참고로 59건 최대 114.3ms, 74건 최대 108.4ms다
+- `RESULT.md`는 `run.py`가 만드는 파일이라 GATE-08(#52 결과)과 GATE-10(실행 측정)은 싣지 않고 추적표 행과 이 로그에 둔다
 - develop 병합: 백엔드가 `backend/`로 옮겨져(#62) `TypeStatLookupLatencyIntegrationTest`도 `backend/src/integrationTest`로 옮겼다
 - 뼈대: `research/gate1/{profile, gates}.py`(함수가 `NotImplementedError`). 값만 있는 `ProfileSample`, `ProfileRow`, `GateResult`는 그대로 둔다
 - `research/gate1/run.py`, `literature.py`: 계산 진입점과 선행 연구 표를 따로 두었다. 사건 단위 값은 export-dir의 `gate1_events.pkl`에만 쓴다 - 이유: REQ-DATA-09, `--reuse`로 재계산 없이 결과만 다시 쓴다
