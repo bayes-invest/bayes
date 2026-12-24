@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { render, screen } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { mockClosures } from '@/mocks/closures';
 import HomePage from './page';
 
 vi.mock('next/server', () => ({ connection: async () => {} }));
@@ -13,6 +15,10 @@ function respond(items: object[], disclaimer = DISCLAIMER) {
     data: { date: '2026-12-23', dateText: '2026년 12월 23일', items },
     meta: { asOf: '2026-12-23T09:12:00+09:00', disclaimer },
   });
+}
+
+function noClosures() {
+  return Response.json({ data: null, meta: { asOf: '', disclaimer: DISCLAIMER } });
 }
 
 const ITEM = {
@@ -56,7 +62,9 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
 
   it('서버는 서울 날짜로 중요 공시를 30초 캐시로 부른다', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-22T15:00:00Z'), toFake: ['Date'] });
-    fetchMock.mockImplementation(async () => respond([]));
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes('/api/closures') ? noClosures() : respond([]),
+    );
 
     await HomePage();
     vi.useRealTimers();
@@ -75,7 +83,9 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
   });
 
   it('공시가 없으면 없다고 알린다', async () => {
-    fetchMock.mockImplementation(async () => respond([]));
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes('/api/closures') ? noClosures() : respond([]),
+    );
 
     render(await HomePage());
 
@@ -94,6 +104,33 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
       screen.getByText('공시 목록을 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요'),
     ).toBeInTheDocument();
     expect(screen.queryByText('오늘 올라온 주요 공시가 아직 없어요')).not.toBeInTheDocument();
+  });
+});
+
+describe('REQ-WEB-29, REQ-WEB-38 공시가 없는 날의 첫 화면', () => {
+  it('서버가 그린 HTML에 이유가 들어 있고 휴장일은 5분 캐시로 부른다', async () => {
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes('/api/closures')
+        ? Response.json({ data: mockClosures('2026-09-24'), meta: { asOf: '', disclaimer: '' } })
+        : Response.json({
+            data: { date: '2026-09-24', dateText: '2026년 9월 24일', items: [] },
+            meta: { asOf: '', disclaimer: DISCLAIMER },
+          }),
+    );
+
+    expect(renderToString(await HomePage())).toContain('추석 연휴');
+
+    const [url, init] = fetchMock.mock.calls[1];
+    expect(url).toBe('http://localhost:8080/api/closures?date=2026-09-24');
+    expect(init).toMatchObject({ next: { revalidate: 300 } });
+  });
+
+  it('공시가 있으면 휴장일을 부르지 않는다', async () => {
+    fetchMock.mockImplementation(async () => respond([ITEM]));
+
+    await HomePage();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });
 

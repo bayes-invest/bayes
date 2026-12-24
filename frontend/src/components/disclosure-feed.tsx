@@ -1,18 +1,21 @@
 'use client';
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import type { Closures } from '@/lib/closures';
 import { type DisclosureListView, fetchImportantDisclosures } from '@/lib/disclosures';
 import { catchUp, openFeed, receive, selectType } from '@/lib/feed-state';
 import { useRefresh } from '@/lib/use-refresh';
 import { DayGraph } from './day-graph';
 import { DisclosureTimeline } from './disclosure-timeline';
 import { ListHead } from './list-head';
-import { NoticeSheet } from './notice-sheet';
+import { NoDisclosureDay } from './no-disclosure-day';
 import { TypeTabs } from './type-tabs';
 
 const TIMEOUT_MS = 10_000;
 
-export function DisclosureFeed({ initial }: { initial: DisclosureListView }) {
+type Props = { initial: DisclosureListView; initialClosures?: Closures | null };
+
+export function DisclosureFeed({ initial, initialClosures = null }: Props) {
   const [feed, setFeed] = useState(() => openFeed(initial));
   const sheetRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -64,10 +67,11 @@ export function DisclosureFeed({ initial }: { initial: DisclosureListView }) {
   const { list, typeOrder, selectedType, freshRceptNos } = feed;
   if (list.items.length === 0) {
     return (
-      <>
-        <ListHead dateText={list.dateText} />
-        <NoticeSheet>오늘 올라온 주요 공시가 아직 없어요</NoticeSheet>
-      </>
+      <NoDisclosureDay
+        date={list.date}
+        dateText={list.dateText}
+        initialClosures={initialClosures}
+      />
     );
   }
   return (

@@ -20,8 +20,11 @@ function list(...corpNames: string[]): DisclosureListView {
 }
 
 function serve(data: DisclosureListView) {
-  fetchMock.mockImplementation(async () =>
-    Response.json({ data, meta: { asOf: '', disclaimer: '' } }),
+  fetchMock.mockImplementation(async (url) =>
+    Response.json({
+      data: String(url).startsWith('/api/closures') ? null : data,
+      meta: { asOf: '', disclaimer: '' },
+    }),
   );
 }
 

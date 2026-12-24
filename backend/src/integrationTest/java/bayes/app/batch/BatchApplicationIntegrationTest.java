@@ -3,6 +3,7 @@ package bayes.app.batch;
 import bayes.BayesIntegrationTest;
 import bayes.app.batch.backfill.BackfillJobConfig;
 import bayes.app.batch.classify.DisclosureClassifyJobConfig;
+import bayes.app.batch.holiday.HolidayJobConfig;
 import bayes.app.batch.master.StockMasterJobConfig;
 import bayes.app.batch.partition.PartitionJobConfig;
 import bayes.app.batch.price.PriceJobConfig;
@@ -64,12 +65,12 @@ class BatchApplicationIntegrationTest {
     @Tag("REQ-DATA-14")
     @Tag("REQ-DB-03")
     @Tag("REQ-STAT-27")
-    void BatchApplication에는_공시_백필과_가격_마스터_파티션_유형_통계_잡이_등록된다() {
+    void BatchApplication에는_공시_백필과_가격_마스터_파티션_유형_통계_휴일_잡이_등록된다() {
         // when & then
         assertThat(context.getBeansOfType(Job.class)).containsOnlyKeys(BackfillJobConfig.JOB_NAME,
                 PriceJobConfig.DAILY_JOB_NAME, PriceJobConfig.BACKFILL_JOB_NAME, StockMasterJobConfig.JOB_NAME,
                 PartitionJobConfig.JOB_NAME, DisclosureClassifyJobConfig.JOB_NAME, StatsJobConfig.DAILY_JOB_NAME,
-                StatsJobConfig.EVENT_RETURN_JOB_NAME, StatsJobConfig.TYPE_STAT_JOB_NAME);
+                StatsJobConfig.EVENT_RETURN_JOB_NAME, StatsJobConfig.TYPE_STAT_JOB_NAME, HolidayJobConfig.JOB_NAME);
     }
 
     @Test

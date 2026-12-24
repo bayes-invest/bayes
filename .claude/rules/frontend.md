@@ -10,7 +10,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 
 ## 구조와 도구
 - 화면 코드와 문구 파일은 `frontend/src` 아래에 둔다. 문구 센서가 이 범위만 본다 (REQ-DIS-16)
-- `src/app/` 라우트, `src/components/` 화면 조각, `src/lib/` API 호출과 순수 로직, `src/mocks/` 목업 API 서버(`npm run mock`, 많은 날, 빈 날, 실패는 `MOCK_CASE=busy`, `empty`, `error`), `config/` 빌드 설정이 쓰는 코드(화면 코드에서 import하지 않는다). 그 밖의 폴더는 필요해질 때 만든다
+- `src/app/` 라우트, `src/components/` 화면 조각, `src/lib/` API 호출과 순수 로직, `src/mocks/` 목업 API 서버(`npm run mock`, 많은 날, 빈 날, 실패는 `MOCK_CASE=busy`, `empty`, `error`. 빈 날의 종류는 `MOCK_DAY=holiday`, `weekend`, `weekday`, `yearend`, `marketonly`, `unknown`), `config/` 빌드 설정이 쓰는 코드(화면 코드에서 import하지 않는다). 그 밖의 폴더는 필요해질 때 만든다
 - 명령은 `frontend/`에서: `npm run dev`, `lint`, `typecheck`, `format`, `npm test`, `npm run build`. 운영 빌드에는 `BACKEND_URL`이 필요하다 (`.env.example`)
 - 경고도 린트 실패다. 규칙을 끄는 주석(`eslint-disable`)은 이유를 함께 적고, `react/no-danger`는 끄지 않는다 (REQ-WEB-32)
 - TypeScript는 6.0, ESLint는 9에 묶여 있다. `eslint-config-next`와 `eslint-plugin-react`가 다음 버전을 지원할 때 올린다

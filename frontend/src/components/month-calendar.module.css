@@ -1,0 +1,13 @@
+.calendar {
+  container-type: inline-size;
+}
+
+/* 글자를 키워 숫자가 칸을 넘을 너비면 칸에 맞춘다 */
+.days {
+  font-size: min(var(--text-label), 8.5cqw);
+}
+
+.day {
+  width: min(2.125rem, 100%);
+  aspect-ratio: 1;
+}

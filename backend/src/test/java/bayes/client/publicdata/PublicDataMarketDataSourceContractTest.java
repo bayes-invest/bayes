@@ -79,13 +79,13 @@ class PublicDataMarketDataSourceContractTest {
                 new PublicDataProperties.Retry(RETRY_ATTEMPTS, Duration.ofMillis(10), 2.0),
                 new PublicDataProperties.RateLimit(100, Duration.ofSeconds(1), Duration.ofSeconds(1)),
                 DAILY_LIMIT);
-        return new PublicDataMarketDataSource(
+        return new PublicDataMarketDataSource(new PublicDataCaller(
                 PublicDataClientConfiguration.restClient(properties),
                 PublicDataClientConfiguration.retry(properties.retry()),
                 PublicDataClientConfiguration.rateLimiter(properties.rateLimit()),
                 quota,
                 CLOCK,
-                properties);
+                properties));
     }
 
     private static String 녹화(String path) {

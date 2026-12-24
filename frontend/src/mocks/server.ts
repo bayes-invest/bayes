@@ -2,8 +2,10 @@
  * 로컬 화면 개발용 목업 API. npm run mock으로 띄우고 npm run dev가 BACKEND_URL로 부른다.
  * 회사와 공시는 지어낸 것이다. 하루 중앙값인 36건이고 1분마다 한 건씩 는다.
  * MOCK_CASE=busy는 가장 많은 날(101건), empty는 공시가 없는 날, error는 실패 응답.
+ * empty일 때 MOCK_DAY=holiday, weekend, weekday, yearend로 그날을 고르고, unknown이면 휴일 자료가 없다.
  */
 import { createServer } from 'node:http';
+import { MOCK_DAYS, mockClosures } from './closures.ts';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const NEW_ITEM_EVERY_MS = 60_000;
@@ -92,9 +94,14 @@ createServer((request, response) => {
     response.end(JSON.stringify(body));
   };
   if (process.env.MOCK_CASE === 'error') return send(500, { status: 500, code: 'COM-999' });
+  const mockDay = process.env.MOCK_DAY ?? '';
+  const meta = { asOf: new Date().toISOString(), disclaimer: '[DISCLAIMER_SHORT]' };
+  const requested = url.searchParams.get('date') ?? seoulDate(Date.now());
+  if (url.pathname === '/api/closures')
+    return send(200, { data: mockDay === 'unknown' ? null : mockClosures(requested), meta });
   if (url.pathname !== '/api/disclosures') return send(404, { status: 404, code: 'COM-001' });
 
-  const date = url.searchParams.get('date') ?? seoulDate(Date.now());
+  const date = MOCK_DAYS[mockDay] ?? requested;
   const [year, month, day] = date.split('-').map(Number);
   send(200, {
     data: {
@@ -102,6 +109,6 @@ createServer((request, response) => {
       dateText: `${year}년 ${month}월 ${day}일`,
       items: process.env.MOCK_CASE === 'empty' ? [] : items(date),
     },
-    meta: { asOf: new Date().toISOString(), disclaimer: '[DISCLAIMER_SHORT]' },
+    meta,
   });
 }).listen(PORT, '127.0.0.1', () => console.log(`목업 API http://localhost:${PORT}`));
