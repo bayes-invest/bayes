@@ -15,6 +15,10 @@ function respond(items: object[], disclaimer = DISCLAIMER) {
   });
 }
 
+function noClosures() {
+  return Response.json({ data: null, meta: { asOf: '', disclaimer: DISCLAIMER } });
+}
+
 const ITEM = {
   rceptNo: '20261223000001',
   corpName: '가나전자',
@@ -56,7 +60,9 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
 
   it('서버는 서울 날짜로 중요 공시를 30초 캐시로 부른다', async () => {
     vi.useFakeTimers({ now: new Date('2026-12-22T15:00:00Z'), toFake: ['Date'] });
-    fetchMock.mockImplementation(async () => respond([]));
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes('/api/closures') ? noClosures() : respond([]),
+    );
 
     await HomePage();
     vi.useRealTimers();
@@ -75,7 +81,9 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
   });
 
   it('공시가 없으면 없다고 알린다', async () => {
-    fetchMock.mockImplementation(async () => respond([]));
+    fetchMock.mockImplementation(async (url) =>
+      String(url).includes('/api/closures') ? noClosures() : respond([]),
+    );
 
     render(await HomePage());
 
