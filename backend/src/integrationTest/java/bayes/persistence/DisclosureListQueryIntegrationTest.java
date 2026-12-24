@@ -130,4 +130,17 @@ class DisclosureListQueryIntegrationTest {
         assertThat(query.findByDate(DATE, true)).extracting(DisclosureListItem::rceptNo)
                 .containsExactly("20261223000001", "20261223000003", "20261223000002", "20261223000009");
     }
+
+    @Test
+    void 같은_분에_수집한_공시는_DART가_준_최신순을_지킨다() {
+        // given: DART가 최신부터 준 순서대로 조금씩 늦은 시각이 찍힌다
+        수집("20261223900174", DATE, NINE.plusMillis(100), "유상증자결정", DisclosureTypeCode.RIGHTS_ISSUE);
+        수집("20261223800171", DATE, NINE.plusMillis(250), "유상증자결정", DisclosureTypeCode.RIGHTS_ISSUE);
+        수집("20261223900125", DATE, NINE.plusSeconds(59), "유상증자결정", DisclosureTypeCode.RIGHTS_ISSUE);
+        수집("20261223800239", DATE, NINE.plusSeconds(60), "유상증자결정", DisclosureTypeCode.RIGHTS_ISSUE);
+
+        // when & then
+        assertThat(query.findByDate(DATE, true)).extracting(DisclosureListItem::rceptNo)
+                .containsExactly("20261223800239", "20261223900174", "20261223800171", "20261223900125");
+    }
 }

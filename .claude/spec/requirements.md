@@ -431,7 +431,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-05 | `/stats`: 유형 × 시장 × 기간 통계 표, 캐시 1시간 | 명세 §14.1 | 통합 | TODO |
 | REQ-WEB-06 | `/stats/{type}`: D0～D+20 평균, 중앙값 CAR 곡선, 표본 기간, 방법론과 한계, 캐시 1시간 → REQ-WEB-31 (ADR-0009) | 명세 §14.1 | 통합 | 폐기 |
 | REQ-WEB-07 | `/c/{stockCode}`: 종목별 공시 이력과 각 공시의 사후 CAR, 캐시 10분 → REQ-WEB-28 (ADR-0008) | 명세 §14.1 | 통합 | 폐기 |
-| REQ-WEB-08 | `/about/method`: 계산 방법, 생존 편향 한계, 제외 사유별 건수, 캐시 1일 | 명세 §9, §14.1 | 통합 | TODO |
+| REQ-WEB-08 | `/about/method`: 계산 방법, 생존 편향 한계, 제외 사유별 건수, 목록과 하루 그래프의 시각이 수집 시각이라는 설명(PLAN-72 D3), 캐시 1일 | 명세 §9, §14.1 | 통합 | TODO |
 | REQ-WEB-09 | `/terms`, `/disclaimer`: 이용약관, 면책, 캐시 1일 | 명세 §14.1 | 통합 | TODO |
 | REQ-WEB-10 | `/actuator/health`는 외부에 공개하지 않는다(리버스 프록시 차단) | 명세 §14.1 | 수동 | TODO |
 | REQ-WEB-11 | 공시 상세 URL은 rcept_no를 그대로 쓰고 원문 링크는 `dart.fss.or.kr/dsaf001/main.do?rcpNo={rceptNo}` | 명세 §14.1 | 단위 | TODO |
@@ -475,7 +475,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | DONE |
 | REQ-DB-07 | `disclosure`: rcept_no char(14) PK, corp_code, stock_code, corp_name, corp_cls(char(1), 조회 시점 값, REQ-COL-36), report_nm, rcept_dt, first_seen_at, is_correction, original_rcept_no, type_code(FK는 `disclosure_type`을 만드는 마이그레이션에서, PLAN-25 D2), sub_type, confidence(CERTAIN, UNCERTAIN), facts jsonb, d0 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-08 | `disclosure`에 processing_stage(CHECK 6종), stage_updated_at, retry_count, version을 둔다 (ADR-0003) | 명세 §16 | 저장소 | DONE |
-| REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt DESC), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
+| REQ-DB-09 | `disclosure` 인덱스: (stock_code, d0 DESC), (type_code, sub_type, d0), (rcept_dt)(V5_1에서 만들었다, PLAN-72), 정체 건 부분 인덱스(processing_stage, stage_updated_at) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-10 | `daily_price`: (stock_code, trade_date) PK, market(KOSPI, KOSDAQ. 그날 `MKT_NM`), close numeric(14,2), change numeric(14,2)(전일대비, 부호 포함), volume. 유가, 코스닥 일별매매정보만 적재한다(REQ-COL-07). 등락률은 change / (close − change)와 같아 두지 않고, 상장주식수는 REQ-DATA-08을 따른다 (ADR-0008, 사용자 결정 2026-11-24, #41) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-11 | `daily_price`는 연 단위 파티션 + DEFAULT 파티션이고, 다음 해 파티션은 12월에 배치가 만든다 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-12 | `market_index`: (index_code(KOSPI, KOSDAQ), trade_date) PK, close numeric(10,2) | 명세 §16 | 저장소 | DONE |

@@ -28,7 +28,7 @@
 > 의존 방향 순서.
 
 1. **domain**: `DisclosureListItem(rceptNo, corpName, corpCls, typeLabel, correction, firstSeenAt)`, 포트 `DisclosureListQuery.findByDate(LocalDate date, boolean importantOnly)` (REQ-WEB-21)
-2. **persistence**: 위 포트의 JDBC 구현. 정렬은 수집 시각 내림차순(없는 값은 뒤), 같으면 접수번호 내림차순. 새 공시가 항상 맨 위에 붙는다. V5_1 인덱스 (REQ-WEB-30)
+2. **persistence**: 위 포트의 JDBC 구현. 정렬은 수집 시각의 분 내림차순(없는 값은 뒤), 같은 분이면 DART가 준 최신순. 새 공시가 항상 맨 위에 붙는다. V5_1 인덱스 (REQ-WEB-30)
 3. **module/web**
    - `ApiResponse<T>(T data, Meta meta)`, `Meta(asOf, disclaimer)`. 만들 때 `Disclaimer.SHORT`가 자동으로 들어간다 (REQ-WEB-24, REQ-DIS-08)
    - `ApiErrorStatus.of(ErrorCode)`: ErrorCode → HTTP 상태의 유일한 자리. 오류 응답은 `ProblemDetail` + `code`, 스택트레이스 없음 (REQ-BASE-27~32)
@@ -135,3 +135,8 @@
 - 하루 그래프: 축이 16시간보다 길면 시각을 6시간마다 쓴다 - 이유: 좁은 화면에서 글자가 겹친다 (D10)
 - `page.test.tsx`, `disclosure-feed.test.tsx`(나중 테스트): 확정 문구와 시각 배치에 맞게 기대값을 바꿨다
 - 확인: 운영 빌드와 목업으로 320, 360, 390, 768, 1280, 1600px의 줄 위치를 시안과 비교했다. 자리 열림, 읽던 자리(0.3px 안), 탭 고정, 많은 날, 빈 날, 실패, 글자 200%를 확인했다
+- `DisclosureSql` 정렬: 수집 시각순에서 분 단위로 바꾸고 같은 분은 먼저 수집한 것부터 - 이유: DART가 최신부터 주는데 받은 순서대로 시각을 찍어 한 회차 안에서 최신순이 뒤집혔다(실제 기록의 이웃한 19쌍 중 13쌍). 접수번호는 계열이 섞여 순서로 쓸 수 없다. 회차가 분을 넘기면 그 사이의 역전은 남는다
+- `mergeDisclosures`: 새 공시를 무조건 위에 붙이지 않고 서버 순서를 따른다 - 이유: 늦게 분류된 공시가 시각과 다른 자리에 붙었다. 먼저 쓴 테스트는 그대로 통과한다
+- `catchUp`: 화면을 연 뒤 첫 응답은 움직임 없이 합치고 탭 순서를 다시 정한다 - 이유: 서버가 그린 목록이 오래된 캐시일 수 있다
+- 하루 그래프: 한 칸에 몰리면 점을 4px보다 작게 줄인다. 말풍선 너비는 화면 밖으로 나가지 않게 152px로 고정한다(시안은 내용에 맞춘 약 138px)
+- 리뷰 반영: 글자 200%에서 시장을 다음 줄로 내리고 그래프 시각을 하나 걸러 쓴다. 고정 탭에 초점 줄이 가리지 않게 했다. 날짜가 바뀌면 맨 위로 올린다

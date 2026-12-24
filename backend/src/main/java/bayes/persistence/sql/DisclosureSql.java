@@ -55,7 +55,7 @@ public final class DisclosureSql {
             FROM disclosure d
             LEFT JOIN disclosure_type t ON t.type_code = d.type_code
             WHERE d.rcept_dt = :date AND (NOT :importantOnly OR t.is_important)
-            ORDER BY d.first_seen_at DESC NULLS LAST, d.rcept_no DESC
+            ORDER BY date_trunc('minute', d.first_seen_at) DESC NULLS LAST, d.first_seen_at, d.rcept_no DESC
             """;
 
     private DisclosureSql() {
