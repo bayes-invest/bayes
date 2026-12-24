@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public final class ClosureCalendar {
 
@@ -87,6 +88,13 @@ public final class ClosureCalendar {
     /** date 다음 날부터의 평일 휴장일, 날짜순. */
     public List<Closure> upcoming(LocalDate date, int count) {
         return closures.stream().filter(closure -> closure.date().isAfter(date)).limit(count).toList();
+    }
+
+    /** 달력에서 넘겨 볼 수 있는 달: 올해 1월부터 휴일 자료가 있는 다음 해 12월까지. */
+    public List<YearMonth> browsableMonths(LocalDate today) {
+        int lastYear = covers(today.getYear() + 1) ? today.getYear() + 1 : today.getYear();
+        YearMonth first = YearMonth.of(today.getYear(), 1);
+        return Stream.iterate(first, month -> month.getYear() <= lastYear, month -> month.plusMonths(1)).toList();
     }
 
     /** 그 달의 평일 휴장일, 날짜순. */

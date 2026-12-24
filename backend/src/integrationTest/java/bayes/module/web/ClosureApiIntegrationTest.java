@@ -62,17 +62,28 @@ class ClosureApiIntegrationTest {
 
     @Test
     @Tag("REQ-WEB-24")
-    void 공휴일이면_이유와_다음_접수일과_이번_달_달력을_준다() throws Exception {
+    void 공휴일이면_이유와_다음_접수일을_준다() throws Exception {
         조회한다("2026-09-24").andExpect(header().string(HttpHeaders.CACHE_CONTROL, "max-age=300, public"))
                 .andExpect(jsonPath("$.meta.disclaimer").value(Disclaimer.SHORT))
                 .andExpect(jsonPath("$.data.date").value("2026-09-24"))
                 .andExpect(jsonPath("$.data.reasonText").value("추석 연휴"))
-                .andExpect(jsonPath("$.data.nextFilingDateText").value("9월 28일 (월)"))
-                .andExpect(jsonPath("$.data.month.leadingBlanks").value(2))
-                .andExpect(jsonPath("$.data.month.days", hasSize(30)))
-                .andExpect(jsonPath("$.data.month.days[?(@.today == true)].dayText", contains("24")))
-                .andExpect(jsonPath("$.data.month.days[?(@.closure == true)].dayText", contains("24", "25")))
-                .andExpect(jsonPath("$.data.month.days[?(@.weekend == true)]", hasSize(8)));
+                .andExpect(jsonPath("$.data.nextFilingDateText").value("9월 28일 (월)"));
+    }
+
+    @Test
+    @Tag("REQ-WEB-34")
+    void 올해_1월부터_다음_해_12월까지의_달력과_휴장일_이름을_준다() throws Exception {
+        조회한다("2026-09-24").andExpect(jsonPath("$.data.months", hasSize(24)))
+                .andExpect(jsonPath("$.data.months[0].month").value("2026-01"))
+                .andExpect(jsonPath("$.data.months[23].month").value("2027-12"))
+                .andExpect(jsonPath("$.data.months[9].monthText").value("2026년 10월"))
+                .andExpect(jsonPath("$.data.months[9].leadingBlanks").value(4))
+                .andExpect(jsonPath("$.data.months[9].dayTexts", hasSize(31)))
+                .andExpect(jsonPath("$.data.months[9].closures[*].date", contains("2026-10-05", "2026-10-09")))
+                .andExpect(jsonPath("$.data.months[9].closures[*].dayText", contains("5일", "9일")))
+                .andExpect(jsonPath("$.data.months[9].closures[*].name", contains("개천절 대체공휴일", "한글날")))
+                .andExpect(jsonPath("$.data.months[10].closures", hasSize(0)))
+                .andExpect(jsonPath("$.data.months[11].closures[*].marketOnly", contains(false, true)));
     }
 
     @Test
