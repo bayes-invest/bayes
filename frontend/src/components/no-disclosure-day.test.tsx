@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DisclosureListView } from '@/lib/disclosures';
 import { mockClosures } from '@/mocks/closures';
@@ -32,6 +32,12 @@ async function open(date: string) {
 
 const closureCalls = () =>
   fetchMock.mock.calls.filter(([url]) => String(url).startsWith('/api/closures'));
+
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+const legend = () =>
+  within(screen.getAllByRole('list')[0])
+    .getAllByRole('listitem')
+    .map((item) => item.textContent);
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -71,7 +77,7 @@ describe('REQ-WEB-38 공시가 없는 날', () => {
   it('다가오는 휴장일에서 시장만 쉬는 날과 해가 바뀌는 날을 알린다', async () => {
     await open('2026-12-25');
 
-    const rows = within(screen.getByRole('list')).getAllByRole('listitem');
+    const rows = within(screen.getAllByRole('list')[1]).getAllByRole('listitem');
     expect(rows).toHaveLength(5);
     expect(rows[0]).toHaveTextContent('12월 31일 (목)연말 휴장주식시장만 쉬고 공시는 올라와요');
     expect(rows[1]).toHaveTextContent('1월 1일 (금)2027년새해 첫날');
@@ -85,6 +91,70 @@ describe('REQ-WEB-38 공시가 없는 날', () => {
     expect(cells.slice(0, 3)).toEqual(['', '', '1']);
     expect(cells.filter((cell) => cell.includes('휴장일'))).toEqual(['24 휴장일', '25 휴장일']);
     expect(document.querySelector('[aria-current=date]')).toHaveTextContent('24');
+  });
+
+  it('달을 넘기면 그 달과 휴장일 이름을 보이고, 이유와 다가오는 휴장일은 그대로다', async () => {
+    await open('2026-09-24');
+    expect(screen.getByText('2026년 9월')).toBeInTheDocument();
+    expect(legend()).toEqual(['오늘', '25일 추석']);
+    expect(screen.queryByRole('button', { name: '오늘' })).not.toBeInTheDocument();
+    const upcoming = screen.getAllByRole('list')[1].textContent;
+
+    press('다음 달');
+
+    expect(screen.getByText('2026년 10월')).toBeInTheDocument();
+    expect(legend()).toEqual(['5일 개천절 대체공휴일', '9일 한글날']);
+    expect(document.querySelector('[aria-current=date]')).toBeNull();
+    expect(screen.getByText('추석 연휴')).toBeInTheDocument();
+    expect(screen.getAllByRole('list')[1].textContent).toBe(upcoming);
+
+    press('다음 달');
+    expect(legend()).toEqual(['휴장일이 없는 달이에요']);
+
+    press('오늘');
+    expect(screen.getByText('2026년 9월')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '이전 달' })).toHaveFocus();
+    expect(closureCalls()).toHaveLength(0);
+  });
+
+  it('올해 1월과 다음 해 12월에서 멈춘다', async () => {
+    await open('2026-09-24');
+
+    for (let i = 0; i < 9; i++) press('이전 달');
+    expect(screen.getByText('2026년 1월')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '이전 달' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+
+    for (let i = 0; i < 24; i++) press('다음 달');
+    expect(screen.getByText('2027년 12월')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '다음 달' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: '이전 달' })).toHaveAttribute(
+      'aria-disabled',
+      'false',
+    );
+  });
+
+  it('오늘이 연말 휴장일이면 이유로 쓰지 않고 달력 아래에 이름을 쓴다', async () => {
+    await open('2026-12-31');
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(NOT_YET);
+    expect(legend()).toEqual(['오늘', '25일 성탄절', '31일 연말 휴장']);
+  });
+
+  it('달을 넘겨 둔 채 자정이 지나면 새 날의 달로 돌아간다', async () => {
+    await open('2026-10-31');
+    press('이전 달');
+
+    serve(empty('2026-11-01'));
+    await pass(30_000);
+
+    expect(screen.getByText('2026년 11월')).toBeInTheDocument();
+    expect(legend()).toEqual(['오늘']);
   });
 
   it('휴일 자료가 없으면 안내 한 줄만 보인다', async () => {

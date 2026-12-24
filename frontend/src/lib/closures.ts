@@ -8,12 +8,12 @@ export type UpcomingClosure = {
   marketOnly: boolean;
 };
 
-export type MonthDay = {
-  date: string;
-  dayText: string;
-  today: boolean;
-  closure: boolean;
-  weekend: boolean;
+export type ClosureMonth = {
+  month: string;
+  monthText: string;
+  leadingBlanks: number;
+  dayTexts: string[];
+  closures: { date: string; dayText: string; name: string; marketOnly: boolean }[];
 };
 
 export type Closures = {
@@ -21,7 +21,8 @@ export type Closures = {
   reasonText: string | null;
   nextFilingDateText: string | null;
   upcoming: UpcomingClosure[];
-  month: { leadingBlanks: number; days: MonthDay[] };
+  /** 넘겨 볼 수 있는 달, 이번 달을 포함한다 */
+  months: ClosureMonth[];
 };
 
 /** baseUrl이 비면 같은 출처를 부른다. 휴일 자료가 없으면 null. */

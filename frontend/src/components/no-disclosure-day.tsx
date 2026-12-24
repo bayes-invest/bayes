@@ -22,11 +22,11 @@ export function NoDisclosureDay({ date, dateText, initialClosures }: Props) {
     );
   }
 
-  const { reasonText, nextFilingDateText, upcoming, month } = closures;
+  const { reasonText, nextFilingDateText, upcoming, months } = closures;
   return (
     <>
       <ListHead dateText={dateText}>
-        <MonthCalendar month={month} />
+        <MonthCalendar key={date} today={date} months={months} />
       </ListHead>
       <div className="flex-1 rounded-t-lg bg-page px-gutter pt-8 pb-10 narrow:pt-7 pc:mx-gutter pc:mb-10 pc:grid pc:flex-none pc:grid-cols-2 pc:items-start pc:gap-18 pc:rounded-b-lg pc:px-10 pc:py-12">
         <section>
