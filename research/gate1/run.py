@@ -15,7 +15,7 @@ import pandas as pd
 
 from gate1.gates import GATE_WINDOW, sample_gate, sign_gate
 from gate1.literature import LITERATURE, UNSIGNED
-from gate1.profile import OFFSETS, ProfileSample, event_ar, filing_day_d0, profile
+from gate1.profile import OFFSETS, ProfileSample, event_ar, filing_day_d0, next_day_d0, profile
 from stats.aggregate import ALL, aggregate
 from stats.calendar import event_day, index_of
 from stats.cars import compute_event, index_returns
@@ -30,8 +30,8 @@ CACHE_NAME = "gate1_events.pkl"
 
 # 창 후보 (PLAN-56 구현 계획 2). 값은 (D0 규칙, CAR 시작)
 CANDIDATES = {
-    "a": "백필 D0 = 접수일 다음 거래일, CAR(0,k) (현재 REQ-STAT-03)",
-    "b": "백필 D0 = 접수일(거래일이면, 아니면 다음 거래일), CAR(0,k)",
+    "a": "백필 D0 = 접수일 다음 거래일, CAR(0,k) (#57 전 규칙)",
+    "b": "백필 D0 = 접수일(거래일이면, 아니면 다음 거래일), CAR(0,k) (채택, REQ-STAT-03)",
     "c": "백필 D0 = 접수일 다음 거래일, CAR(-1,k)",
 }
 SIGN_WINDOWS = (1, 5)
@@ -74,12 +74,12 @@ def compute_candidates(data, base_date_arg):
 
 
 def next_day_rule(days, seen, rcept_dt):
-    # REQ-STAT-02, 03: 현재 규칙
-    return event_day(days, seen, rcept_dt)
+    # 창 후보 (a), (c): #57 전 규칙. 실시간 수집분은 REQ-STAT-02 그대로
+    return next_day_d0(days, rcept_dt) if seen is None else event_day(days, seen, rcept_dt)
 
 
 def filing_day_rule(days, seen, rcept_dt):
-    # 창 후보 (b): 백필만 접수일 기준. 실시간 수집분은 현재 규칙 그대로
+    # 창 후보 (b): 채택 규칙. 실시간 수집분은 REQ-STAT-02 그대로
     return filing_day_d0(days, rcept_dt) if seen is None else event_day(days, seen, rcept_dt)
 
 
@@ -182,8 +182,8 @@ def write_result(saved):
     lines += candidate_section(stats)
     lines += sign_section(stats)
     lines += sample_section(stats)
-    lines += exclusion_section(results["next"], stats["a"])
-    lines += limit_section(results["next"])
+    lines += exclusion_section(results["filing"], stats["b"])
+    lines += limit_section(results["filing"])
     with open(RESULT_PATH, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
 
@@ -274,13 +274,13 @@ def sample_section(stats):
     return lines
 
 
-def exclusion_section(results, stats_a):
+def exclusion_section(results, adopted):
     reasons = [None, CONTAMINATED, DUPLICATE, NO_PRICE, NO_ESTIMATION]
     counts = Counter((r["type_code"], r["excluded_reason"]) for r in results.values())
     incomplete = Counter(r["type_code"] for r in results.values() if not r["excluded_reason"] and not r["complete"])
     gap = Counter(r["type_code"] for r in results.values()
                   if not r["excluded_reason"] and r["complete"] and r["cars"][(0, GATE_WINDOW)] is None)
-    lines = ["", "## GATE-11 제외 사유 (후보 a)", "",
+    lines = ["", "## GATE-11 제외 사유 (후보 b, 채택 규칙)", "",
              "비율은 유형별 대상 공시 대비. 창 결측은 제외 사유는 없지만 D0 ~ D+5 안에 수익률이 없는 날(거래정지)이 있어 5일 창에서 빠진 사건",
              "", "| 유형 | 대상 | 표본 후보 | CONTAMINATED | DUPLICATE | NO_PRICE | NO_ESTIMATION | 미완 | 5일 창 결측 |",
              "|---|---|---|---|---|---|---|---|---|"]
@@ -296,7 +296,7 @@ def exclusion_section(results, stats_a):
               "| 유형 | 제외 후 (현재) | 오염 포함 | 오염 사건만 | n 현재 / 포함 / 오염만 |", "|---|---|---|---|---|"]
     for t in TYPES:
         key = (t, ALL, GATE_WINDOW)
-        a, b, o = stats_a.get(key), with_cont.get(key), only_cont.get(key)
+        a, b, o = adopted.get(key), with_cont.get(key), only_cont.get(key)
         ns = " / ".join(f"{x.sample_n:,}" if x else "0" for x in (a, b, o))
         lines.append(f"| {t} | {mean_t(a)} | {mean_t(b)} | {mean_t(o)} | {ns} |")
     return lines
@@ -306,7 +306,7 @@ def limit_section(results):
     included = [r for r in results.values() if r["market"] and not r["excluded_reason"] and r["complete"]]
     total = Counter(r["type_code"] for r in included)
     broken = Counter(r["type_code"] for r in included if r["limit_break"])
-    lines = ["", f"## GATE-12 참고: 가격제한폭을 넘는 일별 수익률 (후보 a, 표본 사건의 D-1 ~ D+{max(WINDOWS)})", "",
+    lines = ["", f"## GATE-12 참고: 가격제한폭을 넘는 일별 수익률 (후보 b, 표본 사건의 D-1 ~ D+{max(WINDOWS)})", "",
              f"절대값 {LIMIT_BREAK * 100:.1f}% 초과. 집계 평균은 1%, 99% 분위로 자르므로 영향은 작다", "",
              "| 유형 | 표본 사건 | 해당 사건 |", "|---|---|---|"]
     lines += [f"| {t} | {total[t]:,} | {broken[t]:,} |" for t in TYPES]

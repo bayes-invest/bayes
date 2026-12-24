@@ -2,7 +2,7 @@ import datetime as dt
 
 import pytest
 
-from gate1.profile import ProfileSample, event_ar, filing_day_d0, profile
+from gate1.profile import ProfileSample, event_ar, filing_day_d0, next_day_d0, profile
 from stats.types import CONTAMINATED, MARKET_MODEL, Fit
 from tests.stats.fixture import weekdays
 
@@ -92,3 +92,17 @@ class Test접수일_D0_후보:
         late = event_ar(DAYS, backfill, FIT, STOCK, MARKET)
         for offset in range(-4, 6):
             assert early[offset] == pytest.approx(late[offset - 1], abs=1e-12)
+
+
+class Test다음_거래일_D0_후보:
+    """#57 전의 규칙. 후보 (a), (c)가 비교용으로 계속 쓴다."""
+
+    def test_접수일이_거래일이면_다음_거래일이다(self):
+        assert next_day_d0(DAYS, DAYS[10]) == DAYS[11]
+
+    def test_접수일이_휴일이면_다음_거래일이다(self):
+        saturday = dt.date(2024, 1, 6)
+        assert next_day_d0(DAYS, saturday) == dt.date(2024, 1, 8)
+
+    def test_접수일이_달력_마지막_날이면_None이다(self):
+        assert next_day_d0(DAYS, DAYS[-1]) is None
