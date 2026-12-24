@@ -52,7 +52,13 @@ OQ-11에서 미룬 백필 공시의 창 선택이 지금 표본 전체와 GATE-0
 
 ## Deviation Log
 - OQ-11 후속: 사용자 결정 2026-12-11, 후보 (b) 백필 D0를 접수일(거래일이면)로. REQ-STAT-03 변경과 재계산은 #57에서 한다. 이 이슈의 GATE-07 판정 근거는 `RESULT.md`의 후보 (b) 열이다
-- 나중 결과: 통계 조회 p99 캐시 미적중 19.97ms, 적중 8.84ms(500회, ALL 대체 경로). 수집부터 분류까지의 측정(D3 A)은 사용자 결정으로 다음 주 평일 장중에 한다
+- 나중 결과: 통계 조회 p99 캐시 미적중 19.97ms, 적중 8.84ms(500회, ALL 대체 경로). 수집부터 분류까지의 측정(D3 A)은 사용자 결정으로 뒤로 미뤄 아래처럼 쟀다
+- 나중 결과: 수집부터 분류까지(`first_seen_at` ~ `stage_updated_at`) 정상 상태 100건 모두 분류 완료, p50 18.5ms, p95 34.1ms, p99 49.2ms, 최대 71.4ms(nearest-rank). 통계 조회 p99를 더해도 1초보다 훨씬 작다
+  - 1회차 2026-12-18 10:58 ~ 14:27 KST: 84건, p50 18.0ms, p99 = 최대 49.2ms. 인터넷 끊김으로 수집 회차 3번 중단, 다음 회차부터 정상
+  - 2회차 2026-12-24 13:13 ~ 13:45 KST: 16건, p50 23.2ms, p99 = 최대 71.4ms. 중단 없음
+  - 같은 jar로 로컬 app-server(수집, 분류)를 띄웠다. 100건에서 멈추고 실행을 합치는 것은 사용자 결정이다. 표본이 100건이라 p99는 위에서 두 번째 값이다
+  - 실행마다 첫 수집 회차는 밀린 공시를 한꺼번에 넣는 따라잡기라 뺐다. 참고로 59건 최대 114.3ms, 74건 최대 108.4ms다
+- develop 병합: 백엔드가 `backend/`로 옮겨져(#62) `TypeStatLookupLatencyIntegrationTest`도 `backend/src/integrationTest`로 옮겼다
 - 뼈대: `research/gate1/{profile, gates}.py`(함수가 `NotImplementedError`). 값만 있는 `ProfileSample`, `ProfileRow`, `GateResult`는 그대로 둔다
 - `research/gate1/run.py`, `literature.py`: 계산 진입점과 선행 연구 표를 따로 두었다. 사건 단위 값은 export-dir의 `gate1_events.pkl`에만 쓴다 - 이유: REQ-DATA-09, `--reuse`로 재계산 없이 결과만 다시 쓴다
 - `research/gate1/run.py`: GATE-07 비교 창을 k=1, 5 두 개로 하고 세 후보 모두 보인다 - 이유: 선행 연구의 창이 공시일부터 1 ~ 2일, 3일, 10일로 제각각이라 하나로 맞출 수 없다
