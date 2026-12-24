@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-// 2024-01-01 ~ 2025-12-31 평일 달력과 가상 지수. 공시는 모두 백필이고 접수일이 D-1이라 D0는 다음 거래일이다.
+// 2024-01-01 ~ 2025-12-31 평일 달력과 가상 지수. 공시는 모두 백필이고 접수일이 거래일이라 D0는 접수일이다.
 // 대상 6건을 청크 크기 2로 세 번에 나눠 계산한다
 @BayesIntegrationTest
 @ContextConfiguration(classes = BatchApplication.class)
