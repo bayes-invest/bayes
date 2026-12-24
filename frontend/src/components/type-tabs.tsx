@@ -16,7 +16,7 @@ export function TypeTabs({ items, order, selectedType, onSelect }: Props) {
       <div
         role="group"
         aria-label="공시 유형"
-        className="flex gap-5 overflow-x-auto rounded-t-lg border-b border-line bg-page px-gutter pt-1 [scrollbar-width:none] pc:mx-gutter pc:gap-8 pc:px-8"
+        className="flex gap-2 overflow-x-auto rounded-t-lg border-b border-line bg-page px-[calc(var(--spacing-gutter)-6px)] pt-1 [scrollbar-width:none] pc:mx-gutter pc:gap-5 pc:px-6.5"
       >
         <Tab
           label="전체"
@@ -46,7 +46,7 @@ function Tab({ label, count, selected, onClick }: TabProps) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className="relative flex min-h-13 flex-none cursor-pointer items-center gap-1.5 text-body text-ink-secondary hover:text-ink focus-visible:-outline-offset-4 aria-pressed:font-heavy aria-pressed:text-ink aria-pressed:after:absolute aria-pressed:after:inset-x-0 aria-pressed:after:bottom-0 aria-pressed:after:h-0.75 aria-pressed:after:bg-brand narrow:text-label"
+      className="relative flex min-h-13 flex-none cursor-pointer items-center gap-1.5 px-1.5 text-body text-ink-secondary hover:text-ink focus-visible:-outline-offset-2 aria-pressed:font-heavy aria-pressed:text-ink aria-pressed:after:absolute aria-pressed:after:inset-x-1.5 aria-pressed:after:bottom-0 aria-pressed:after:h-0.75 aria-pressed:after:bg-brand narrow:text-label"
     >
       {label} <span className="tabular-nums">{count}</span>
     </button>

@@ -7,12 +7,12 @@ export function DisclosureRow({ item, fresh }: { item: DisclosureItem; fresh: bo
       href={dartUrl(item.rceptNo)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`group/row grid grid-cols-[minmax(0,1fr)_20px] items-center rounded-sm px-3 py-2.5 transition-colors duration-150 hover:bg-panel active:bg-panel-pressed narrow:grid-cols-[minmax(0,1fr)] narrow:pr-1 narrow:pl-2 pc:grid-cols-[20rem_minmax(0,1fr)_5rem_20px] pc:items-baseline pc:gap-x-6 pc:px-4 pc:py-3.5 ${fresh ? 'animate-tint' : ''}`}
+      className={`group/row grid scroll-mt-16 grid-cols-[minmax(0,1fr)_20px] items-center rounded-sm px-3 py-2.5 transition-colors duration-150 hover:bg-panel active:bg-panel-pressed narrow:grid-cols-[minmax(0,1fr)] narrow:pr-1 narrow:pl-2 pc:grid-cols-[20rem_minmax(0,1fr)_5rem_20px] pc:items-baseline pc:gap-x-6 pc:px-4 pc:py-3.5 ${fresh ? 'animate-tint' : ''}`}
     >
       <span className="truncate text-lead leading-[1.4] font-heavy tracking-[-0.02em]">
         {item.corpName}
       </span>{' '}
-      <span className="col-start-1 row-start-2 flex items-baseline gap-2 whitespace-nowrap narrow:gap-1 pc:contents">
+      <span className="col-start-1 row-start-2 flex min-w-0 flex-wrap items-baseline gap-x-2 narrow:gap-x-1 pc:contents">
         <span className="text-body leading-normal font-bold text-brand narrow:text-label pc:col-start-2 pc:row-start-1">
           {item.correction && <span className="font-normal text-ink-secondary">{'[정정] '}</span>}
           {item.typeLabel}

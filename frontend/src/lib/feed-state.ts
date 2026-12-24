@@ -18,13 +18,23 @@ export function openFeed(list: DisclosureListView): FeedState {
   return { list, typeOrder: typeLabels(list), selectedType: null, freshRceptNos: NONE };
 }
 
+/**
+ * 화면을 연 뒤 첫 응답을 합친다. 서버가 그린 목록은 오래된 캐시일 수 있어,
+ * 밀린 공시를 새 공시처럼 알리지 않고 탭 순서도 다시 정한다.
+ */
+export function catchUp(state: FeedState, next: DisclosureListView): FeedState {
+  const caught = receive(state, next, false);
+  return caught === state || caught.selectedType !== null ? caught : openFeed(caught.list);
+}
+
 /** 새 공시가 없으면 받은 상태를 그대로 돌려준다. */
 export function receive(state: FeedState, next: DisclosureListView, animate: boolean): FeedState {
   const list = mergeDisclosures(state.list, next);
   if (list === state.list) return state;
   if (list.date !== state.list.date) return openFeed(list);
 
-  const added = list.items.slice(0, list.items.length - state.list.items.length);
+  const shown = new Set(state.list.items.map(({ rceptNo }) => rceptNo));
+  const added = list.items.map(({ rceptNo }) => rceptNo).filter((rceptNo) => !shown.has(rceptNo));
   return {
     ...state,
     list,
@@ -32,7 +42,7 @@ export function receive(state: FeedState, next: DisclosureListView, animate: boo
       ...state.typeOrder,
       ...typeLabels(list).filter((label) => !state.typeOrder.includes(label)),
     ],
-    freshRceptNos: animate ? new Set(added.map(({ rceptNo }) => rceptNo)) : NONE,
+    freshRceptNos: animate ? new Set(added) : NONE,
   };
 }
 

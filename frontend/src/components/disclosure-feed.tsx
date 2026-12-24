@@ -2,7 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { type DisclosureListView, fetchImportantDisclosures } from '@/lib/disclosures';
-import { openFeed, receive, selectType } from '@/lib/feed-state';
+import { catchUp, openFeed, receive, selectType } from '@/lib/feed-state';
 import { useRefresh } from '@/lib/use-refresh';
 import { DayGraph } from './day-graph';
 import { DisclosureTimeline } from './disclosure-timeline';
@@ -17,6 +17,8 @@ export function DisclosureFeed({ initial }: { initial: DisclosureListView }) {
   const sheetRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const readingRef = useRef<{ row: Element; top: number } | null>(null);
+  const caughtUpRef = useRef(false);
+  const dateRef = useRef(initial.date);
 
   const refresh = useCallback(async () => {
     try {
@@ -26,17 +28,26 @@ export function DisclosureFeed({ initial }: { initial: DisclosureListView }) {
       );
       const reading = findReadingRow(listRef.current);
       readingRef.current = reading;
-      setFeed((current) => receive(current, data, reading === null));
+      const caughtUp = caughtUpRef.current;
+      caughtUpRef.current = true;
+      setFeed((current) =>
+        caughtUp ? receive(current, data, reading === null) : catchUp(current, data),
+      );
     } catch {
       // 보이던 목록을 두고 다음 차례에 다시 부른다
     }
   }, []);
   useRefresh(refresh);
 
-  // 아래를 읽는 중에 위로 공시가 들어오면 읽던 줄을 제자리에 둔다
+  // 아래를 읽는 중에 위로 공시가 들어오면 읽던 줄을 제자리에 둔다. 날짜가 바뀌면 처음부터 보인다
   useLayoutEffect(() => {
     const reading = readingRef.current;
     readingRef.current = null;
+    if (dateRef.current !== feed.list.date) {
+      dateRef.current = feed.list.date;
+      if (window.scrollY > 0) window.scrollTo(0, 0);
+      return;
+    }
     if (!reading?.row.isConnected) return;
     const moved = reading.row.getBoundingClientRect().top - reading.top;
     if (moved !== 0) window.scrollBy(0, moved);

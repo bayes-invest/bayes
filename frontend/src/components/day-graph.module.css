@@ -3,18 +3,19 @@
   container-type: size;
   display: grid;
   grid-template-columns: repeat(var(--columns), 1fr);
-  align-items: end;
+  grid-template-rows: 100%;
   height: 112px;
   padding-bottom: 5px;
   touch-action: pan-y;
 }
 
 .column {
-  --pitch: max(
-    4px,
-    round(down, min(17px, 100cqw / var(--columns), (100cqh - 3px) / var(--most)), 1px)
+  --fit: min(17px, 100cqw / var(--columns), (100cqh - 3px) / var(--most));
+  --pitch: max(min(4px, var(--fit)), round(down, var(--fit), 1px));
+  --dot: min(
+    var(--pitch) * 0.8,
+    max(3px, round(down, min(100cqw / var(--columns) - 2px, var(--pitch) * 0.8), 1px))
   );
-  --dot: max(3px, round(down, min(100cqw / var(--columns) - 2px, var(--pitch) * 0.8), 1px));
   position: relative;
   display: flex;
   flex-direction: column-reverse;
@@ -43,6 +44,17 @@
   width: var(--dot);
   height: var(--dot);
   border-radius: 50%;
+}
+
+.axisFrame {
+  container-type: inline-size;
+}
+
+/* 글자를 키워 시각이 서로 붙을 너비면 하나 걸러 쓴다 */
+@container (width < 11.5em) {
+  .minor {
+    display: none;
+  }
 }
 
 .axis {
