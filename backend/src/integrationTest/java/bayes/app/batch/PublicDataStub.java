@@ -50,6 +50,7 @@ public final class PublicDataStub {
 
     private static final String STOCK_PATH = "/1160100/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3";
     private static final String INDEX_PATH = "/1160100/GetMarketIndexInfoService_V3/getStockMarketIndex_V3";
+    private static final String HOLIDAY_PATH = "/B090041/openapi/service/SpcdeInfoService/getRestDeInfo";
     private static final String BASE_DATE = "basDt";
     private static final String EMPTY = "empty.json";
 
@@ -82,6 +83,12 @@ public final class PublicDataStub {
                 .withQueryParam(BASE_DATE, equalTo(basDt))
                 .withQueryParam(api.filter, equalTo(api.value))
                 .willReturn(response));
+    }
+
+    public static void 휴일(int year, String recording) {
+        SERVER.stubFor(get(urlPathEqualTo(HOLIDAY_PATH)).atPriority(1)
+                .withQueryParam("solYear", equalTo(String.valueOf(year)))
+                .willReturn(json(read(recording))));
     }
 
     public static ResponseDefinitionBuilder 빈_응답() {

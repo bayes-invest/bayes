@@ -32,4 +32,8 @@ public record PublicDataResponse<T>(@JsonProperty("response") Envelope<T> envelo
 
     public record IndexPrice(String basDt, String idxNm, String clpr) {
     }
+
+    // 특일 정보. locdate는 숫자로 온다 (#81 실호출)
+    public record RestDay(Integer locdate, String dateName, String isHoliday) {
+    }
 }

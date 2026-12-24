@@ -97,7 +97,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DATA-13 | KIS Open API는 서비스 출처로 쓰지 않고 `research/` 교차검증(내부 연구)에만 쓴다 | ADR-0008 | 수동 | TODO |
 | REQ-DATA-14 | 가격, 지수, 시장 구분, 상장주식수의 서비스 출처는 공공데이터포털 금융위원회 주식시세정보, 지수시세정보(V3)다. 제공 시작일은 2020-01-02다. 가격 출처는 도메인 포트 `MarketDataSource` 뒤에 둔다. 응답의 `totalCount`와 받은 행 수가 다르면 실패로 본다. 구현 `PublicDataMarketDataSource`, 배치 앱이 `PublicDataClientConfiguration`을 import한다. 재적재 결과(2026-12-23, #70, 로컬 백필 DB 2020-10-01~2026-11-25): KRX 적재분과 가격 3,938,338행, 지수 3,012행이 모두 같다. 기준일 2026-11-25로 다시 만든 종목 마스터 2,772종목, 이벤트 수익률 68,728건, 유형 통계 84행도 차이가 없다 (PLAN-70) | 사용자 결정 2026-12-23 (#70) | 계약 | DONE |
 | REQ-DATA-15 | 통계를 싣는 웹 화면과 채널 설명에 "주가 데이터: 금융위원회 주식시세정보, 지수시세정보 (공공데이터포털, 공공누리 제1유형)" 출처를 표시한다. 웹에서는 "주식시세정보"(https://www.data.go.kr/data/15094808/openapi.do)와 "지수시세정보"(https://www.data.go.kr/data/15094807/openapi.do)에 각각 링크를 건다 (PLAN-70 D2) | 사용자 결정 2026-12-23 (#70) | 통합 | TODO |
-| REQ-DATA-16 | 앞으로의 공휴일은 공공데이터포털의 한국천문연구원 특일 정보로 받는다. 연말 휴장일은 공휴일이 아니라 따로 다룬다. 통계의 거래일 달력(REQ-DATA-07)에는 쓰지 않는다 | 사용자 결정 2026-12-24 (#81) | 계약 | TODO |
+| REQ-DATA-16 | 앞으로의 공휴일은 공공데이터포털의 한국천문연구원 특일 정보(`getRestDeInfo`, 쿼리 `solYear`, `_type`)로 매일 06:00에 올해와 다음 해를 받아 저장한다(`holidayJob`). 받지 못하면 저장된 값을 두고 관리자에게 알린다. 연말 휴장일은 공휴일이 아니라 응답에 없어 그해 마지막 평일로 계산한다(PLAN-81 D3). 통계의 거래일 달력(REQ-DATA-07)에는 쓰지 않는다 | 사용자 결정 2026-12-24 (#81) | 계약 | DONE |
 
 ### ARCH 모듈 구조, 의존 방향, 패키지
 
@@ -461,7 +461,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-35 | 프론트 목업 데이터는 `frontend/src/mocks/`에만 두고 테스트와 로컬 목업 서버에서만 쓴다. 화면 코드가 목업을 불러오면 운영 빌드가 실패한다 (ADR-0009, 절대 규칙 C) | ADR-0009, #66 | 단위 | DONE |
 | REQ-WEB-36 | `/` 유형 탭: "전체"와 오늘 목록에 있는 유형별 건수를 보이고, 고른 유형의 공시만 목록에 보인다. 새 공시가 들어오면 건수도 바뀐다 | #72, PLAN-72 | 단위 | DONE |
 | REQ-WEB-37 | `/` 하루 그래프: 오늘 목록의 공시를 수집 시각에 따라 30분 칸에 점으로 쌓는다(점 하나가 1건). 유형을 고르면 그 유형의 점만 진하게 보인다. 축은 08~19시이고, 그 밖에 수집된 공시가 있는 날만 한 시간 단위로 앞뒤를 늘린다(PLAN-72 D10). 수집 시각이 없는 공시는 목록에만 보인다. 칸을 가리키거나 누르면 시간대와 건수를 보인다. 같은 내용을 목록이 글자로 준다(REQ-WEB-16) | #72, PLAN-72 | 단위 | DONE |
-| REQ-WEB-38 | `/` 공시가 없는 날: 주말과 공휴일이면 이유(휴일 이름이나 요일)와 다음 접수일을, 언제나 다가오는 휴장일 5개와 이번 달 달력을 보인다. 연말 휴장일은 시장만 쉬므로 이유로 쓰지 않는다. 평일이면 이유를 단정하지 않는다 | 사용자 결정 2026-12-24 (#81) | 단위 | TODO |
+| REQ-WEB-38 | `/` 공시가 없는 날: 주말과 공휴일이면 이유(휴일 이름이나 요일)와 다음 접수일을, 언제나 다가오는 휴장일 5개와 이번 달 달력을 보인다. 연말 휴장일은 시장만 쉬므로 이유로 쓰지 않는다. 평일이면 이유를 단정하지 않는다. 주말과 겹친 공휴일은 그날의 이유로만 쓴다. 휴일 자료가 없으면 안내 한 줄만 보인다. 자료는 `GET /api/closures?date=`(캐시 5분)로 받는다(PLAN-81) | 사용자 결정 2026-12-24 (#81) | 단위 | DONE |
 
 ### DB 스키마
 
@@ -469,7 +469,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 |---|---|---|---|---|
 | REQ-DB-01 | PostgreSQL 16, Flyway. 마이그레이션은 `src/main/resources/db/migration/` (ADR-0002, ADR-0007) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-02 | 시각 컬럼은 `timestamptz`, 애플리케이션에서 KST로 바꾼다 | 명세 §16 | 저장소 | DONE |
-| REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 분류(`disclosure_type`), V5 통계(V5_1 목록 인덱스), V6 분류 뷰, V7 요약, V8 발송. 분류를 통계보다 먼저 만들어 한 칸씩 밀었다(PLAN-48) | 명세 §16 | 수동 | TODO |
+| REQ-DB-03 | 테이블은 그 기능 단계의 마이그레이션에서 만든다: V1 골격, V2 수집, V3 가격, V4 분류(`disclosure_type`), V5 통계(V5_1 목록 인덱스, V5_2 공휴일), V6 분류 뷰, V7 요약, V8 발송. 분류를 통계보다 먼저 만들어 한 칸씩 밀었다(PLAN-48) | 명세 §16 | 수동 | TODO |
 | REQ-DB-04 | `shedlock`(name PK, lock_until, locked_at, locked_by)과 Spring Batch 6 메타 테이블은 V1에서 만든다 | 명세 §7.5, §16 | 저장소 | DONE |
 | REQ-DB-05 | `stock_master`: stock_code char(6) PK, corp_code char(8) UNIQUE, name, market(KOSPI, KOSDAQ), listed, listed_shares, 이름 앞부분 검색 인덱스. corp_code는 DART `corpCode.xml` 매핑 이슈(REQ-COL-26) 전까지 NULL이다. 목록에서 빠진 종목은 지우지 않고 listed=false (PLAN-46 D1, D2) | 명세 §16 | 저장소 | DONE |
 | REQ-DB-06 | `disclosure_type`: type_code PK, label_ko, name_regex(OTHER는 NULL), is_important, enabled | 명세 §16 | 저장소 | DONE |

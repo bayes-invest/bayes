@@ -24,12 +24,19 @@ public class PublicDataClientConfiguration {
     private static final String RESILIENCE_NAME = "public-data";
 
     @Bean
-    public PublicDataMarketDataSource publicDataMarketDataSource(
-            PublicDataProperties properties,
-            CallQuota callQuota,
-            Clock clock) {
-        return new PublicDataMarketDataSource(restClient(properties), retry(properties.retry()),
+    PublicDataCaller publicDataCaller(PublicDataProperties properties, CallQuota callQuota, Clock clock) {
+        return new PublicDataCaller(restClient(properties), retry(properties.retry()),
                 rateLimiter(properties.rateLimit()), callQuota, clock, properties);
+    }
+
+    @Bean
+    public PublicDataMarketDataSource publicDataMarketDataSource(PublicDataCaller caller) {
+        return new PublicDataMarketDataSource(caller);
+    }
+
+    @Bean
+    public PublicDataHolidaySource publicDataHolidaySource(PublicDataCaller caller) {
+        return new PublicDataHolidaySource(caller);
     }
 
     static RestClient restClient(PublicDataProperties properties) {
