@@ -5,6 +5,7 @@ import { MonthCalendar } from './month-calendar';
 import { NoticeSheet } from './notice-sheet';
 
 const TIMEOUT_MS = 10_000;
+const RETRY_MS = 30_000;
 const NO_DISCLOSURE_YET = '오늘 올라온 주요 공시가 아직 없어요';
 
 type Props = { date: string; dateText: string; initialClosures: Closures | null };
@@ -45,7 +46,7 @@ export function NoDisclosureDay({ date, dateText, initialClosures }: Props) {
             <h3 className="text-lead leading-normal font-heavy">다가오는 휴장일</h3>
             <ul
               role="list"
-              className="@container mt-2 [--day:7.25rem] [--rail:28px] narrow:[--day:6.5rem] narrow:[--rail:26px]"
+              className="@container mt-2 [--day:7.25rem] [--rail:1.75rem] narrow:[--day:6.5rem] narrow:[--rail:1.625rem]"
             >
               {upcoming.map((closure) => (
                 <UpcomingRow key={closure.date} {...closure} />
@@ -63,11 +64,11 @@ function UpcomingRow({ date, dateText, yearText, name, marketOnly }: UpcomingClo
     <li className="group/day relative grid grid-cols-[var(--day)_minmax(0,1fr)] items-baseline gap-x-(--rail) py-3 @max-[14rem]:grid-cols-1">
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-[calc(var(--day)+var(--rail)/2-5px)] w-0.5 bg-panel-pressed group-first/day:top-6 group-last/day:bottom-auto group-last/day:h-6 group-only/day:hidden @max-[14rem]:hidden"
+        className="absolute inset-y-0 left-[calc(var(--day)+var(--rail)/2-0.3125rem)] w-0.5 bg-panel-pressed group-first/day:top-6 group-last/day:bottom-auto group-last/day:h-6 group-only/day:hidden @max-[14rem]:hidden"
       />
       <span
         aria-hidden="true"
-        className="absolute top-4.5 left-[calc(var(--day)+var(--rail)/2-10px)] size-3 rounded-full border-3 border-line bg-page ring-3 ring-page @max-[14rem]:hidden"
+        className="absolute top-4.5 left-[calc(var(--day)+var(--rail)/2-0.625rem)] size-3 rounded-full border-3 border-line bg-page ring-3 ring-page @max-[14rem]:hidden"
       />
       <time dateTime={date} className="text-label font-bold text-ink-secondary tabular-nums">
         {dateText}
@@ -85,23 +86,31 @@ function UpcomingRow({ date, dateText, yearText, name, marketOnly }: UpcomingClo
   );
 }
 
-/** 서버가 받아 온 것이 그날 것이 아니면(자정이 지났거나 받지 못함) 다시 부른다. */
+/**
+ * 서버가 받아 온 것이 그날 것이 아니면(자정이 지났거나 받지 못함) 다시 부른다.
+ * 실패하면 30초 뒤 다시 부르고, 휴일 자료가 없다는 답이면 다시 부르지 않는다.
+ */
 function useClosures(date: string, initial: Closures | null) {
   const [closures, setClosures] = useState(initial);
   const loaded = closures?.date === date;
 
   useEffect(() => {
     if (loaded) return;
-    const leaving = new AbortController();
-    fetchClosures(
-      { date },
-      { signal: AbortSignal.any([leaving.signal, AbortSignal.timeout(TIMEOUT_MS)]) },
-    )
-      .then(setClosures)
-      .catch(() => {
-        // 안내 한 줄을 그대로 둔다
-      });
-    return () => leaving.abort();
+    let left = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const load = async () => {
+      try {
+        const next = await fetchClosures({ date }, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+        if (!left) setClosures(next);
+      } catch {
+        if (!left) retry = setTimeout(load, RETRY_MS);
+      }
+    };
+    load();
+    return () => {
+      left = true;
+      clearTimeout(retry);
+    };
   }, [date, loaded]);
 
   return loaded ? closures : null;

@@ -97,6 +97,23 @@ describe('REQ-WEB-38 공시가 없는 날', () => {
     expect(closureCalls()).toHaveLength(1);
   });
 
+  it('휴장일을 받지 못하면 30초 뒤 다시 불러 보인다', async () => {
+    serve(empty('2026-09-24'), () => {
+      throw new TypeError('fetch failed');
+    });
+    render(<DisclosureFeed initial={empty('2026-09-24')} />);
+    await pass(29_999);
+    expect(screen.getByText(NOT_YET)).toBeInTheDocument();
+    expect(closureCalls()).toHaveLength(1);
+
+    serve(empty('2026-09-24'));
+    await pass(1);
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent(CLOSED);
+    await pass(60_000);
+    expect(closureCalls()).toHaveLength(2);
+  });
+
   it('공시가 들어오면 목록으로 바뀐다', async () => {
     await open('2026-10-12');
     serve({

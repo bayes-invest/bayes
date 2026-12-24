@@ -97,7 +97,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DATA-13 | KIS Open API는 서비스 출처로 쓰지 않고 `research/` 교차검증(내부 연구)에만 쓴다 | ADR-0008 | 수동 | TODO |
 | REQ-DATA-14 | 가격, 지수, 시장 구분, 상장주식수의 서비스 출처는 공공데이터포털 금융위원회 주식시세정보, 지수시세정보(V3)다. 제공 시작일은 2020-01-02다. 가격 출처는 도메인 포트 `MarketDataSource` 뒤에 둔다. 응답의 `totalCount`와 받은 행 수가 다르면 실패로 본다. 구현 `PublicDataMarketDataSource`, 배치 앱이 `PublicDataClientConfiguration`을 import한다. 재적재 결과(2026-12-23, #70, 로컬 백필 DB 2020-10-01~2026-11-25): KRX 적재분과 가격 3,938,338행, 지수 3,012행이 모두 같다. 기준일 2026-11-25로 다시 만든 종목 마스터 2,772종목, 이벤트 수익률 68,728건, 유형 통계 84행도 차이가 없다 (PLAN-70) | 사용자 결정 2026-12-23 (#70) | 계약 | DONE |
 | REQ-DATA-15 | 통계를 싣는 웹 화면과 채널 설명에 "주가 데이터: 금융위원회 주식시세정보, 지수시세정보 (공공데이터포털, 공공누리 제1유형)" 출처를 표시한다. 웹에서는 "주식시세정보"(https://www.data.go.kr/data/15094808/openapi.do)와 "지수시세정보"(https://www.data.go.kr/data/15094807/openapi.do)에 각각 링크를 건다 (PLAN-70 D2) | 사용자 결정 2026-12-23 (#70) | 통합 | TODO |
-| REQ-DATA-16 | 앞으로의 공휴일은 공공데이터포털의 한국천문연구원 특일 정보(`getRestDeInfo`, 쿼리 `solYear`, `_type`)로 매일 06:00에 올해와 다음 해를 받아 저장한다(`holidayJob`). 받지 못하면 저장된 값을 두고 관리자에게 알린다. 연말 휴장일은 공휴일이 아니라 응답에 없어 그해 마지막 평일로 계산한다(PLAN-81 D3). 통계의 거래일 달력(REQ-DATA-07)에는 쓰지 않는다 | 사용자 결정 2026-12-24 (#81) | 계약 | DONE |
+| REQ-DATA-16 | 앞으로의 공휴일은 공공데이터포털의 한국천문연구원 특일 정보(`getRestDeInfo`, 쿼리 `solYear`, `_type`)로 매일 06:00에 올해와 다음 해를 받아 저장한다(`holidayJob`, 실행 등록은 REQ-OPS-12). 받지 못하면 저장된 값을 두고 관리자에게 알린다. 연말 휴장일은 공휴일이 아니라 응답에 없어 그해 마지막 평일로 계산한다(PLAN-81 D3). 통계의 거래일 달력(REQ-DATA-07)에는 쓰지 않는다. 이용허락범위 제한 없음, 무료(포털 데이터 15012690, 2026-12-24 확인)라 출처 표시 의무가 없다 | 사용자 결정 2026-12-24 (#81) | 계약 | DONE |
 
 ### ARCH 모듈 구조, 의존 방향, 패키지
 
@@ -515,7 +515,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-OPS-09 | `llm.cost.month`: 예산 80% 도달 시 알림 | 명세 §15.1 | 수동 | TODO |
 | REQ-OPS-10 | 장애 알림은 Grafana 알림 규칙 → 관리자 전용 봇. 서비스 봇과 토큰을 분리한다 | 기획 §5, 명세 §15.1 | 수동 | TODO |
 | REQ-OPS-11 | 단일 서버 Docker Compose(caddy, app-server, postgres, redis, prometheus, grafana) → REQ-OPS-21 | 명세 §15.2 | 수동 | 폐기 |
-| REQ-OPS-12 | app-batch는 호스트 cron이 `docker compose run --rm app-batch`로 실행한다 | 명세 §15.2 | 수동 | TODO |
+| REQ-OPS-12 | app-batch는 호스트 cron이 `docker compose run --rm app-batch`로 실행한다. 등록할 잡에 `holidayJob` 매일 06:00을 포함한다(빠지면 실패 알림 없이 공시가 없는 날 화면이 안내 한 줄로 남는다, PLAN-81) | 명세 §15.2 | 수동 | TODO |
 | REQ-OPS-13 | 배포는 이미지 교체(`docker compose pull && up -d app-server app-sender`) | 명세 §15.2 | 수동 | TODO |
 | REQ-OPS-14 | PostgreSQL은 매일 `pg_dump`를 암호화해 서버 밖 오브젝트 스토리지에 7일 보관한다 | 명세 §15.2 | 수동 | TODO |
 | REQ-OPS-15 | 개인정보는 chat_id뿐이고, 로그에는 chat_id 뒤 4자리만 남긴다 | 명세 §7.4, §15.2 | 단위 | TODO |
