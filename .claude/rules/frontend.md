@@ -6,7 +6,7 @@ paths:
 
 # Frontend
 
-ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문구는 compliance-reviewer가 본다.
+ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문구는 compliance-reviewer, 화면의 모양은 design-reviewer가 본다.
 
 ## 구조와 도구
 - 화면 코드와 문구 파일은 `frontend/src` 아래에 둔다. 문구 센서가 이 범위만 본다 (REQ-DIS-16)
@@ -22,6 +22,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 - 화면은 역할과 텍스트로 찾는다(`getByRole`). 스냅샷으로 문구를 고정하지 않는다
 
 ## 디자인
+- 화면의 모양을 새로 만들거나 바꾸는 일은 `design-screen`으로 시안을 확정한 뒤 시작한다. 확정 시안은 `docs/design/mockups/`에 있고, 구현이 시안과 달라지면 이유를 알린다
 - 화면을 만들거나 고치기 전에 레포 루트의 `DESIGN.md`(기준)와 `PRODUCT.md`(맥락)를 읽는다
 - 색, 글자 크기, 굵기, 모서리는 `src/app/globals.css`의 토큰만 쓴다. 임의 값(`text-[13px]`, `bg-[#…]`)을 쓰지 않는다. 기준이 맞지 않으면 `DESIGN.md`와 토큰을 함께 고친다
 
@@ -33,7 +34,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 ## 숫자
 - 보이는 숫자는 API의 표시 문자열(`…Text`)을 그대로 쓴다. 반올림, 단위 변환, 비율 계산을 하지 않는다 (REQ-WEB-34, 절대 규칙 C)
 - 원값은 차트 좌표에만 쓴다. 점 라벨, 툴팁, 표의 숫자는 `…Text`를 쓰고, 차트에 숫자 축 눈금을 두지 않는다(0 기준선만 둔다) (REQ-WEB-34)
-- 숫자에는 고정폭 숫자(`font-variant-numeric: tabular-nums`)를 써서 값이 바뀔 때 글자 폭이 달라져 화면이 밀리지 않게 한다
+- 표와 바뀌는 숫자에는 고정폭 숫자(`font-variant-numeric: tabular-nums`)를 써서 값이 바뀔 때 화면이 밀리지 않게 한다. 크게 쓰는 숫자는 `DESIGN.md`의 Typography를 따른다
 
 ## 면책
 - 면책, 고지 문장을 코드에 쓰지 않는다. API가 준 값(`meta.disclaimer` 등)만 표시한다. 문장을 복사하면 `check-compliance.sh`가 실패한다 (REQ-DIS-15)

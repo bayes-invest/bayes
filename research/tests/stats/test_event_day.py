@@ -46,14 +46,20 @@ class TestRealtime:
 
 
 class TestBackfill:
-    def test_접수일이_거래일이면_다음_거래일이다(self):
-        assert event_day(DAYS, None, MON) == TUE
+    def test_접수일이_거래일이면_그날이다(self):
+        assert event_day(DAYS, None, MON) == MON
 
     def test_접수일이_주말이면_다음_거래일이다(self):
         assert event_day(DAYS, None, SAT) == NEXT_MON
 
-    def test_접수일이_공휴일_전날이면_공휴일을_건너뛴다(self):
-        assert event_day(DAYS, None, WED_BEFORE) == THU_AFTER
+    def test_접수일이_평일_공휴일이면_다음_거래일이다(self):
+        assert event_day(DAYS, None, HOLIDAY) == THU_AFTER
 
-    def test_접수일이_달력_마지막_날이면_None이다(self):
-        assert event_day(DAYS, None, DAYS[-1]) is None
+    def test_접수일이_공휴일_전날이어도_거래일이면_그날이다(self):
+        assert event_day(DAYS, None, WED_BEFORE) == WED_BEFORE
+
+    def test_접수일이_달력_마지막_날이면_그날이다(self):
+        assert event_day(DAYS, None, DAYS[-1]) == DAYS[-1]
+
+    def test_접수일이_달력보다_뒤면_None이다(self):
+        assert event_day(DAYS, None, DAYS[-1] + dt.timedelta(days=1)) is None

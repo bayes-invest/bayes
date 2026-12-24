@@ -92,15 +92,21 @@ class EventDayTest {
     class Backfill {
 
         @Test
-        void 접수일이_거래일이면_다음_거래일이다() {
+        void 접수일이_거래일이면_그날이다() {
             // when & then
-            assertThat(EventDay.resolve(null, LocalDate.of(2025, 11, 5), days)).contains(LocalDate.of(2025, 11, 6));
+            assertThat(EventDay.resolve(null, LocalDate.of(2025, 11, 5), days)).contains(LocalDate.of(2025, 11, 5));
         }
 
         @Test
-        void 접수일_다음날이_휴장이면_그다음_거래일이다() {
+        void 접수일_다음날이_휴장이어도_접수일이_거래일이면_그날이다() {
             // when & then
-            assertThat(EventDay.resolve(null, LocalDate.of(2025, 11, 11), days)).contains(LocalDate.of(2025, 11, 13));
+            assertThat(EventDay.resolve(null, LocalDate.of(2025, 11, 11), days)).contains(LocalDate.of(2025, 11, 11));
+        }
+
+        @Test
+        void 접수일이_평일_휴장일이면_다음_거래일이다() {
+            // when & then
+            assertThat(EventDay.resolve(null, HOLIDAY, days)).contains(LocalDate.of(2025, 11, 13));
         }
 
         @Test
@@ -110,9 +116,15 @@ class EventDayTest {
         }
 
         @Test
-        void 접수일이_달력의_마지막_거래일이면_아직_D0를_정하지_않는다() {
+        void 접수일이_달력의_마지막_거래일이면_그날이다() {
             // when & then
-            assertThat(EventDay.resolve(null, LocalDate.of(2025, 11, 14), days)).isEmpty();
+            assertThat(EventDay.resolve(null, LocalDate.of(2025, 11, 14), days)).contains(LocalDate.of(2025, 11, 14));
+        }
+
+        @Test
+        void 접수일이_달력에_아직_없는_날이면_D0를_정하지_않는다() {
+            // when & then
+            assertThat(EventDay.resolve(null, LocalDate.of(2025, 11, 17), days)).isEmpty();
         }
     }
 }

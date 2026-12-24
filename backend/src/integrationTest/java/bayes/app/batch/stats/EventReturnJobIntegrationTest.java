@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
-// 2024-01-01 ~ 2025-12-31 평일 달력과 가상 지수. 공시는 모두 백필이고 접수일이 D-1이라 D0는 다음 거래일이다.
+// 2024-01-01 ~ 2025-12-31 평일 달력과 가상 지수. 공시는 모두 백필이고 접수일이 거래일이라 D0는 접수일이다.
 // 대상 6건을 청크 크기 2로 세 번에 나눠 계산한다
 @BayesIntegrationTest
 @ContextConfiguration(classes = BatchApplication.class)
@@ -81,18 +81,19 @@ class EventReturnJobIntegrationTest {
         StatsRows.시세(jdbc, "000020", EventSeriesFixture.around(days, D0_INDEX).stockBars());
         StatsRows.시세(jdbc, "000030", EventSeriesFixture.around(days, D0_INDEX).stockBars());
 
+        // 접수일이 거래일인 백필 공시라 D0는 접수일이다 (REQ-STAT-03)
         // 000010: 정상 사건, 같은 사건의 정정, 기타 공시
-        StatsRows.공시(jdbc, "20250221000001", "000010", "RIGHTS_ISSUE", day(-1), false, null);
-        StatsRows.공시(jdbc, "20250225000001", "000010", "RIGHTS_ISSUE", day(1), true, null);
-        StatsRows.공시(jdbc, "20250226000001", "000010", "OTHER", day(2), false, null);
+        StatsRows.공시(jdbc, "20250221000001", "000010", "RIGHTS_ISSUE", day(0), false, null);
+        StatsRows.공시(jdbc, "20250225000001", "000010", "RIGHTS_ISSUE", day(2), true, null);
+        StatsRows.공시(jdbc, "20250226000001", "000010", "OTHER", day(3), false, null);
         // 000020: D0와 D+3의 중요 공시가 서로를 오염시킨다
-        StatsRows.공시(jdbc, "20250221000002", "000020", "CB_ISSUE", day(-1), false, null);
-        StatsRows.공시(jdbc, "20250226000002", "000020", "BUYBACK", day(2), false, null);
+        StatsRows.공시(jdbc, "20250221000002", "000020", "CB_ISSUE", day(0), false, null);
+        StatsRows.공시(jdbc, "20250226000002", "000020", "BUYBACK", day(3), false, null);
         // 000030: 같은 날 대량보유 둘. 뒤의 것이 중복
-        StatsRows.공시(jdbc, "20250221000003", "000030", "MAJOR_STAKE", day(-1), false, null);
-        StatsRows.공시(jdbc, "20250221000004", "000030", "MAJOR_STAKE", day(-1), false, null);
+        StatsRows.공시(jdbc, "20250221000003", "000030", "MAJOR_STAKE", day(0), false, null);
+        StatsRows.공시(jdbc, "20250221000004", "000030", "MAJOR_STAKE", day(0), false, null);
         // 000040: 시세 없음
-        StatsRows.공시(jdbc, "20250221000005", "000040", "SUPPLY_CONTRACT", day(-1), false, null);
+        StatsRows.공시(jdbc, "20250221000005", "000040", "SUPPLY_CONTRACT", day(0), false, null);
     }
 
     @AfterEach
@@ -213,6 +214,26 @@ class EventReturnJobIntegrationTest {
 
             // then
             assertSoftly(s -> s.assertThat(jdbc.queryForList(SELECT_RESULTS)).isEqualTo(first));
+        }
+
+        @Test
+        @Tag("REQ-STAT-03")
+        void 옛_규칙으로_정한_D0가_남아_있어도_recompute면_새_규칙으로_바뀐다() throws Exception {
+            // given
+            실행한다(days.getLast(), false);
+            List<Map<String, Object>> expected = jdbc.queryForList(SELECT_RESULTS);
+            jdbc.update("UPDATE disclosure SET d0 = ? WHERE rcept_no = '20250221000001'", day(1));
+            jdbc.update("UPDATE event_return SET d0 = ?, car_0_0 = 0 WHERE rcept_no = '20250221000001'", day(1));
+
+            // when
+            실행한다(days.getLast(), true);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(jdbc.queryForObject("SELECT d0 FROM disclosure WHERE rcept_no = '20250221000001'",
+                        LocalDate.class)).isEqualTo(day(0));
+                s.assertThat(jdbc.queryForList(SELECT_RESULTS)).isEqualTo(expected);
+            });
         }
     }
 
