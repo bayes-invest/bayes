@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20210125",
+            "srtnCd": "003490",
+            "isinCd": "KR7003490000",
+            "itmsNm": "대한항공",
+            "mrktCtg": "KOSPI",
+            "clpr": "35350",
+            "vs": "3400",
+            "fltRt": "10.64",
+            "mkp": "32400",
+            "hipr": "36450",
+            "lopr": "31900",
+            "trqu": "10875220",
+            "trPrc": "370029360500",
+            "lstgStCnt": "168523040",
+            "mrktTotAmt": "5957289464000"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 ---
-description: 외부 연동 client 모듈(DART, KRX, 텔레그램, LLM) 작성 규칙
+description: 외부 연동 client 모듈(DART, 공공데이터포털, 텔레그램, LLM) 작성 규칙
 paths:
-  - "src/main/java/bayes/client/**"
+  - "backend/src/main/java/bayes/client/**"
 ---
 
 # Client
@@ -26,10 +26,10 @@ paths:
 
 ## 인증 값 마스킹
 
-로깅 인터셉터 하나에서 요청과 응답 로그의 인증 값을 가린다: DART `crtfc_key`, KRX `AUTH_KEY`, 텔레그램 봇 토큰.
+로깅 인터셉터 하나에서 요청과 응답 로그의 인증 값을 가린다: DART `crtfc_key`, 공공데이터포털 `serviceKey`, 텔레그램 봇 토큰.
 
-- 텔레그램 봇 토큰은 **URL 경로**(`/bot{토큰}/sendMessage`), DART 인증키는 **쿼리 파라미터**에 들어간다. 헤더 마스킹만으로는 가려지지 않는다
-- KRX 인증키는 헤더 `AUTH_KEY`로 보낸다. KRX는 쿼리 `AUTH_KEY`도 인식하므로 쿼리도 가린다 (#41)
+- 텔레그램 봇 토큰은 **URL 경로**(`/bot{토큰}/sendMessage`), DART와 공공데이터포털 인증키는 **쿼리 파라미터**에 들어간다. 헤더 마스킹만으로는 가려지지 않는다
+- KRX는 더 부르지 않지만(ADR-0010) `AUTH_KEY` 헤더와 쿼리는 계속 가린다
 - KIS 키는 서비스에서 쓰지 않는다. `research/`에서만 쓴다 (ADR-0008)
 - 이 인터셉터에는 단위 테스트를 반드시 둔다
 

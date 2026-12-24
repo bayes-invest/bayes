@@ -24,7 +24,7 @@
 
 | REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
 |---|---|---|---|---|
-| REQ-… | 단위 | 먼저 | `src/test/java/…/{Class}Test.java` | {경계 양쪽 포함} |
-| REQ-… | 통합 | 나중 | `src/integrationTest/java/…/{Scenario}IntegrationTest.java` | {시나리오} |
+| REQ-… | 단위 | 먼저 | `backend/src/test/java/…/{Class}Test.java` | {경계 양쪽 포함} |
+| REQ-… | 통합 | 나중 | `backend/src/integrationTest/java/…/{Scenario}IntegrationTest.java` | {시나리오} |
 
 ## Deviation Log

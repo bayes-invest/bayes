@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20210813",
+            "srtnCd": "058970",
+            "isinCd": "KR7058970005",
+            "itmsNm": "엠로",
+            "mrktCtg": "KOSDAQ",
+            "clpr": "21050",
+            "vs": "-2850",
+            "fltRt": "-11.92",
+            "mkp": "23900",
+            "hipr": "27450",
+            "lopr": "21050",
+            "trqu": "4382615",
+            "trPrc": "102388842938",
+            "lstgStCnt": "4868100",
+            "mrktTotAmt": "102473505000"
+          }
+        ]
+      }
+    }
+  }
+}

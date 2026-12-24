@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250909",
+            "srtnCd": "024810",
+            "isinCd": "KR7024810004",
+            "itmsNm": "이화전기",
+            "mrktCtg": "KOSDAQ",
+            "clpr": "318",
+            "vs": "87",
+            "fltRt": "37.66",
+            "mkp": "240",
+            "hipr": "318",
+            "lopr": "205",
+            "trqu": "38904512",
+            "trPrc": "10513944368",
+            "lstgStCnt": "187302450",
+            "mrktTotAmt": "59562179100"
+          }
+        ]
+      }
+    }
+  }
+}

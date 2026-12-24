@@ -2,13 +2,14 @@
 
 인증키는 환경변수 KRX_API_KEY에서만 읽는다. 키 값은 출력하거나 파일에 쓰지 않는다.
 원본 응답은 --cache 디렉터리(기본: 환경변수 KRX_CACHE_DIR)에 날짜별로 저장하고, 커밋하지 않는다.
-커밋하는 녹화 응답은 record 명령으로 종목을 골라 src/test/resources/krx/에 쓴다.
+record 명령의 출력은 gitignore한 research/krx/recordings/에 둔다. 실제 응답은 커밋하지 않고,
+테스트 응답은 형식과 사례 관계만 따라 숫자를 지어낸 합성 응답으로 만든다 (REQ-DATA-09, #58).
 
 사용 예:
   python -I research/krx/krx_probe.py get sto/stk_bydd_trd 20250102
   python -I research/krx/krx_probe.py scan sto/ksq_bydd_trd 20210101 20211231
   python -I research/krx/krx_probe.py adjust sto/stk_bydd_trd 20210101 20211231
-  python -I research/krx/krx_probe.py record sto/stk_bydd_trd 20210415 035720,005930 out.json
+  python -I research/krx/krx_probe.py record sto/stk_bydd_trd 20210415 035720,005930 research/krx/recordings/out.json
   python -I research/krx/krx_probe.py history 202101 202611
   python -I research/krx/krx_probe.py presence sto/ksq_bydd_trd 20210301 20210331 035720
   python -I research/krx/krx_probe.py watch sto/stk_bydd_trd 20261124 10:00 10

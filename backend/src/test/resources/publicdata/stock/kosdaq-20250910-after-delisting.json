@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250910",
+            "srtnCd": "060310",
+            "isinCd": "KR7060310000",
+            "itmsNm": "3S",
+            "mrktCtg": "KOSDAQ",
+            "clpr": "1958",
+            "vs": "-12",
+            "fltRt": "-.61",
+            "mkp": "1972",
+            "hipr": "1980",
+            "lopr": "1950",
+            "trqu": "143207",
+            "trPrc": "281401755",
+            "lstgStCnt": "61284700",
+            "mrktTotAmt": "119995442600"
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250910",
+            "idxNm": "코스닥",
+            "idxCsf": "KOSDAQ시리즈",
+            "epyItmsCnt": "1000",
+            "clpr": "790.27",
+            "vs": "8.92",
+            "fltRt": "1.14",
+            "mkp": "783.4",
+            "hipr": "791.08",
+            "lopr": "782.95",
+            "trqu": "840117204",
+            "trPrc": "7190226415803",
+            "lstgMrktTotAmt": "410846203117559",
+            "lsYrEdVsFltRg": "0",
+            "lsYrEdVsFltRt": "0",
+            "yrWRcrdHgst": "790.27",
+            "yrWRcrdHgstDt": "20250910",
+            "yrWRcrdLwst": "790.27",
+            "yrWRcrdLwstDt": "20250910",
+            "basPntm": "19960701",
+            "basIdx": "1000"
+          }
+        ]
+      }
+    }
+  }
+}

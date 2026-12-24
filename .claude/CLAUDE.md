@@ -11,15 +11,21 @@ DART 공시가 올라오면 요약과 "과거 같은 유형 공시 이후 주가
 - PostgreSQL + Flyway / Redis / Kafka(KRaft) + Avro + Schema Registry
 - JPA + QueryDSL + JDBC(대량, 집계) / Spring Batch / Spring AI / Resilience4j / RestClient
 - 테스트: JUnit 5, AssertJ, Testcontainers, WireMock, ArchUnit / 통계 교차검증: `research/` (Python)
+- 프론트엔드: Next.js(App Router, TypeScript), `frontend/`, Vercel 배포 (ADR-0009). Spring은 JSON API만 제공한다
 
 ## 빌드 & 실행
 
 ```bash
-./gradlew test                                # 단위, 계약, 아키텍처 테스트 (도커 불필요)
-./gradlew build                               # 전체 빌드. 통합 테스트 포함 (도커 필요)
+cd backend && ./gradlew test                  # 단위, 계약, 아키텍처 테스트 (도커 불필요)
+cd backend && ./gradlew build                 # 전체 빌드. 통합 테스트 포함 (도커 필요)
+cd frontend && npm test                       # 프론트 단위 테스트 (처음에는 npm ci)
+cd frontend && npm run lint && npm run typecheck
 bash .claude/scripts/check-compliance.sh      # 금지어, 면책 문구 복사 검사
+bash .claude/scripts/check-design.sh          # DESIGN.md 토큰 참조, 대비 검사
 bash .claude/hooks/test-hooks.sh              # 훅 자가 테스트
 ```
+
+백엔드는 `backend/`의 단일 Gradle 프로젝트다. 추적표, 규칙 본문, 계획서에 적힌 `src/…` 경로는 `backend/` 기준이다.
 
 ## 상호작용 규칙
 
@@ -48,10 +54,11 @@ bash .claude/hooks/test-hooks.sh              # 훅 자가 테스트
 | S | docs, chore, cicd, 작은 fix. REQ 변화 없음 | `open-issue` → 직접 수정 → `commit-push` → `open-pr` |
 | M/L | 그 밖 전부 | `open-issue` → `write-plan` → `write-test`(먼저) → `implement` → `write-test`(나중) → `commit-push` → `open-pr` |
 
-- 사용자 확인은 두 곳에서만 받는다: 계획서의 "결정 필요", 먼저 쓴 테스트. 확인받은 먼저 테스트는 구현 중 고치지 않는다.
+- 화면의 모양이 새로 생기거나 바뀌면 크기와 상관없이 `open-issue` 다음에 `design-screen`으로 시안을 확정한다. 그 전에는 화면 코드를 고치지 않는다.
+- 사용자 확인은 세 곳에서만 받는다: 화면 시안(모양이 바뀔 때만), 계획서의 "결정 필요", 먼저 쓴 테스트. 확인받은 먼저 테스트는 구현 중 고치지 않는다.
   커밋, 푸시, PR 생성은 확인을 기다리지 않고 결과를 보고한다. 머지는 사용자가 한다.
 - 이슈, 계획서, 테스트 태그(`@Tag("REQ-CLS-05")`), PR이 같은 REQ ID로 이어진다.
-- 리뷰어: 메인 코드(`src/main`), 추적표, 열린 질문이 바뀌면 logic. 사용자 노출 문구 → compliance, 외부 입력, 시크릿, client → security. 해당이 없으면 리뷰 없이 PR을 연다.
+- 리뷰어: 메인 코드(`backend/src/main`), 추적표, 열린 질문이 바뀌면 logic. 프론트 코드(`frontend/`) → frontend, 그중 화면의 모양이 바뀌면 design도. 사용자 노출 문구(프론트 화면 문구 포함) → compliance, 외부 입력, 시크릿, client → security. 해당이 없으면 리뷰 없이 PR을 연다.
 - 보조 스킬: `run-test`(실행과 분석)
 
 ## 참조 지도

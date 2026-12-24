@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250910",
+            "srtnCd": "005930",
+            "isinCd": "KR7005930003",
+            "itmsNm": "삼성전자",
+            "mrktCtg": "KOSPI",
+            "clpr": "67500",
+            "vs": "700",
+            "fltRt": "1.05",
+            "mkp": "66900",
+            "hipr": "67700",
+            "lopr": "66700",
+            "trqu": "18640233",
+            "trPrc": "1252623657600",
+            "lstgStCnt": "5790113800",
+            "mrktTotAmt": "390832681500000"
+          }
+        ]
+      }
+    }
+  }
+}

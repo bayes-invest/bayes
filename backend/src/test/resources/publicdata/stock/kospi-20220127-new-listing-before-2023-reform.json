@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20220127",
+            "srtnCd": "373220",
+            "isinCd": "KR7373220003",
+            "itmsNm": "LG에너지솔루션",
+            "mrktCtg": "KOSPI",
+            "clpr": "351500",
+            "vs": "-60500",
+            "fltRt": "-14.68",
+            "mkp": "412000",
+            "hipr": "413000",
+            "lopr": "330000",
+            "trqu": "13052880",
+            "trPrc": "4916040930000",
+            "lstgStCnt": "198400000",
+            "mrktTotAmt": "69737600000000"
+          }
+        ]
+      }
+    }
+  }
+}

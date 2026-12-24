@@ -1,0 +1,40 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20250102",
+            "idxNm": "코스피",
+            "idxCsf": "KOSPI시리즈",
+            "epyItmsCnt": "1000",
+            "clpr": "2512.37",
+            "vs": "6.18",
+            "fltRt": ".25",
+            "mkp": "2503.4",
+            "hipr": "2518.92",
+            "lopr": "2497.15",
+            "trqu": "318104775",
+            "trPrc": "7202906481330",
+            "lstgMrktTotAmt": "2080552117340226",
+            "lsYrEdVsFltRg": "0",
+            "lsYrEdVsFltRt": "0",
+            "yrWRcrdHgst": "2512.37",
+            "yrWRcrdHgstDt": "20250102",
+            "yrWRcrdLwst": "2512.37",
+            "yrWRcrdLwstDt": "20250102",
+            "basPntm": "19800104",
+            "basIdx": "100"
+          }
+        ]
+      }
+    }
+  }
+}

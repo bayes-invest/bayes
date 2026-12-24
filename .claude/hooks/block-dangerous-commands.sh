@@ -31,7 +31,7 @@ STRIPPED=$(sed 's/\.env\.example//g' <<<"$NORM")
 grep -qE '(cat|less|more|head|tail|bat|grep|rg|source|cp|mv|scp|base64|xxd|od|sed|awk|jq|cut|diff|sort|nl|type|strings|python[0-9]*|node)[[:space:]].*\.env([[:space:]]|$|\.|"|'"'"')' <<<"$STRIPPED" \
   && deny ".env 파일을 읽거나 옮기는 명령입니다. $SECRET"
 has '(^|[;&|] *)(printenv|env|set|export -p) *($|[;&|])' && deny "환경변수 전체 출력입니다. $SECRET"
-grep -qE '(echo|printf)[[:space:]].*\$\{?(DART|KIS|TELEGRAM|ADMIN_BOT|LLM|ANTHROPIC|OPENAI|DB)_' <<<"$CMD" && deny "시크릿 환경변수 출력입니다. $SECRET"
+grep -qE '(echo|printf)[[:space:]].*\$\{?(DART|KIS|TELEGRAM|ADMIN_BOT|LLM|ANTHROPIC|OPENAI|DB|DATA_GO_KR|KRX)_' <<<"$CMD" && deny "시크릿 환경변수 출력입니다. $SECRET"
 has 'docker( |-)compose .*config( |$)|docker inspect' && deny "compose config, docker inspect는 주입된 시크릿을 출력합니다. $SECRET"
 
 # ── ASK ──

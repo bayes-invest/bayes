@@ -10,5 +10,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: 문구 검사 (금지어, 면책 문구 복사)
         run: bash .claude/scripts/check-compliance.sh
+      - name: 디자인 기준 검사 (DESIGN.md 토큰 참조, 대비)
+        run: bash .claude/scripts/check-design.sh
       - name: 훅 자가 테스트
         run: bash .claude/hooks/test-hooks.sh

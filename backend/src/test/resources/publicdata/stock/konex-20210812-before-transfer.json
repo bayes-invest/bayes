@@ -1,0 +1,34 @@
+{
+  "response": {
+    "header": {
+      "resultCode": "00",
+      "resultMsg": "NORMAL SERVICE."
+    },
+    "body": {
+      "numOfRows": 5000,
+      "pageNo": 1,
+      "totalCount": 1,
+      "items": {
+        "item": [
+          {
+            "basDt": "20210812",
+            "srtnCd": "058970",
+            "isinCd": "KR7058970005",
+            "itmsNm": "엠로",
+            "mrktCtg": "KONEX",
+            "clpr": "18450",
+            "vs": "250",
+            "fltRt": "1.37",
+            "mkp": "18200",
+            "hipr": "18600",
+            "lopr": "18100",
+            "trqu": "31207",
+            "trPrc": "572258363",
+            "lstgStCnt": "4812300",
+            "mrktTotAmt": "88786935000"
+          }
+        ]
+      }
+    }
+  }
+}
