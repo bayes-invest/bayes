@@ -67,3 +67,8 @@ def filing_day_d0(days: List[dt.date], rcept_dt: dt.date) -> Optional[dt.date]:
     if is_trading_day(days, rcept_dt):
         return rcept_dt
     return next_trading_day(days, rcept_dt)
+
+
+def next_day_d0(days: List[dt.date], rcept_dt: dt.date) -> Optional[dt.date]:
+    """창 후보 (a), (c): 접수일 다음 거래일(#57 전의 REQ-STAT-03). 달력이 그 날까지 없으면 None."""
+    return next_trading_day(days, rcept_dt)
