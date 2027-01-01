@@ -172,6 +172,22 @@ class JdbcEventReturnRepositoryIntegrationTest {
         }
 
         @Test
+        @Tag("REQ-STAT-41")
+        void complete여도_CAR만_있고_주가_변화가_비어_있으면_다시_고른다() {
+            // given: 주가 변화를 모르는 옛 버전이 저장한 행
+            repository.upsertAll(Map.of("20250102000001", 결과(LocalDate.of(2025, 1, 3), true), "20250102000004",
+                    결과(LocalDate.of(2025, 1, 3), true)));
+            jdbc.update("UPDATE event_return SET ret_0_0 = NULL, ret_0_1 = NULL WHERE rcept_no = '20250102000001'");
+
+            // when
+            List<EventTarget> targets = repository.findTargetsAfter(null, null, BASE_DATE, false, 10);
+
+            // then
+            assertThat(targets).extracting(EventTarget::rceptNo)
+                    .containsExactly("20250102000001", "20250102000002", "20250102000003");
+        }
+
+        @Test
         void recompute면_complete인_결과도_다시_고른다() {
             // given
             repository.upsertAll(Map.of("20250102000001", 결과(LocalDate.of(2025, 1, 3), true)));

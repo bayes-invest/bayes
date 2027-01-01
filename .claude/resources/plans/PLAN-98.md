@@ -52,3 +52,8 @@
 - `JdbcTypeStatRepositoryIntegrationTest.java`: 구간 경계, 변동 0, 윈저라이즈 시나리오를 `TypeStatJobIntegrationTest` 대신 여기에 썼다 - 이유: 집계 SQL을 잡 없이 바로 검증하고, 값 준비 도우미가 이미 있다. 29건과 30건은 이미 있는 테스트가 본다
 - `CachedTypeStatQuery.java`: 키 앞부분을 `stat:v2:`로 바꿨다 - 이유: 옛 키는 무효화 대상에서 빠지지만 읽지 않고 24시간 뒤 사라진다
 - 통합 테스트의 재실행 비교: 행을 JSON 글자로 바꿔 비교한다 - 이유: 배열 컬럼은 드라이버 객체끼리 값이 같아도 같지 않다
+- `StatsSql.java`(`SELECT_TARGETS_AFTER`): 완료된 행이라도 CAR만 있고 주가 변화가 비어 있으면 다시 계산한다 - 이유: V5_3 적용 뒤 옛 배치가 돌면 주가 변화가 빈 완료 행이 남는다(logic-reviewer 지적, 사용자 승인 2027-01-01)
+
+## 배포 안내
+- V5_3을 적용하면 `type_stat`이 비고, `eventReturnJob` 다음 `typeStatJob`이 돌아야 다시 채워진다. `typeStatJob`만 먼저 돌리면 0행으로 끝난다
+- V5_3 적용 전에 실패한 통계 잡은 이어 돌리지 않고, 새 run 값으로 `eventReturnJob`, `typeStatJob`을 처음부터 돌린다. 이어 돌리면 통계가 비거나 일부 종목만으로 집계된다

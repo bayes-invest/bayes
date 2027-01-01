@@ -23,7 +23,8 @@ public final class StatsSql {
             LEFT JOIN event_return e ON e.rcept_no = d.rcept_no
             WHERE d.stock_code IS NOT NULL AND d.d0 IS NOT NULL AND d.d0 <= :baseDate AND NOT d.is_correction
                 AND d.type_code IN (:types)
-                AND (:recompute OR e.rcept_no IS NULL OR NOT e.complete OR e.d0 <> d.d0)
+                AND (:recompute OR e.rcept_no IS NULL OR NOT e.complete OR e.d0 <> d.d0
+                    OR (e.car_0_0 IS NOT NULL AND e.ret_0_0 IS NULL))
                 AND (d.stock_code, d.rcept_no) > (:afterStockCode, :afterRceptNo)
             ORDER BY d.stock_code, d.rcept_no
             LIMIT :limit
