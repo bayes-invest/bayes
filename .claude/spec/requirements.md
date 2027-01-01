@@ -231,22 +231,22 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 |---|---|---|---|---|
 | REQ-CLS-01 | 1차 유형은 `report_nm` 정규식으로 정하고, 정규식과 `is_important`의 유일한 출처는 `disclosure_type` 테이블이다. 정규식은 공백을 지운 제목에 `find`로 맞추고, 둘 이상 맞거나 아무것도 안 맞으면 OTHER | 명세 §10.1 | 저장소 | DONE |
 | REQ-CLS-02 | MVP 유형은 7종이다: RIGHTS_ISSUE, CB_ISSUE, BUYBACK, STOCK_CANCEL, BONUS_ISSUE, SUPPLY_CONTRACT, MAJOR_STAKE | 명세 §11, 충돌 결정 | 골든 | TODO |
-| REQ-CLS-03 | RIGHTS_ISSUE: `report_nm`에 "유상증자결정"(자회사, 종속회사의 주요경영사항과 유무상증자결정은 OTHER, PLAN-48 D3, D4), 상세는 주요사항보고서 API(유상증자 결정) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-04 | CB_ISSUE: "전환사채권발행결정", 상세는 주요사항보고서 API(전환사채권 발행결정) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-05 | BUYBACK: "자기주식취득결정" 또는 "자기주식취득신탁계약체결결정", 상세는 주요사항보고서 API | 명세 §11 | 골든 | TODO |
-| REQ-CLS-06 | STOCK_CANCEL: "주식소각결정"(자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 원문 파싱 (PRE-04) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-07 | BONUS_ISSUE: "무상증자결정"(유무상증자결정은 OTHER, PLAN-48 D4), 상세는 주요사항보고서 API(무상증자 결정) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-08 | SUPPLY_CONTRACT: "단일판매ㆍ공급계약체결"(해지 제외, 자율공시 포함, 자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 원문 파싱 (PRE-04) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-09 | MAJOR_STAKE: "주식등의대량보유상황보고서"(일반, 약식 모두. 중요 공시가 아니다, PLAN-48 D1), 상세는 지분공시 API(대량보유 상황보고) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-03 | RIGHTS_ISSUE: `report_nm`에 "유상증자결정"(자회사, 종속회사의 주요경영사항과 유무상증자결정은 OTHER, PLAN-48 D3, D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-04 | CB_ISSUE: "전환사채권발행결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-05 | BUYBACK: "자기주식취득결정" 또는 "자기주식취득신탁계약체결결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-06 | STOCK_CANCEL: "주식소각결정"(자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-07 | BONUS_ISSUE: "무상증자결정"(유무상증자결정은 OTHER, PLAN-48 D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-08 | SUPPLY_CONTRACT: "단일판매ㆍ공급계약체결"(해지 제외, 자율공시 포함, 자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-09 | MAJOR_STAKE: "주식등의대량보유상황보고서"(일반, 약식 모두. 중요 공시가 아니다, PLAN-48 D1), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
 | REQ-CLS-10 | `disclosure_type`에 OTHER 행을 둔다 | 명세 §11 | 저장소 | DONE |
 | REQ-CLS-11 | 잠정실적 공시는 2단계로 미룬다 | 명세 §11, 충돌 결정 | 수동 | TODO |
 | REQ-CLS-12 | 유상증자: 증자방식에 "제3자배정"만 있으면 THIRD_PARTY | 명세 §11 | 단위 | TODO |
 | REQ-CLS-13 | 유상증자: "일반공모"만 있으면 PUBLIC | 명세 §11 | 단위 | TODO |
 | REQ-CLS-14 | 유상증자: "주주배정"이 있으면(후 실권주 일반공모 포함) SHAREHOLDER | 명세 §11 | 단위 | TODO |
-| REQ-CLS-15 | 유상증자: 두 방식 이상 혼합이거나 빈 값이면 MIXED, 통계 미표시 | 명세 §11 | 단위 | TODO |
+| REQ-CLS-15 | 유상증자: 두 방식 이상 혼합이거나 빈 값이거나 "주주우선공모"이면(PLAN-84 D4) MIXED, 통계 미표시 | 명세 §11 | 단위 | TODO |
 | REQ-CLS-16 | CB_ISSUE 세부 유형은 PRIVATE, PUBLIC | 명세 §11 | 골든 | TODO |
 | REQ-CLS-17 | BUYBACK 세부 유형은 DIRECT, TRUST | 명세 §11 | 골든 | TODO |
-| REQ-CLS-18 | MAJOR_STAKE 세부 유형은 INCREASE, DECREASE, NEW | 명세 §11 | 골든 | TODO |
+| REQ-CLS-18 | MAJOR_STAKE 세부 유형은 INCREASE, DECREASE, NEW, UNCHANGED(보유비율이 직전 보고와 같음, PLAN-84 D5) | 명세 §11 | 골든 | TODO |
 | REQ-CLS-19 | RIGHTS_ISSUE 핵심 숫자: 조달금액, 시총 대비 비율, 자금 목적 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-20 | CB_ISSUE 핵심 숫자: 권면총액, 시총 대비 비율, 전환가액 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-21 | BUYBACK 핵심 숫자: 취득 예정 금액, 시총 대비 비율 | 명세 §11 | 골든 | TODO |
@@ -256,17 +256,17 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-CLS-25 | MAJOR_STAKE 핵심 숫자: 보유비율, 증감 비율 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-26 | 시총 대비 비율 = 금액 / (직전 거래일 종가 × 현재 상장주식수) | 명세 §11 | 단위 | TODO |
 | REQ-CLS-27 | 직전 거래일 종가가 없으면(신규 상장 등) 비율 없이 금액만 둔다 | 명세 §11 | 단위 | TODO |
-| REQ-CLS-28 | 원문 파싱은 `document.xml` ZIP의 표에서 라벨 텍스트로 오른쪽 셀 값을 찾는다 (PRE-04) | 명세 §11 | 단위 | TODO |
+| REQ-CLS-28 | 원문 파싱은 `document.xml` ZIP의 표에서 값을 찾는다. 주요사항보고서와 지분공시(XML)는 칸의 `ACODE`, `AUNIT` 코드로, 거래소 공시(HTML)는 라벨 텍스트의 오른쪽 셀로 찾는다 (PRE-04, PLAN-84 D3) | 명세 §11 | 단위 | TODO |
 | REQ-CLS-29 | 원문 숫자는 쉼표와 단위(원, %)를 지워 `BigDecimal`로 바꾼다 | 명세 §11 | 단위 | TODO |
 | REQ-CLS-30 | 파싱 실패, 필수 숫자 누락, MIXED는 `confidence = UNCERTAIN` | 명세 §11 | 단위 | TODO |
 | REQ-CLS-31 | UNCERTAIN 공시의 발송 메시지는 통계 블록을 생략하고 요약만 담는다 | 명세 §11 | 단위 | TODO |
 | REQ-CLS-32 | 파싱 실패는 UNCERTAIN으로 흡수해 이벤트 체인을 끊지 않는다 | 명세 §11 | 통합 | TODO |
-| REQ-CLS-33 | 상세 API 호출 실패는 예외로 올려 COLLECTED에 남기고 복구 경로를 탄다. #48은 상세 호출 없이 1차 유형만으로 CLASSIFIED로 넘기므로, 상세 파서 이슈에서 전이를 상세 호출 뒤로 옮긴다 | 명세 §11 | 통합 | TODO |
+| REQ-CLS-33 | 원문 API 호출 실패는 예외로 올려 COLLECTED에 남기고 복구 경로를 탄다. #48은 상세 호출 없이 1차 유형만으로 CLASSIFIED로 넘기므로, 상세 파서 이슈에서 전이를 상세 호출 뒤로 옮긴다 | 명세 §11 | 통합 | TODO |
 | REQ-CLS-34 | UNCERTAIN 건은 `classify_review` 뷰로 모은다 | 명세 §11 | 저장소 | TODO |
 | REQ-CLS-35 | 정정 공시는 분류하되 `DisclosureClassifiedEvent.notifiable = false` (`notify`는 `Object.notify()`와 겹쳐 이름을 바꿨다, PLAN-48) | 명세 §11 | 단위 | DONE |
 | REQ-CLS-36 | 유형별 실제 공시 20건씩(총 140건) 골든셋에서 분류 정확도 95% 이상 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-37 | 분류 일정이 늦어지면 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE를 먼저 빼고 4종(유상증자, CB, 자사주, 공급계약)을 유지한다. 2026-11-14 적용: 4단계 상세 파서는 이 4종부터 구현한다. 구현 순서일 뿐이고 REQ-CLS-02의 7종, REQ-CLS-36과 REQ-SUM-15의 140건, 게이트 1 기준(1차 분류 7종 대상)은 그대로다 | 기획 §7, 명세 §2 | 수동 | TODO |
-| REQ-CLS-38 | 상세 API 엔드포인트와 필드명은 공식 문서 기반 매핑표(PRE-05)에 있는 것만 쓴다 | 명세 §11 | 계약 | TODO |
+| REQ-CLS-38 | 원문 API 엔드포인트는 공식 문서의 것만, 원문의 코드와 라벨은 실제 응답으로 확인한 매핑표(PRE-05, `research/dart/RESULT.md`)에 있는 것만 쓴다. 코드는 공식 설명이 없어 전용 API 값과 대조해 확인했다 (PLAN-84 D3) | 명세 §11 | 계약 | TODO |
 
 ### STAT 통계
 
@@ -564,11 +564,11 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
-| REQ-PRE-01 | OpenDART 일일 호출 한도와 백필, 폴링, 상세 조회 호출 수 추정, `pblntf_ty`로 백필 범위 축소 가능 여부 (1단계 전). 결과(2026-11-14, #32): 한도는 하루 약 20,000건(개발가이드 020 설명, 키마다 다를 수 있음). 평일 하루 목록 18페이지(2026-11-13, 1,725건). 실시간 수집 약 1,700~2,500회/일(평일 회차 846회 × 2~3호출), 안전망(REQ-COL-32, 78회 × 약 18페이지) 포함 약 3,100~3,900회/일. 백필 전체 약 22,500회로 하루 한도 초과, `pblntf_ty` B, D, I로 좁히면 하루 5페이지로 약 6,250회. 대상 7개 유형은 B(유상증자, CB, 자사주, 무상증자), D(대량보유), I(주식소각, 공급계약)에 있고 표본 11건이 모두 B, D, I 안에 있었다. 상세 조회 호출 수는 4단계 계획에서 정한다 | 기획 §10, 명세 §18 | 수동 | DONE |
+| REQ-PRE-01 | OpenDART 일일 호출 한도와 백필, 폴링, 상세 조회 호출 수 추정, `pblntf_ty`로 백필 범위 축소 가능 여부 (1단계 전). 결과(2026-11-14, #32): 한도는 하루 약 20,000건(개발가이드 020 설명, 키마다 다를 수 있음). 평일 하루 목록 18페이지(2026-11-13, 1,725건). 실시간 수집 약 1,700~2,500회/일(평일 회차 846회 × 2~3호출), 안전망(REQ-COL-32, 78회 × 약 18페이지) 포함 약 3,100~3,900회/일. 백필 전체 약 22,500회로 하루 한도 초과, `pblntf_ty` B, D, I로 좁히면 하루 5페이지로 약 6,250회. 대상 7개 유형은 B(유상증자, CB, 자사주, 무상증자), D(대량보유), I(주식소각, 공급계약)에 있고 표본 11건이 모두 B, D, I 안에 있었다. 상세 조회 호출 수(2027-01-01, #84): 원문은 공시당 1회, 대상 7개 유형은 하루 평균 76건, 최대 265건이라 수집과 더해도 하루 약 4,200회 이하다 | 기획 §10, 명세 §18 | 수동 | DONE |
 | REQ-PRE-02 | `list.json`의 같은 날 안 정렬이 접수 순인지 (1단계 전). 중간 결과(2026-11-14, #32): 하루치 1,725건을 18페이지로 받으면 중복, 누락이 없다. 순서는 접수번호 순이 아니다(출처별 앞자리 00, 10, 60, 80, 90 안에서도 역전이 있다). 새 공시가 맨 앞에만 붙는지는 평일 실측이 남았다. REQ-COL-32가 있어 1단계를 막지 않는다 | 명세 §18 | 수동 | TODO |
 | REQ-PRE-03 | KIS 수정주가 범위, 초당 한도, 상장폐지 조회, 토큰 발급 제한, 일자별 상장주식수, 오류 코드 (2단계 전). ADR-0008로 KIS는 research 교차검증용이 됐다. 중간 결과(2026-11-24, #41, 공식 GitHub 예제 기준): 일봉 `FHKST03010100`의 `FID_ORG_ADJ_PRC` 0이 수정주가, 1이 원주가, 호출당 최대 100건. 지수 일자별 `FHPUP02120000`(코스피 0001, 코스닥 1001). 주식기본조회 `CTPF1002R`에 `mket_id_cd`, `lstg_stqt`, `lstg_abol_dt`. 토큰 유효 1일, 6시간 안 재신청은 같은 토큰, 발급 1분에 1회. 한도 초과 `EGW00201`. 초당 한도 숫자는 공식 출처에서 찾지 못함. 실호출 확인은 키 발급 뒤 | 명세 §18 | 수동 | TODO |
-| REQ-PRE-04 | 공시서류원본 API가 거래소 공시(공급계약, 주식소각) 원문을 주는지, 유형별 샘플 10건 파싱 가능 여부 (4단계 전) | 명세 §18 | 수동 | TODO |
-| REQ-PRE-05 | 주요사항보고서(DS005), 지분공시(DS004) 엔드포인트와 필드명 매핑표 (4단계 전) | 명세 §18 | 수동 | TODO |
+| REQ-PRE-04 | 공시서류원본 API가 거래소 공시(공급계약, 주식소각) 원문을 주는지, 유형별 샘플 10건 파싱 가능 여부 (4단계 전). 결과(2027-01-01, #84): 원문을 준다. 7개 유형 10건씩 모두 받았고, 핵심 숫자는 유상증자 9건, 나머지 유형은 10건에서 읽혔다(유상증자 1건은 회생채권 출자전환이라 자금이 없다). 근거는 `research/dart/RESULT.md` | 명세 §18 | 수동 | DONE |
+| REQ-PRE-05 | 주요사항보고서(DS005), 지분공시(DS004) 엔드포인트와 필드명 매핑표 (4단계 전). 결과(2027-01-01, #84): 매핑표는 `research/dart/RESULT.md`. 전용 API는 정정되면 원본 접수번호가 사라지고 마지막 정정본의 값만 남는다(표본의 유상증자 원본 67건 중 50건) | 명세 §18 | 수동 | DONE |
 | REQ-PRE-06 | 종목 마스터의 시장 구분, 상장주식수 공식 출처 (1단계 전). 중간 결과(2026-11-24, #41): 출처는 KRX Open API로 정했다(ADR-0008). 유가증권, 코스닥 일별매매정보와 종목기본정보는 2010-01-04부터, 코넥스는 2013-07-01부터, 키당 하루 10,000건, 키 유효 1년. 결과(2026-11-24, #41, 실호출, 녹화 `src/test/resources/krx/`): 일별매매정보(`sto/stk_bydd_trd`, `sto/ksq_bydd_trd`, `sto/knx_bydd_trd`, 요청 `basDd=yyyyMMdd`)는 `OutBlock_1` 배열이고 행마다 `ISU_CD`(6자리 단축코드), `ISU_NM`, `MKT_NM`(KOSPI, KOSDAQ, KONEX. 그날 기준), `TDD_CLSPRC`(종가), `CMPPREVDD_PRC`(전일대비, 부호 포함), `FLUC_RT`(등락률 %, 소수 둘째 자리), `TDD_OPNPRC`, `TDD_HGPRC`, `TDD_LWPRC`, `ACC_TRDVOL`, `ACC_TRDVAL`, `MKTCAP`, `LIST_SHRS`(상장주식수)가 있다. 값은 모두 쉼표 없는 문자열이다. 종목기본정보(`sto/stk_isu_base_info`, `sto/ksq_isu_base_info`)는 `ISU_CD`가 12자리 표준코드이고 단축코드는 `ISU_SRT_CD`, 시장은 `MKT_TP_NM`, 그 밖에 `LIST_DD`, `PARVAL`, `LIST_SHRS`가 있다. basDd 기준 스냅샷이다. 비거래일, 당일, 2010-01-04 전은 `{"OutBlock_1":[]}`(200) → 출처는 REQ-DATA-14로 바뀌었다. 형식은 `src/test/resources/publicdata/README.md`, 녹화 `krx/`는 삭제 (#70) | 명세 §18 | 수동 | DONE |
 | REQ-PRE-07 | 텔레그램 채널, 서비스 봇, 관리자 봇 이름 선점 (6단계 전). 2026-11-24 확보: 채널 `@bayes_kr`(공개, 토론 그룹 미연결), 서비스 봇 `@bayes_kr_bot`, 관리자 봇(username은 추측하기 어렵게 정했고 레포에 남기지 않는다) | 명세 §18 | 수동 | DONE |
 | REQ-PRE-08 | LLM 제공자와 월 예산 상한 (5단계 전) | 명세 §18 | 수동 | TODO |
