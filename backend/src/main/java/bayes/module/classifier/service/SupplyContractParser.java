@@ -12,7 +12,7 @@ import java.util.regex.Pattern;
 @Component
 public class SupplyContractParser implements DisclosureDetailParser {
 
-    private static final Pattern BODY_START = Pattern.compile("1\\.판매");
+    private static final Pattern BODY_START = Pattern.compile("1\\.판매.?공급계약(내용|구분)$");
     private static final Pattern AMOUNT = Pattern.compile("계약금액(총액)?\\(원\\)");
     private static final Pattern SALES_PERCENT = Pattern.compile("매출액대비\\(%\\)");
 

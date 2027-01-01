@@ -39,29 +39,39 @@ public class RecoveryCommandService {
                 properties.batchSize());
 
         List<String> failed = new ArrayList<>();
-        for (Disclosure disclosure : stuck) {
-            transaction.executeWithoutResult(status -> recover(disclosure, failed));
-        }
-
-        if (!failed.isEmpty()) {
-            adminAlert.send(AlertLevel.ERROR, ALERT_TITLE, "건수=" + failed.size() + ", 첫 접수번호=" + failed.getFirst());
+        try {
+            for (Disclosure disclosure : stuck) {
+                if (Boolean.TRUE.equals(transaction.execute(status -> recover(disclosure)))) {
+                    failed.add(disclosure.getRceptNo());
+                }
+            }
+        } finally {
+            // FAILED는 다음 회차에 다시 잡히지 않는다. 도중에 멈춰도 이미 저장한 건은 알린다
+            alertFailed(failed);
         }
     }
 
-    private void recover(Disclosure disclosure, List<String> failed) {
+    /** FAILED로 저장했으면 true를 돌려준다. */
+    private boolean recover(Disclosure disclosure) {
         boolean retry = disclosure.retryOrFail(clock);
         if (!disclosures.updateStage(disclosure)) {
             log.warn("recovery skipped version conflict rceptNo={}", disclosure.getRceptNo());
-            return;
+            return false;
         }
-        if (retry) {
-            events.publishEvent(new DisclosureCollectedEvent(disclosure.getRceptNo()));
-            log.info("recovery republished rceptNo={} retryCount={}", disclosure.getRceptNo(),
-                    disclosure.getRetryCount());
-        } else {
-            failed.add(disclosure.getRceptNo());
+        if (!retry) {
             log.warn("recovery gave up rceptNo={} retryCount={}", disclosure.getRceptNo(),
                     disclosure.getRetryCount());
+            return true;
+        }
+        events.publishEvent(new DisclosureCollectedEvent(disclosure.getRceptNo()));
+        log.info("recovery republished rceptNo={} retryCount={}", disclosure.getRceptNo(),
+                disclosure.getRetryCount());
+        return false;
+    }
+
+    private void alertFailed(List<String> failed) {
+        if (!failed.isEmpty()) {
+            adminAlert.send(AlertLevel.ERROR, ALERT_TITLE, "건수=" + failed.size() + ", 첫 접수번호=" + failed.getFirst());
         }
     }
 }

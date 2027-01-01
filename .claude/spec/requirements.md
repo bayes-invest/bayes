@@ -149,7 +149,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-18 | 텔레그램 403 → RECIPIENT_BLOCKED, retryable false | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-19 | 텔레그램 400 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-20 | LLM 5초 초과, 예산 서킷 열림 → EXTERNAL_UNAVAILABLE, retryable false | 명세 §6.2 | 단위 | TODO |
-| REQ-BASE-21 | 재시도는 client 계층에서만 건다. 타임아웃, 5xx, 연결 실패에 지수 백오프 2, 4, 8초(설정값) | 명세 §6.2 | 계약 | TODO |
+| REQ-BASE-21 | 재시도는 client 계층에서만 건다. 타임아웃, 5xx, 연결 실패에 지수 백오프 2, 4, 8초(설정값) | 명세 §6.2 | 계약 | WIP |
 | REQ-BASE-22 | 서비스는 재시도하지 않는다 | 명세 §6.2 | 수동 | TODO |
 | REQ-BASE-23 | 실패를 결과값으로 돌려주는 곳은 분류 파서와 요약 검증기 두 곳뿐이다 | 명세 §6 | 수동 | TODO |
 | REQ-BASE-24 | 예외는 경계 처리기에서 한 번만 ERROR로 기록한다. `catch (Exception e)`는 경계에서만 | 명세 §6 | 수동 | TODO |

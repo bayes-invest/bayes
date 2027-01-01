@@ -8,6 +8,7 @@ import bayes.domain.disclosure.RightsIssueMethod;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -22,6 +23,8 @@ public class RightsIssueParser implements DisclosureDetailParser {
     private static final String DEBT_REPAYMENT = "FND_USE_RD";
     private static final String SECURITIES_ACQUISITION = "ANC_ACQ_AMT";
     private static final String OTHER = "FND_USE3";
+    private static final List<String> AMOUNTS = List.of(FACILITY, BUSINESS_ACQUISITION, OPERATION, DEBT_REPAYMENT,
+            SECURITIES_ACQUISITION, OTHER);
 
     @Override
     public DisclosureTypeCode type() {
@@ -32,10 +35,13 @@ public class RightsIssueParser implements DisclosureDetailParser {
     public ParseResult parse(String document) {
         Map<String, String> cells = DisclosureCells.byCode(document);
         if (!cells.containsKey(METHOD)) {
-            return ParseResult.uncertain(null, factsOf(cells), "증자방식 칸 없음");
+            return ParseResult.uncertain(null, null, "증자방식 칸 없음");
         }
 
         DisclosureSubType subType = RightsIssueMethod.subTypeOf(cells.get(METHOD));
+        if (AMOUNTS.stream().anyMatch(code -> DisclosureCells.isUnreadable(cells.get(code)))) {
+            return ParseResult.uncertain(subType, null, "읽을 수 없는 자금 금액");
+        }
         RightsIssueFacts facts = factsOf(cells);
         if (facts == null) {
             return ParseResult.uncertain(subType, null, "자금 금액 없음");

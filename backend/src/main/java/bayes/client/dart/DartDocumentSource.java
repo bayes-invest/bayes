@@ -61,7 +61,8 @@ public class DartDocumentSource implements DisclosureDocumentSource {
         try {
             return rateLimiter.executeSupplier(() -> request(rceptNo));
         } catch (RequestNotPermitted e) {
-            throw DartFailures.transport(EXTERNAL_RATE_LIMITED, true, DETAIL_RATE_LIMITER);
+            // 이미 timeout만큼 기다렸다. 여기서 다시 부르지 않고 복구 경로에 맡긴다
+            throw DartFailures.transport(EXTERNAL_RATE_LIMITED, false, DETAIL_RATE_LIMITER);
         }
     }
 

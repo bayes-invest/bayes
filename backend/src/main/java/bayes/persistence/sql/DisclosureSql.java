@@ -80,9 +80,10 @@ public final class DisclosureSql {
             LIMIT :limit
             """;
 
+    // 유형이 바뀌면 이전 유형으로 읽은 상세는 맞지 않는다
     public static final String ASSIGN_TYPE = """
             UPDATE disclosure
-            SET type_code = :typeCode
+            SET type_code = :typeCode, sub_type = NULL, confidence = NULL, facts = NULL
             WHERE rcept_no = :rceptNo AND type_code IS DISTINCT FROM CAST(:typeCode AS varchar)
             """;
 

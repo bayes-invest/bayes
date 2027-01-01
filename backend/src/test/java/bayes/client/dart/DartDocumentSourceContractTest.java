@@ -236,7 +236,10 @@ class DartDocumentSourceContractTest {
             ExternalSourceException e = 실패를_받는다();
 
             // then
-            assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_RATE_LIMITED);
+            assertSoftly(s -> {
+                s.assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_RATE_LIMITED);
+                s.assertThat(e.isRetryable()).isFalse();
+            });
             호출_횟수를_확인한다(1);
         }
     }

@@ -438,6 +438,33 @@ class JdbcDisclosureRepositoryIntegrationTest {
         }
 
         @Test
+        @Tag("REQ-DB-19")
+        void 유형이_바뀌면_이전_유형의_상세를_비우고_같으면_남긴다() {
+            // given
+            for (String rceptNo : List.of("20261101000001", "20261101000002")) {
+                수집해_저장한다(rceptNo, CORP, "주요사항보고서");
+                Disclosure disclosure = repository.findByRceptNo(rceptNo).orElseThrow();
+                disclosure.classify(DisclosureTypeCode.BUYBACK, null, new DisclosureDetail(DisclosureSubType.DIRECT,
+                        Confidence.CERTAIN, new BuybackFacts(new BigDecimal("100"), null)), clock);
+                repository.updateClassified(disclosure);
+            }
+
+            // when
+            repository.assignTypes(Map.of("20261101000001", DisclosureTypeCode.CB_ISSUE, "20261101000002",
+                    DisclosureTypeCode.BUYBACK));
+
+            // then
+            Disclosure changed = repository.findByRceptNo("20261101000001").orElseThrow();
+            Disclosure same = repository.findByRceptNo("20261101000002").orElseThrow();
+            assertSoftly(s -> {
+                s.assertThat(changed.getSubType()).isNull();
+                s.assertThat(changed.getConfidence()).isNull();
+                s.assertThat(changed.getFacts()).isNull();
+                s.assertThat(same.getFacts()).isEqualTo(new BuybackFacts(new BigDecimal("100"), null));
+            });
+        }
+
+        @Test
         @Tag("REQ-CLS-01")
         void 유형만_바꾸고_값이_같은_행은_쓰지_않는다() {
             // given
