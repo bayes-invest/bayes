@@ -98,14 +98,7 @@ function Stats({ typeName, windows, notice }: StatsProps) {
         {`과거 ${typeName} 공시,`}
         <br />그 뒤 주가는 어땠나요?
       </Title>
-      <div className={`mt-2 text-label text-ink-secondary ${basisHeight(windows)}`}>
-        {current?.periodText && (
-          <p className="tabular-nums">
-            {`${current.periodText} 공시 ${current.sampleText}을 모았어요`}
-          </p>
-        )}
-        {current?.allMarketBasis && <p>전체 시장 기준</p>}
-      </div>
+      <Basis windows={windows} current={current} />
       <PeriodTabs windows={windows} selected={win} onSelect={setWin} />
       <div className="mt-6 text-body" aria-live="polite">
         {measure ? (
@@ -136,12 +129,32 @@ function Stats({ typeName, windows, notice }: StatsProps) {
   );
 }
 
-/** 표본이 모자란 기간을 골라도 탭이 움직이지 않게 가장 긴 기간의 줄 수만큼 자리를 둔다 */
-function basisHeight(windows: WindowStat[]) {
-  const lines = windows.map(
-    ({ periodText, allMarketBasis }) => Number(periodText !== null) + Number(allMarketBasis),
+const sampleLine = ({ periodText, sampleText }: WindowStat) =>
+  periodText && `${periodText} 공시 ${sampleText}을 모았어요`;
+const marketLine = ({ allMarketBasis }: WindowStat) => allMarketBasis && '전체 시장 기준';
+
+/** 기간을 바꿔도 탭이 움직이지 않게, 보이지 않는 글자로 모든 기간의 높이를 같은 칸에 겹쳐 둔다 */
+function Basis({ windows, current }: { windows: WindowStat[]; current?: WindowStat }) {
+  return (
+    <div className="mt-2 grid text-label text-ink-secondary tabular-nums *:[grid-area:1/1]">
+      {windows.map((window) => (
+        <div key={window.win} aria-hidden="true" className="invisible">
+          {[sampleLine(window), marketLine(window)].map(
+            (line) =>
+              line && (
+                <p key={line} data-line={line} className="before:content-[attr(data-line)]" />
+              ),
+          )}
+        </div>
+      ))}
+      {current && (
+        <div>
+          {sampleLine(current) && <p>{sampleLine(current)}</p>}
+          {marketLine(current) && <p>{marketLine(current)}</p>}
+        </div>
+      )}
+    </div>
   );
-  return Math.max(...lines) > 1 ? 'min-h-[2lh]' : 'min-h-[1lh]';
 }
 
 type PeriodTabsProps = {

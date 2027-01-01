@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DisclosureError from './error';
-import DisclosureNotFound from './not-found';
+import NotFound from './not-found';
 
 const RCEPT_NO = '20260105000123';
-vi.mock('next/server', () => ({ connection: async () => {} }));
 vi.mock('next/navigation', () => ({ useParams: () => ({ rceptNo: RCEPT_NO }) }));
 
 const ITEM = {
@@ -24,7 +24,10 @@ const respond = (items: unknown[]) =>
       meta: { asOf: '', disclaimer: '[DISCLAIMER_SHORT]' },
     }),
   );
-const openNotFound = async () => render(await DisclosureNotFound());
+const openNotFound = async () => {
+  render(<NotFound />);
+  await waitFor(() => expect(fetchMock).toHaveBeenCalledOnce());
+};
 const link = (name: string | RegExp) => screen.getByRole('link', { name });
 
 beforeEach(() => {
@@ -43,7 +46,8 @@ describe('REQ-WEB-40 없는 공시', () => {
     await openNotFound();
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('찾을 수 없는 공시예요');
-    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('주요 공시');
+    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('주요 공시');
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/disclosures?important=true');
     expect(screen.getByText('2026년 1월 5일')).toBeInTheDocument();
     expect(link(/다라화학/)).toHaveAttribute('href', `/d/${ITEM.rceptNo}`);
     expect(screen.queryByRole('link', { name: '주요 공시 보기' })).not.toBeInTheDocument();
@@ -53,18 +57,25 @@ describe('REQ-WEB-40 없는 공시', () => {
   it('오늘 공시가 없으면 목록으로 가는 줄만 보인다', async () => {
     respond([]);
     await openNotFound();
+    await screen.findByRole('contentinfo');
 
     expect(link('주요 공시 보기')).toHaveAttribute('href', '/');
     expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
   });
 
   it('목록도 불러오지 못하면 목록으로 가는 줄만 보이고 면책은 비운다', async () => {
-    vi.spyOn(console, 'error').mockImplementation(() => {});
     fetchMock.mockRejectedValue(new Error('연결 실패'));
     await openNotFound();
 
     expect(link('주요 공시 보기')).toHaveAttribute('href', '/');
     expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+  });
+});
+
+describe('REQ-WEB-04 정상 상세', () => {
+  it('404 화면을 서버에서 미리 그려도 목록을 부르지 않는다', () => {
+    expect(renderToString(<NotFound />)).toContain('찾을 수 없는 공시예요');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
