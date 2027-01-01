@@ -1,6 +1,7 @@
 package bayes.module.web;
 
 import bayes.module.web.dto.ApiResponse;
+import bayes.module.web.dto.DisclosureDetailResult;
 import bayes.module.web.dto.DisclosureDetailView;
 import bayes.module.web.dto.DisclosureListView;
 import bayes.module.web.service.DisclosureDetailQueryService;
@@ -43,8 +44,12 @@ public class DisclosureApiController {
 
     @GetMapping("/api/disclosures/{rceptNo:[0-9]{14}}")
     public ResponseEntity<ApiResponse<DisclosureDetailView>> detail(@PathVariable String rceptNo) {
+        DisclosureDetailResult result = details.find(rceptNo);
+
         return ResponseEntity.ok()
-                .cacheControl(CacheControl.maxAge(DETAIL_MAX_AGE).cachePublic())
-                .body(ApiResponse.of(details.find(rceptNo), clock));
+                .cacheControl(result.settled()
+                        ? CacheControl.maxAge(DETAIL_MAX_AGE).cachePublic()
+                        : CacheControl.noStore())
+                .body(ApiResponse.of(result.view(), clock));
     }
 }

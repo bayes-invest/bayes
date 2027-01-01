@@ -105,7 +105,11 @@ createServer((request, response) => {
   const item = rceptNo && items(rceptNo.slice(0, 8)).find((each) => each.rceptNo === rceptNo);
   if (item && process.env.MOCK_DETAIL === 'fail')
     return send(500, { status: 500, code: 'COM-999' });
-  if (item) return send(200, { data: mockDetail(item, process.env.MOCK_DETAIL), meta });
+  if (item) {
+    const unsettled = ['error', 'reading'].includes(process.env.MOCK_DETAIL ?? '');
+    response.setHeader('cache-control', unsettled ? 'no-store' : 'max-age=300, public');
+    return send(200, { data: mockDetail(item, process.env.MOCK_DETAIL), meta });
+  }
   if (url.pathname !== '/api/disclosures') return send(404, { status: 404, code: 'COM-001' });
 
   const date = MOCK_DAYS[mockDay] ?? requested;

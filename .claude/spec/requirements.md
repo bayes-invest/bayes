@@ -429,7 +429,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-01 | Thymeleaf + htmx + Chart.js 서버 렌더링, 로그인 없는 읽기 전용 → REQ-WEB-29 (ADR-0009) | 기획 §5, 명세 §14 | 수동 | 폐기 |
 | REQ-WEB-02 | 쓰기 엔드포인트(POST, PUT, DELETE)를 만들지 않는다. 텔레그램 Webhook은 웹 모듈 밖 | 명세 §14 | 통합 | DONE |
 | REQ-WEB-03 | `/`: 오늘의 중요 공시 목록(최신순, htmx로 30초마다 새 항목만 추가), 캐시 30초 → REQ-WEB-30 (ADR-0009) | 명세 §14.1 | 통합 | 폐기 |
-| REQ-WEB-04 | `/d/{rceptNo}`: 요약, 핵심 숫자, 유형 통계(REQ-WEB-39), 원문 링크, 정정 표시, 캐시 5분. 분포는 구간별 건수를 가로 막대 표로 보인다. 개별 표본은 보이지 않는다(REQ-DATA-09). 유형 통계를 ALL 통계로 대체했으면 "전체 시장 기준"을 함께 보인다 (REQ-STAT-24, PLAN-54) | 명세 §14.1, ADR-0008, 사용자 결정 2026-12-23 (#75), 2027-01-01 (#97) | 통합 | TODO |
+| REQ-WEB-04 | `/d/{rceptNo}`: 요약, 핵심 숫자, 유형 통계(REQ-WEB-39), 원문 링크, 정정 표시, 캐시 5분(통계를 읽지 못했거나 원문을 읽는 중인 화면은 다시 열 때 새로 부른다, PLAN-102). 분포는 구간별 건수를 가로 막대 표로 보인다. 개별 표본은 보이지 않는다(REQ-DATA-09). 유형 통계를 ALL 통계로 대체했으면 "전체 시장 기준"을 함께 보인다 (REQ-STAT-24, PLAN-54) | 명세 §14.1, ADR-0008, 사용자 결정 2026-12-23 (#75), 2027-01-01 (#97) | 통합 | TODO |
 | REQ-WEB-05 | `/stats`: 유형 × 시장 × 기간 통계 표, 캐시 1시간 | 명세 §14.1 | 통합 | TODO |
 | REQ-WEB-06 | `/stats/{type}`: D0～D+20 평균, 중앙값 CAR 곡선, 표본 기간, 방법론과 한계, 캐시 1시간 → REQ-WEB-31 (ADR-0009) | 명세 §14.1 | 통합 | 폐기 |
 | REQ-WEB-07 | `/c/{stockCode}`: 종목별 공시 이력과 각 공시의 사후 CAR, 캐시 10분 → REQ-WEB-28 (ADR-0008) | 명세 §14.1 | 통합 | 폐기 |
@@ -442,12 +442,12 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-WEB-14 | 외부 문자열은 `th:text`로만 출력한다. `th:utext` 금지 → REQ-WEB-32 (ADR-0009) | 명세 §14.2 | 단위 | 폐기 |
 | REQ-WEB-15 | 컨트롤러 → QueryService → 화면 전용 View record. 엔티티를 템플릿이나 JSON에 넘기지 않는다 | 명세 §14.2 | 아키텍처 | TODO |
 | REQ-WEB-16 | 차트로 보여주는 숫자는 표로도 제공한다 | 명세 §14.2 | 수동 | TODO |
-| REQ-WEB-17 | 응답은 `Cache-Control: public, max-age`로 리버스 프록시가 캐시한다 | 명세 §14.2 | 통합 | DONE |
+| REQ-WEB-17 | 응답은 `Cache-Control: public, max-age`로 리버스 프록시가 캐시한다. 곧 바뀔 상세 응답(REQ-WEB-22)만 `no-store`다 | 명세 §14.2 | 통합 | DONE |
 | REQ-WEB-18 | 애플리케이션은 Caffeine으로 조회 결과를 캐시한다 | 명세 §14.2 | 통합 | TODO |
 | REQ-WEB-19 | 상세 페이지 title은 `{회사명} {유형} 공시 요약`, description은 핵심 숫자 한 줄 | 명세 §14.2 | 통합 | WIP |
 | REQ-WEB-20 | `sitemap.xml`을 매일 생성한다 | 명세 §14.2 | 단위 | TODO |
 | REQ-WEB-21 | `GET /api/disclosures?date=&important=`: 공시 목록 | 명세 §14.3 | 통합 | DONE |
-| REQ-WEB-22 | `GET /api/disclosures/{rceptNo}`: 공시 상세 + 통계. 없는 공시와 상세를 다루지 않는 공시(OTHER, 분류 전)는 404 (PLAN-97 D9) | 명세 §14.3 | 통합 | DONE |
+| REQ-WEB-22 | `GET /api/disclosures/{rceptNo}`: 공시 상세 + 통계. 없는 공시와 상세를 다루지 않는 공시(OTHER, 분류 전)는 404 (PLAN-97 D9). 캐시 5분. 통계를 읽지 못했거나 처리 단계가 COLLECTED면 `no-store` (PLAN-102 D1) | 명세 §14.3 | 통합 | DONE |
 | REQ-WEB-23 | `GET /api/stats/{type}/curve?sub=&market=`: D0～D+20 평균, 중앙값 CAR 배열 → REQ-WEB-33 (ADR-0009) | 명세 §14.3 | 통합 | 폐기 |
 | REQ-WEB-24 | API 성공 응답은 `{ data, meta: { asOf, disclaimer } }` | 명세 §14.3 | 통합 | DONE |
 | REQ-WEB-25 | 외부 공개 전까지 API는 같은 출처에서만 호출되게 CORS를 막는다 | 명세 §14.3 | 통합 | DONE |
