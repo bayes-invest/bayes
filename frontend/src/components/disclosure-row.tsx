@@ -1,12 +1,11 @@
-import { dartUrl } from '@/lib/dart-url';
+import Link from 'next/link';
 import type { DisclosureItem } from '@/lib/disclosures';
 
 export function DisclosureRow({ item, fresh }: { item: DisclosureItem; fresh: boolean }) {
   return (
-    <a
-      href={dartUrl(item.rceptNo)}
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      href={`/d/${item.rceptNo}`}
+      prefetch={false}
       className={`group/row grid scroll-mt-16 grid-cols-[minmax(0,1fr)_20px] items-center rounded-sm px-3 py-2.5 transition-colors duration-150 hover:bg-panel active:bg-panel-pressed narrow:grid-cols-[minmax(0,1fr)] narrow:pr-1 narrow:pl-2 pc:grid-cols-[20rem_minmax(0,1fr)_5rem_20px] pc:items-baseline pc:gap-x-6 pc:px-4 pc:py-3.5 ${fresh ? 'animate-tint' : ''}`}
     >
       <span className="truncate text-lead leading-[1.4] font-heavy tracking-[-0.02em]">
@@ -30,6 +29,6 @@ export function DisclosureRow({ item, fresh }: { item: DisclosureItem; fresh: bo
       >
         <path d="m9.5 6 6 6-6 6" />
       </svg>
-    </a>
+    </Link>
   );
 }

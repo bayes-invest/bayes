@@ -3,9 +3,11 @@
  * 회사와 공시는 지어낸 것이다. 하루 중앙값인 36건이고 1분마다 한 건씩 는다.
  * MOCK_CASE=busy는 가장 많은 날(101건), empty는 공시가 없는 날, error는 실패 응답.
  * empty일 때 MOCK_DAY=holiday, weekend, weekday, yearend로 그날을 고르고, unknown이면 휴일 자료가 없다.
+ * 상세 화면의 통계가 없는 상태는 MOCK_DETAIL로 고른다(details.ts).
  */
 import { createServer } from 'node:http';
 import { MOCK_DAYS, mockClosures } from './closures.ts';
+import { mockDetail } from './details.ts';
 
 const PORT = Number(process.env.PORT ?? 8080);
 const NEW_ITEM_EVERY_MS = 60_000;
@@ -99,6 +101,11 @@ createServer((request, response) => {
   const requested = url.searchParams.get('date') ?? seoulDate(Date.now());
   if (url.pathname === '/api/closures')
     return send(200, { data: mockDay === 'unknown' ? null : mockClosures(requested), meta });
+  const rceptNo = /^\/api\/disclosures\/(\d{14})$/.exec(url.pathname)?.[1];
+  const item = rceptNo && items(rceptNo.slice(0, 8)).find((each) => each.rceptNo === rceptNo);
+  if (item && process.env.MOCK_DETAIL === 'fail')
+    return send(500, { status: 500, code: 'COM-999' });
+  if (item) return send(200, { data: mockDetail(item, process.env.MOCK_DETAIL), meta });
   if (url.pathname !== '/api/disclosures') return send(404, { status: 404, code: 'COM-001' });
 
   const date = MOCK_DAYS[mockDay] ?? requested;

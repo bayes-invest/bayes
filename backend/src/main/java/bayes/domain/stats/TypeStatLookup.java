@@ -13,9 +13,11 @@ public class TypeStatLookup {
 
     private final TypeStatQuery query;
 
-    /** 시장 통계의 표본이 부족하면 ALL 통계를, ALL도 부족하면 빈 값을 돌려준다. */
+    /** 시장 통계의 표본이 부족하거나 시장을 모르면(null) ALL 통계를, ALL도 부족하면 빈 값을 돌려준다. */
     public Optional<StatChoice> find(DisclosureTypeCode type, String subType, Market market, int win) {
-        Optional<TypeStat> marketStat = enoughSample(query.find(type, subType, StatMarket.from(market)), win);
+        Optional<TypeStat> marketStat = market == null
+                ? Optional.empty()
+                : enoughSample(query.find(type, subType, StatMarket.from(market)), win);
         if (marketStat.isPresent()) {
             return marketStat.map(stat -> new StatChoice(stat, false));
         }

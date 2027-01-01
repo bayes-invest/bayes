@@ -44,7 +44,7 @@ afterEach(() => {
 });
 
 describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
-  it('서버에서 읽은 공시를 DART 원문 링크로 보인다', async () => {
+  it('서버에서 읽은 공시를 상세 화면 링크로 보인다', async () => {
     fetchMock.mockImplementation(async () => respond([ITEM]));
 
     render(await HomePage());
@@ -54,10 +54,7 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
     const link = screen.getByRole('link', { name: /가나전자/ });
     expect(link).toHaveTextContent('가나전자 [정정] 유상증자 코스닥');
     expect(screen.getByText('09:12')).toBeInTheDocument();
-    expect(link).toHaveAttribute(
-      'href',
-      'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000001',
-    );
+    expect(link).toHaveAttribute('href', '/d/20261223000001');
   });
 
   it('서버는 서울 날짜로 중요 공시를 30초 캐시로 부른다', async () => {
