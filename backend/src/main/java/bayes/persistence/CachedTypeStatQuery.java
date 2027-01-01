@@ -16,6 +16,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
@@ -28,7 +30,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CachedTypeStatQuery implements TypeStatQuery {
 
-    static final String KEY_PREFIX = "stat:";
+    static final String KEY_PREFIX = "stat:v2:";
     private static final String KEY_SEPARATOR = ":";
     private static final Duration TTL = Duration.ofHours(24);
     private static final TypeReference<List<TypeStat>> ROWS = new TypeReference<>() {
@@ -72,8 +74,14 @@ public class CachedTypeStatQuery implements TypeStatQuery {
                         rs.getString("sub_type"), StatMarket.valueOf(rs.getString("market")), rs.getInt("win"),
                         rs.getDouble("mean_car"), rs.getDouble("median_car"), rs.getDouble("win_rate"),
                         rs.getObject("std_car", Double.class), rs.getObject("t_stat", Double.class),
-                        rs.getInt("sample_n"), rs.getObject("period_from", LocalDate.class),
+                        rs.getDouble("mean_ret"), rs.getDouble("median_ret"), rs.getDouble("ret_win_rate"),
+                        bins(rs, "car_bins"), bins(rs, "ret_bins"), rs.getInt("sample_n"),
+                        rs.getObject("period_from", LocalDate.class),
                         rs.getObject("period_to", LocalDate.class), rs.getBoolean("visible")));
+    }
+
+    private static List<Integer> bins(ResultSet rs, String column) throws SQLException {
+        return List.of((Integer[]) rs.getArray(column).getArray());
     }
 
     private Optional<List<TypeStat>> parse(String key, String cached) {

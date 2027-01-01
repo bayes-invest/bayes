@@ -11,6 +11,7 @@ public final class EventReturnCalculator {
     private static final int ESTIMATION_FROM = -250;
     private static final int LAST_WINDOW = 20;
     private static final int PREVIOUS_DAY = -1;
+    private static final double CHANGE_SCALE = 1e12;
 
     private EventReturnCalculator() {
     }
@@ -41,11 +42,13 @@ public final class EventReturnCalculator {
         Cars car = new Cars(window.car(0, 0), window.car(0, 1), window.car(0, 5), window.car(0, 20));
         Cars carFromPrev = new Cars(window.car(PREVIOUS_DAY, 0), window.car(PREVIOUS_DAY, 1),
                 window.car(PREVIOUS_DAY, 5), window.car(PREVIOUS_DAY, 20));
-        return new EventReturn(d0, market, model.model(), car, carFromPrev, screeningReason(input), complete);
+        PriceChanges change = new PriceChanges(window.change(0), window.change(1), window.change(5), window.change(20));
+        return new EventReturn(d0, market, model.model(), car, carFromPrev, change, screeningReason(input), complete);
     }
 
     private static EventReturn excluded(LocalDate d0, Market market, ExcludedReason reason, boolean complete) {
-        return new EventReturn(d0, market, null, Cars.empty(), Cars.empty(), reason, complete);
+        return new EventReturn(d0, market, null, Cars.empty(), Cars.empty(), PriceChanges.empty(), reason,
+                complete);
     }
 
     private static ExcludedReason screeningReason(EventInput input) {
@@ -78,6 +81,19 @@ public final class EventReturnCalculator {
                 sum += model.abnormal(stock, market);
             }
             return sum;
+        }
+
+        // REQ-STAT-41: RET(0, +k) = Π(1 + r_t) − 1. 같은 창의 CAR가 null이면 null.
+        // 곱셈 오차로 정확히 0%, −5%인 값이 구간 경계를 넘지 않게 소수 12자리로 맞춘다 (REQ-STAT-42)
+        Double change(int toOffset) {
+            if (car(0, toOffset) == null) {
+                return null;
+            }
+            double growth = 1;
+            for (int offset = 0; offset <= toOffset; offset++) {
+                growth *= 1 + stockReturns.get(days.shift(d0, offset).orElseThrow());
+            }
+            return Math.round((growth - 1) * CHANGE_SCALE) / CHANGE_SCALE;
         }
     }
 }

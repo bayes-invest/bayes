@@ -1,6 +1,6 @@
 """계산에 오가는 값. 동작은 없다."""
 
-from typing import Dict, NamedTuple, Optional
+from typing import Dict, NamedTuple, Optional, Tuple
 import datetime as dt
 
 MARKET_MODEL = "MARKET_MODEL"
@@ -45,17 +45,18 @@ class Fit(NamedTuple):
 
 
 class EventResult(NamedTuple):
-    """cars 키는 (시작, k). 시작 0은 CAR(0, +k), -1은 CAR(-1, +k)."""
+    """cars 키는 (시작, k). 시작 0은 CAR(0, +k), -1은 CAR(-1, +k). rets 키는 k, 값은 실제 주가 변화 RET(0, +k)."""
 
     market: Optional[str]
     model: Optional[str]
     cars: Dict[tuple, Optional[float]]
     excluded_reason: Optional[str]
     complete: bool
+    rets: Dict[int, Optional[float]] = {}
 
 
 class Sample(NamedTuple):
-    """집계 입력 한 사건. cars 키는 창 k(0, 1, 5, 20), 값은 CAR(0, +k)."""
+    """집계 입력 한 사건. cars, rets 키는 창 k(0, 1, 5, 20), 값은 CAR(0, +k)와 RET(0, +k). rets가 없으면 CAR만 집계한다."""
 
     type_code: str
     market: str
@@ -65,6 +66,7 @@ class Sample(NamedTuple):
     cars: Dict[int, Optional[float]]
     sub_type: Optional[str] = None
     confidence: Optional[str] = None
+    rets: Optional[Dict[int, Optional[float]]] = None
 
 
 class StatRow(NamedTuple):
@@ -77,3 +79,8 @@ class StatRow(NamedTuple):
     period_from: dt.date
     period_to: dt.date
     visible: bool
+    mean_ret: Optional[float] = None
+    median_ret: Optional[float] = None
+    ret_win_rate: Optional[float] = None
+    car_bins: Optional[Tuple[int, ...]] = None
+    ret_bins: Optional[Tuple[int, ...]] = None

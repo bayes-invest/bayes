@@ -41,7 +41,7 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 class CachedTypeStatQueryIntegrationTest {
 
     private static final String KEY_PATTERN = "stat:*";
-    private static final String KOSDAQ_KEY = "stat:RIGHTS_ISSUE:-:KOSDAQ";
+    private static final String KOSDAQ_KEY = "stat:v2:RIGHTS_ISSUE:-:KOSDAQ";
     private static final String SUB = "-";
     private static final Duration TTL = Duration.ofHours(24);
     private static final int CLOSED_PORT = 1;
@@ -95,7 +95,9 @@ class CachedTypeStatQueryIntegrationTest {
                 s.assertThat(rows).extracting(TypeStat::win).containsExactly(5, 20);
                 s.assertThat(rows.getFirst())
                         .isEqualTo(new TypeStat(RIGHTS_ISSUE, SUB, StatMarket.KOSDAQ, 5, -0.02, 0.004, 0.55, 0.08,
-                                2.1, 50, LocalDate.of(2021, 1, 4), LocalDate.of(2025, 10, 31), true));
+                                2.1, 0.015, 0.006, 0.53, List.of(1, 2, 3, 4, 5, 6, 7, 8),
+                                List.of(8, 7, 6, 5, 4, 3, 2, 1), 50, LocalDate.of(2021, 1, 4),
+                                LocalDate.of(2025, 10, 31), true));
                 s.assertThat(redis.hasKey(KOSDAQ_KEY)).isTrue();
                 s.assertThat(redis.getExpire(KOSDAQ_KEY)).isBetween(TTL.toSeconds() - 5, TTL.toSeconds());
             });
@@ -113,6 +115,20 @@ class CachedTypeStatQueryIntegrationTest {
 
             // then
             assertThat(second).isEqualTo(first);
+        }
+
+        @Test
+        @Tag("REQ-STAT-42")
+        void 새_필드가_없는_옛_캐시는_읽지_않는다() {
+            // given
+            StatsRows.유형_통계(jdbc, "RIGHTS_ISSUE", "KOSDAQ", 5, -0.02, 50);
+            redis.opsForValue().set("stat:RIGHTS_ISSUE:-:KOSDAQ", "[]");
+
+            // when
+            List<TypeStat> rows = query.find(RIGHTS_ISSUE, SUB, StatMarket.KOSDAQ);
+
+            // then
+            assertThat(rows).hasSize(1);
         }
 
         @Test

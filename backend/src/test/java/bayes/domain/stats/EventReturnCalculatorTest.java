@@ -2,6 +2,7 @@ package bayes.domain.stats;
 
 import bayes.domain.fixture.EventSeriesFixture;
 import bayes.domain.fixture.TradingDaysFixture;
+import bayes.domain.market.IndexQuote;
 import bayes.domain.market.Market;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -139,6 +140,154 @@ class EventReturnCalculatorTest {
                 s.assertThat(result.carFromPrev().win0()).isNull();
                 s.assertThat(result.carFromPrev().win20()).isNull();
             });
+        }
+    }
+
+    @Nested
+    @DisplayName("실제 주가 변화")
+    @Tag("REQ-STAT-41")
+    class PriceChange {
+
+        /** 지수를 따르지 않는 종목. 주지 않은 날의 수익률은 0이라 준 값이 그대로 그날의 수익률이다. */
+        private EventSeriesFixture flatStock() {
+            return EventSeriesFixture.around(list, D0_INDEX).model(0, 0);
+        }
+
+        @Test
+        void 일별_수익률을_더하지_않고_곱한다() {
+            // given: 10% 오르고 10% 내리면 0%가 아니라 -1%
+            EventSeriesFixture series = flatStock().abnormal(0, 0.10).abnormal(1, -0.10);
+
+            // when
+            EventReturn result = calculate(series);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(result.change().win0()).isCloseTo(0.10, within(TOLERANCE));
+                s.assertThat(result.change().win1()).isCloseTo(-0.01, within(TOLERANCE));
+                s.assertThat(result.change().win5()).isCloseTo(-0.01, within(TOLERANCE));
+                s.assertThat(result.change().win20()).isCloseTo(-0.01, within(TOLERANCE));
+            });
+        }
+
+        @Test
+        void 창마다_D0부터_D플러스k까지_곱한다() {
+            // given: D0부터 D+20까지 날마다 1%. 창 k에는 k+1일이 들어간다
+            EventSeriesFixture series = flatStock();
+            for (int offset = 0; offset <= 20; offset++) {
+                series.abnormal(offset, 0.01);
+            }
+
+            // when
+            EventReturn result = calculate(series);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(result.change().win0()).isCloseTo(0.01, within(TOLERANCE));
+                s.assertThat(result.change().win1()).isCloseTo(Math.pow(1.01, 2) - 1, within(TOLERANCE));
+                s.assertThat(result.change().win5()).isCloseTo(Math.pow(1.01, 6) - 1, within(TOLERANCE));
+                s.assertThat(result.change().win20()).isCloseTo(Math.pow(1.01, 21) - 1, within(TOLERANCE));
+            });
+        }
+
+        @Test
+        void 공시_전날과_창_다음_날의_변화는_넣지_않는다() {
+            // given: 창 5의 바로 앞(D-1)과 바로 뒤(D+6)만 크게 움직인다
+            EventSeriesFixture series = flatStock().abnormal(-1, 0.20).abnormal(0, 0.03).abnormal(6, 0.20);
+
+            // when
+            EventReturn result = calculate(series);
+
+            // then
+            assertThat(result.change().win5()).isCloseTo(0.03, within(TOLERANCE));
+        }
+
+        @Test
+        void 시장이_움직인_만큼을_빼지_않는다() {
+            // given: 지수와 똑같이 움직인 종목. 초과수익률은 0이어도 주가는 움직였다
+            EventSeriesFixture series = EventSeriesFixture.around(list, D0_INDEX).model(0, 1);
+            double expected = 1;
+            for (int offset = 0; offset <= 5; offset++) {
+                expected *= 1 + EventSeriesFixture.kosdaqReturn(D0_INDEX + offset);
+            }
+            double change = expected - 1;
+
+            // when
+            EventReturn result = calculate(series);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(result.car().win5()).isCloseTo(0, within(TOLERANCE));
+                s.assertThat(Math.abs(change)).isGreaterThan(0.001);
+                s.assertThat(result.change().win5()).isCloseTo(change, within(TOLERANCE));
+            });
+        }
+
+        @Test
+        @Tag("REQ-STAT-10")
+        void 창_안에_정지일이_있으면_CAR와_함께_null이다() {
+            // when
+            EventReturn result = calculate(flatStock().abnormal(0, 0.02).halt(3));
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(result.change().win0()).isCloseTo(0.02, within(TOLERANCE));
+                s.assertThat(result.change().win1()).isCloseTo(0.02, within(TOLERANCE));
+                s.assertThat(result.change().win5()).isNull();
+                s.assertThat(result.change().win20()).isNull();
+            });
+        }
+
+        @Test
+        void 지수가_없는_날이_있으면_종목_시세가_있어도_CAR와_함께_null이다() {
+            // given: 두 값의 표본이 같아야 한다 (REQ-STAT-42)
+            EventSeriesFixture series = flatStock().abnormal(0, 0.02);
+            List<IndexQuote> quotes = series.indexQuotes()
+                    .stream()
+                    .filter(quote -> !quote.tradeDate().equals(series.day(3)))
+                    .toList();
+
+            // when
+            EventReturn result = EventReturnCalculator.calculate(new EventInput(series.d0(), series.stockBars(), quotes,
+                    TradingDays.of(list), false, false));
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(result.change().win1()).isCloseTo(0.02, within(TOLERANCE));
+                s.assertThat(result.car().win5()).isNull();
+                s.assertThat(result.change().win5()).isNull();
+            });
+        }
+    }
+
+    @Nested
+    @DisplayName("실제 주가 변화의 계산 오차")
+    @Tag("REQ-STAT-42")
+    class PriceChangeRounding {
+
+        private EventSeriesFixture flatStock() {
+            return EventSeriesFixture.around(list, D0_INDEX).model(0, 0);
+        }
+
+        @Test
+        void 올랐다가_제자리로_돌아온_종목은_정확히_0이다() {
+            // given: 1.01 × (100 / 101)은 1이지만 곱셈 오차로 1에서 벗어날 수 있다
+            EventSeriesFixture series = flatStock().abnormal(0, 0.01).abnormal(1, -1.0 / 101);
+
+            // when
+            EventReturn result = calculate(series);
+
+            // then
+            assertThat(result.change().win5()).isEqualTo(0.0);
+        }
+
+        @Test
+        void 정확히_5퍼센트_내린_종목은_경계_아래로_내려가지_않는다() {
+            // when
+            EventReturn result = calculate(flatStock().abnormal(0, -0.05));
+
+            // then
+            assertThat(result.change().win0()).isEqualTo(-0.05);
         }
     }
 

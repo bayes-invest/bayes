@@ -59,15 +59,18 @@ public final class StatsRows {
 
     /** 조회 테스트용 유형 통계 한 행. 세부 유형은 '-', visible은 표본 30건 이상이면 true (REQ-STAT-21). */
     public static void 유형_통계(JdbcTemplate jdbc, String typeCode, String market, int win, double meanCar, int sampleN) {
-        jdbc.update("""
-                INSERT INTO type_stat (
-                    type_code, sub_type, market, win, mean_car, median_car, win_rate, std_car, t_stat, sample_n,
-                    period_from, period_to, visible)
-                VALUES (?, '-', ?, ?, ?, 0.004, 0.55, 0.08, 2.1, ?, DATE '2021-01-04', DATE '2025-10-31', ?)
-                """, typeCode, market, win, meanCar, sampleN, sampleN >= 30);
+        jdbc.update(
+                """
+                        INSERT INTO type_stat (
+                            type_code, sub_type, market, win, mean_car, median_car, win_rate, std_car, t_stat,
+                            mean_ret, median_ret, ret_win_rate, car_bins, ret_bins, sample_n, period_from, period_to, visible)
+                        VALUES (?, '-', ?, ?, ?, 0.004, 0.55, 0.08, 2.1,
+                            0.015, 0.006, 0.53, '{1,2,3,4,5,6,7,8}', '{8,7,6,5,4,3,2,1}', ?, DATE '2021-01-04', DATE '2025-10-31', ?)
+                        """,
+                typeCode, market, win, meanCar, sampleN, sampleN >= 30);
     }
 
-    /** 집계 테스트용 이벤트 수익률. car_m1_*는 비운다. */
+    /** 집계 테스트용 이벤트 수익률. car_m1_*는 비우고 실제 주가 변화는 CAR와 같게 둔다. */
     public static void 이벤트_수익률(
             JdbcTemplate jdbc,
             String rceptNo,
@@ -81,8 +84,10 @@ public final class StatsRows {
             boolean complete) {
         jdbc.update("""
                 INSERT INTO event_return (
-                    rcept_no, d0, market, model, car_0_0, car_0_1, car_0_5, car_0_20, excluded_reason, complete)
-                VALUES (?, ?, ?, 'MARKET_MODEL', ?, ?, ?, ?, ?, ?)
-                """, rceptNo, Date.valueOf(d0), market, car00, car01, car05, car020, excludedReason, complete);
+                    rcept_no, d0, market, model, car_0_0, car_0_1, car_0_5, car_0_20,
+                    ret_0_0, ret_0_1, ret_0_5, ret_0_20, excluded_reason, complete)
+                VALUES (?, ?, ?, 'MARKET_MODEL', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """, rceptNo, Date.valueOf(d0), market, car00, car01, car05, car020, car00, car01, car05, car020,
+                excludedReason, complete);
     }
 }

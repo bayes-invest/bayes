@@ -24,6 +24,7 @@ public class JdbcTypeStatRepository implements TypeStatRepository {
                 .addValue("types", JdbcEventReturnRepository.mvpTypes())
                 .addValue("lower", TypeStatRule.WINSOR_LOWER)
                 .addValue("upper", TypeStatRule.WINSOR_UPPER)
+                .addValue("binEdges", TypeStatRule.binEdges())
                 .addValue("allSubTypes", TypeStatRule.ALL_SUB_TYPES)
                 .addValue("minSample", TypeStatRule.MIN_VISIBLE_SAMPLE);
         Integer written = jdbc.queryForObject(StatsSql.AGGREGATE_TYPE_STAT, params, Integer.class);

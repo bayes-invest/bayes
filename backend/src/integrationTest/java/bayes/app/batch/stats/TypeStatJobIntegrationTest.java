@@ -34,8 +34,10 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 class TypeStatJobIntegrationTest {
 
     private static final String SELECT_STATS = "SELECT * FROM type_stat ORDER BY type_code, sub_type, market, win";
+    // 배열 컬럼은 드라이버 객체끼리 같지 않아 글자로 바꿔 비교한다
+    private static final String SELECT_STATS_AS_TEXT = "SELECT CAST(to_json(t) AS text) FROM type_stat t ORDER BY type_code, sub_type, market, win";
     private static final LocalDate FIRST_D0 = LocalDate.of(2025, 1, 2);
-    private static final String STAT_KEY = "stat:RIGHTS_ISSUE:-:ALL";
+    private static final String STAT_KEY = "stat:v2:RIGHTS_ISSUE:-:ALL";
 
     private final JobOperator jobOperator;
     private final Job job;
@@ -83,6 +85,7 @@ class TypeStatJobIntegrationTest {
         // given
         JobExecution first = 실행한다();
         List<Map<String, Object>> rows = jdbc.queryForList(SELECT_STATS);
+        List<String> firstValues = jdbc.queryForList(SELECT_STATS_AS_TEXT, String.class);
 
         // when
         JobExecution second = 실행한다();
@@ -93,7 +96,7 @@ class TypeStatJobIntegrationTest {
             s.assertThat(second.getStatus()).isEqualTo(BatchStatus.COMPLETED);
             // 두 유형 × (KOSPI, KOSDAQ, ALL) × 창 0, 1, 5. 창 20은 값이 없다
             s.assertThat(rows).hasSize(18);
-            s.assertThat(jdbc.queryForList(SELECT_STATS)).isEqualTo(rows);
+            s.assertThat(jdbc.queryForList(SELECT_STATS_AS_TEXT, String.class)).isEqualTo(firstValues);
             s.assertThat(rows)
                     .filteredOn(row -> "RIGHTS_ISSUE".equals(row.get("type_code")) && "ALL".equals(row.get("market")))
                     .extracting(row -> row.get("sample_n"), row -> row.get("visible"))

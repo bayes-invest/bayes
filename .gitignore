@@ -33,6 +33,9 @@ replay_pid*
 .claude/settings.local.json
 .claude/logs/
 
+# impeccable(디자인 도구) 작업 폴더
+.impeccable/
+
 # Python cache
 __pycache__/
 
