@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 디자인 기준 센서: DESIGN.md 앞머리의 토큰 참조가 깨졌거나 컴포넌트의 글자 대비가 모자라면 실패한다.
-#   check-design.sh [파일]   (기본 DESIGN.md)
+# 디자인 기준 센서: docs/DESIGN.md 앞머리의 토큰 참조가 깨졌거나 컴포넌트의 글자 대비가 모자라면 실패한다.
+#   check-design.sh [파일]   (기본 docs/DESIGN.md)
 # 쓰이지 않는 토큰 같은 나머지 경고는 실패로 보지 않는다
 set -uo pipefail
-file="${1:-DESIGN.md}"
+file="${1:-docs/DESIGN.md}"
 [[ -f "$file" ]] || { echo "design: 파일 없음 ($file)"; exit 1; }
 json=$(npx --yes --ignore-scripts @google/design.md@0.5.0 lint "$file" 2>/dev/null)
 node -e '
