@@ -158,7 +158,7 @@ class ServerConfigurationBindingTest {
 
         @Test
         void 인증키_환경변수가_없으면_기동이_실패한다() {
-            runner.run(context -> assertThat(context).hasFailed());
+            runner.withPropertyValues("DART_API_KEY=").run(context -> assertThat(context).hasFailed());
         }
 
         @Test
