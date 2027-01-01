@@ -23,6 +23,7 @@ import urllib.request
 import zipfile
 
 BASE_URL = "https://opendart.fss.or.kr/api/"
+REPO_ROOT = os.path.normcase(os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..")))
 PAUSE_SECONDS = 0.15
 WIDE_DAYS = 730
 DETAIL_API = {
@@ -40,6 +41,10 @@ def cache_path(name):
     root = os.environ.get("DART_CACHE_DIR", "")
     if not root:
         sys.exit("DART_CACHE_DIR 환경변수로 원본 응답 저장 위치를 지정한다 (레포 밖)")
+    # 원본에는 개인정보가 있고 레포는 공개다
+    path = os.path.normcase(os.path.realpath(root))
+    if path == REPO_ROOT or path.startswith(REPO_ROOT + os.sep):
+        sys.exit("DART_CACHE_DIR는 레포 밖이어야 한다")
     os.makedirs(root, exist_ok=True)
     return os.path.join(root, name)
 

@@ -266,7 +266,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-CLS-35 | 정정 공시는 분류하되 `DisclosureClassifiedEvent.notifiable = false` (`notify`는 `Object.notify()`와 겹쳐 이름을 바꿨다, PLAN-48) | 명세 §11 | 단위 | DONE |
 | REQ-CLS-36 | 유형별 실제 공시 20건씩(총 140건) 골든셋에서 분류 정확도 95% 이상 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-37 | 분류 일정이 늦어지면 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE를 먼저 빼고 4종(유상증자, CB, 자사주, 공급계약)을 유지한다. 2026-11-14 적용: 4단계 상세 파서는 이 4종부터 구현한다. 구현 순서일 뿐이고 REQ-CLS-02의 7종, REQ-CLS-36과 REQ-SUM-15의 140건, 게이트 1 기준(1차 분류 7종 대상)은 그대로다 | 기획 §7, 명세 §2 | 수동 | TODO |
-| REQ-CLS-38 | 원문 API 엔드포인트는 공식 문서의 것만, 원문의 코드와 라벨은 실제 응답으로 확인한 매핑표(PRE-05, `research/dart/RESULT.md`)에 있는 것만 쓴다. 코드는 공식 설명이 없어 전용 API 값과 대조해 확인했다 (PLAN-84 D3) | 명세 §11 | 계약 | TODO |
+| REQ-CLS-38 | 원문 API 엔드포인트는 공식 문서의 것만, 원문의 코드와 라벨은 실제 응답으로 확인한 매핑표(PRE-05, `research/dart/RESULT.md`)에 있는 것만 쓴다. 코드는 공식 설명이 없어 전용 API 값과 대조했고, 대응 필드가 없는 것은 원문의 항목 이름으로 확인했다 (PLAN-84 D3) | 명세 §11 | 계약 | TODO |
 
 ### STAT 통계
 
