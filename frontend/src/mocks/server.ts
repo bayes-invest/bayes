@@ -103,6 +103,8 @@ createServer((request, response) => {
     return send(200, { data: mockDay === 'unknown' ? null : mockClosures(requested), meta });
   const rceptNo = /^\/api\/disclosures\/(\d{14})$/.exec(url.pathname)?.[1];
   const item = rceptNo && items(rceptNo.slice(0, 8)).find((each) => each.rceptNo === rceptNo);
+  if (item && process.env.MOCK_DETAIL === 'fail')
+    return send(500, { status: 500, code: 'COM-999' });
   if (item) return send(200, { data: mockDetail(item, process.env.MOCK_DETAIL), meta });
   if (url.pathname !== '/api/disclosures') return send(404, { status: 404, code: 'COM-001' });
 

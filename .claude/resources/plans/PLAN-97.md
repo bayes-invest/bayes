@@ -73,6 +73,8 @@
 | REQ-DIS-15, REQ-DIS-07 | 단위 | 먼저 | `frontend/src/components/stat-section.test.tsx` | 통계 고지가 비면 통계 구역을 그리지 않는다 |
 | REQ-WEB-04, REQ-WEB-34 | 단위 | 나중 | `backend/src/test/java/bayes/module/web/dto/FactViewsTest.java` | 유형별 핵심 숫자와 차례, 읽지 못한 값은 뺀다 |
 | REQ-WEB-39 | 단위 | 나중 | `backend/src/test/java/bayes/module/web/DetailTypeNameTest.java` | 세부 유형 이름, 확실하지 않으면 유형 이름만 |
+| REQ-WEB-40 | 단위 | 나중 | `frontend/src/app/d/[rceptNo]/unavailable.test.tsx` | 없는 공시는 오늘의 목록, 목록이 비거나 실패하면 목록으로 가는 줄, 불러오기 실패는 원문과 목록 |
+| REQ-WEB-04 | 단위 | 나중 | `frontend/src/lib/type-help.test.ts` | 유형 이름 14개에 도움말이 있다 |
 | REQ-WEB-04, REQ-WEB-12, REQ-WEB-19 | 단위 | 나중 | `frontend/src/app/d/[rceptNo]/page.test.tsx` | 핵심 숫자가 빈 항목을 뺀다, 정정 표시, 원문 링크 |
 
 ## Deviation Log
@@ -83,4 +85,6 @@
 - 핵심 숫자의 항목 이름: 시안에 없는 것(취득 예정 금액, 소각 금액, 소각 주식 수, 1주당 배정 주식 수, 계약 금액, 최근 매출액 대비, 보유 비율, 증감 비율)은 REQ-CLS-21~25의 이름을 썼다. 자금 목적은 DART 항목 이름이다
 - 모든 기간의 표본이 모자라면 5일 뒤의 건수를 쓴다 - 이유: 처음에 보이는 기간이다
 - `disclosure-row.tsx`: 미리 불러오기를 껐다 - 이유: 많은 날에는 목록의 줄마다 요청이 나간다
-- 남은 것: 404와 상세를 불러오지 못했을 때의 화면 문구가 정해지지 않아 Next.js 기본 화면이 나온다
+- 404와 불러오기 실패 화면 추가(REQ-WEB-40): `not-found.tsx`, `error.tsx`, `disclosure-unavailable.tsx` - 이유: 목록이 상세로 연결되어 Next.js 기본 영어 화면을 사용자가 보게 된다. 사용자가 시안과 문구를 확정했다(2027-01-01)
+- 리뷰 반영: 면책이 비어도 통계 구역을 숨김, 금액과 가격과 주식 수의 0을 뺌, 낭독기 알림 영역을 하나로 합침, 표본 줄의 자리를 비워 기간 탭을 고정
+- 통계 실패나 원문을 읽는 중의 화면이 5분 캐시에 남는 문제는 #102에서 다룬다

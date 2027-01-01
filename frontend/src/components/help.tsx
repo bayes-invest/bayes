@@ -11,7 +11,7 @@ export function Help({ title, onPanel = false, children }: Props) {
   return (
     <details className={`mt-4 ${styles.help}`}>
       <summary
-        className={`inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-sm px-5 text-label font-bold text-brand ${button}`}
+        className={`inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-sm px-5 py-2 text-label font-bold text-brand ${button}`}
       >
         {title}
         <svg

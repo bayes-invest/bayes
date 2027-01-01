@@ -24,7 +24,11 @@ export default async function DisclosurePage({ params }: Props) {
       <SiteHeader />
       <main className="flex flex-1 flex-col pc:grid pc:grid-cols-2">
         <DisclosureSummary detail={data} />
-        <StatSection typeName={data.typeName} stats={data.stats} notice={data.statNotice} />
+        <StatSection
+          typeName={data.typeName}
+          stats={data.stats}
+          notice={meta.disclaimer ? data.statNotice : null}
+        />
       </main>
       <SiteFooter disclaimer={meta.disclaimer} onPanel />
     </div>

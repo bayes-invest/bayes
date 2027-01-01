@@ -24,11 +24,11 @@ export type StatSectionProps = {
   notice?: string | null;
 };
 
-/** 통계 고지를 받지 못하면 그리지 않는다 (REQ-DIS-15) */
+/** 면책이나 통계 고지를 받지 못하면 그리지 않는다 (REQ-DIS-15) */
 export function StatSection({ typeName, stats, notice }: StatSectionProps) {
   if (!notice) return null;
   return (
-    <section className="rounded-t-lg bg-panel px-gutter py-12 pc:rounded-tr-none pc:py-16 pc:pl-18">
+    <section className="flex-1 rounded-t-lg bg-panel px-gutter py-12 pc:rounded-tr-none pc:py-16 pc:pl-18">
       {stats && stats.reason === null ? (
         <Stats typeName={typeName} windows={stats.windows} notice={notice} />
       ) : (
@@ -98,16 +98,24 @@ function Stats({ typeName, windows, notice }: StatsProps) {
         {`과거 ${typeName} 공시,`}
         <br />그 뒤 주가는 어땠나요?
       </Title>
-      {current?.periodText && (
-        <p className="mt-2 text-label text-ink-secondary tabular-nums">
-          {`${current.periodText} 공시 ${current.sampleText}을 모았어요`}
-        </p>
-      )}
-      {current?.allMarketBasis && <p className="text-label text-ink-secondary">전체 시장 기준</p>}
+      <div className={`mt-2 text-label text-ink-secondary ${basisHeight(windows)}`}>
+        {current?.periodText && (
+          <p className="tabular-nums">
+            {`${current.periodText} 공시 ${current.sampleText}을 모았어요`}
+          </p>
+        )}
+        {current?.allMarketBasis && <p>전체 시장 기준</p>}
+      </div>
       <PeriodTabs windows={windows} selected={win} onSelect={setWin} />
-      {current && measure ? (
-        <>
+      <div className="mt-6 text-body" aria-live="polite">
+        {measure ? (
           <Figures measure={measure} marketRelative={marketRelative} />
+        ) : (
+          <SmallSample typeName={typeName} sampleText={current?.sampleText ?? ''} />
+        )}
+      </div>
+      {current && measure && (
+        <>
           <label className="mt-4 flex min-h-11 cursor-pointer items-center justify-between gap-4 text-body font-medium">
             시장 대비
             <input
@@ -121,15 +129,19 @@ function Stats({ typeName, windows, notice }: StatsProps) {
           <ReadingHelp sampleText={current.sampleText} />
           <StatDistribution bins={measure.bins} marketRelative={marketRelative} />
         </>
-      ) : (
-        <div className="mt-6 text-body" aria-live="polite">
-          <SmallSample typeName={typeName} sampleText={current?.sampleText ?? ''} />
-        </div>
       )}
       <p className="mt-8 text-label font-heavy text-balance pc:mt-10">{notice}</p>
       <PriceSource />
     </>
   );
+}
+
+/** 표본이 모자란 기간을 골라도 탭이 움직이지 않게 가장 긴 기간의 줄 수만큼 자리를 둔다 */
+function basisHeight(windows: WindowStat[]) {
+  const lines = windows.map(
+    ({ periodText, allMarketBasis }) => Number(periodText !== null) + Number(allMarketBasis),
+  );
+  return Math.max(...lines) > 1 ? 'min-h-[2lh]' : 'min-h-[1lh]';
 }
 
 type PeriodTabsProps = {
@@ -168,8 +180,8 @@ function PeriodTabs({ windows, selected, onSelect }: PeriodTabsProps) {
 
 function Figures({ measure, marketRelative }: { measure: StatMeasure; marketRelative: boolean }) {
   return (
-    <div aria-live="polite">
-      <p className="mt-6 text-body">
+    <>
+      <p>
         {marketRelative
           ? '주가 변화에서 시장 변화를 뺀 값이에요.'
           : '공시 전 마지막 종가와 비교했어요.'}
@@ -182,7 +194,7 @@ function Figures({ measure, marketRelative }: { measure: StatMeasure; marketRela
           <dd className="font-heavy">{measure.positiveText}</dd>
         </div>
       </dl>
-    </div>
+    </>
   );
 }
 

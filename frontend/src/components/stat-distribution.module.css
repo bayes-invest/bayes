@@ -60,6 +60,10 @@
     padding: 6px 0;
   }
 
+  .rows tbody:not(:last-child) .row:last-child {
+    padding-bottom: 12px;
+  }
+
   .rows .row > * {
     width: auto;
     padding: 0 !important;

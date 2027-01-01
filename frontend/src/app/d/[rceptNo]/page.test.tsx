@@ -21,11 +21,11 @@ const DETAIL: DisclosureDetail = {
 };
 
 const fetchMock = vi.fn<typeof fetch>();
-const respond = (detail: Partial<DisclosureDetail> = {}) =>
+const respond = (detail: Partial<DisclosureDetail> = {}, disclaimer = '[DISCLAIMER_SHORT]') =>
   fetchMock.mockImplementation(async () =>
     Response.json({
       data: { ...DETAIL, ...detail },
-      meta: { asOf: '', disclaimer: '[DISCLAIMER_SHORT]' },
+      meta: { asOf: '', disclaimer },
     }),
   );
 const props = (rceptNo = RCEPT_NO) => ({ params: Promise.resolve({ rceptNo }) });
@@ -97,6 +97,14 @@ describe('REQ-WEB-04 공시 상세 화면', () => {
 
   it('통계 고지가 없으면 통계 구역만 그리지 않는다 (REQ-DIS-15)', async () => {
     respond({ statNotice: null });
+    await open();
+
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2 })).not.toBeInTheDocument();
+  });
+
+  it('면책이 비면 통계 구역만 그리지 않는다 (REQ-DIS-15)', async () => {
+    respond({}, '');
     await open();
 
     expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
