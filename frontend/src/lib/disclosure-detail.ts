@@ -40,13 +40,18 @@ export type DisclosureDetail = {
   statNotice: string | null;
 };
 
-/** 없는 공시면 null */
+export type LoadedDetail = { body: ApiResponse<DisclosureDetail>; settled: boolean };
+
+/** 없는 공시면 null. settled는 백엔드가 캐시해도 된다고 한 응답이다 */
 export async function fetchDisclosureDetail(
   { baseUrl, rceptNo }: { baseUrl: string; rceptNo: string },
   init: RequestInit,
-): Promise<ApiResponse<DisclosureDetail> | null> {
+): Promise<LoadedDetail | null> {
   const response = await fetch(`${baseUrl}/api/disclosures/${rceptNo}`, init);
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`공시 상세 응답 ${response.status}`);
-  return response.json();
+  return {
+    body: await response.json(),
+    settled: !response.headers.get('cache-control')?.includes('no-store'),
+  };
 }

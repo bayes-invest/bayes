@@ -1,4 +1,4 @@
-/** 상세 화면 목업. 통계를 보일 수 없는 상태는 MOCK_DETAIL=small, mixed, unread, error, partial, nonotice로, 상세 API 실패는 fail로 고른다 */
+/** 상세 화면 목업. 통계를 보일 수 없는 상태는 MOCK_DETAIL=small, mixed, unread, reading(원문을 읽는 중), error, partial, nonotice로, 상세 API 실패는 fail로 고른다 */
 type Item = {
   rceptNo: string;
   corpName: string;
@@ -128,6 +128,7 @@ export function mockDetail(item: Item, mode = '') {
     case 'mixed':
       return { ...detail, ...rightsIssue, stats: { reason: 'MIXED', windows: [] } };
     case 'unread':
+    case 'reading':
       return { ...detail, ...rightsIssue, facts: [], stats: { reason: 'UNREAD', windows: [] } };
     case 'error':
       return { ...detail, stats: null };
