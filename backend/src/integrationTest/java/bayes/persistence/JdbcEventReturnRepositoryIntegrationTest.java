@@ -12,6 +12,7 @@ import bayes.domain.stats.EventModel;
 import bayes.domain.stats.EventReturn;
 import bayes.domain.stats.EventTarget;
 import bayes.domain.stats.ExcludedReason;
+import bayes.domain.stats.PriceChanges;
 import bayes.fixture.StatsRows;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -61,7 +62,7 @@ class JdbcEventReturnRepositoryIntegrationTest {
 
     private static EventReturn 결과(LocalDate d0, boolean complete) {
         return new EventReturn(d0, Market.KOSPI, EventModel.MARKET_MODEL, new Cars(0.01, 0.02, null, null),
-                new Cars(0.011, 0.021, null, null), null, complete);
+                new Cars(0.011, 0.021, null, null), new PriceChanges(0.012, -0.022, null, null), null, complete);
     }
 
     @Nested
@@ -171,6 +172,22 @@ class JdbcEventReturnRepositoryIntegrationTest {
         }
 
         @Test
+        @Tag("REQ-STAT-41")
+        void complete여도_CAR만_있고_주가_변화가_비어_있으면_다시_고른다() {
+            // given: 주가 변화를 모르는 옛 버전이 저장한 행
+            repository.upsertAll(Map.of("20250102000001", 결과(LocalDate.of(2025, 1, 3), true), "20250102000004",
+                    결과(LocalDate.of(2025, 1, 3), true)));
+            jdbc.update("UPDATE event_return SET ret_0_0 = NULL, ret_0_1 = NULL WHERE rcept_no = '20250102000001'");
+
+            // when
+            List<EventTarget> targets = repository.findTargetsAfter(null, null, BASE_DATE, false, 10);
+
+            // then
+            assertThat(targets).extracting(EventTarget::rceptNo)
+                    .containsExactly("20250102000001", "20250102000002", "20250102000003");
+        }
+
+        @Test
         void recompute면_complete인_결과도_다시_고른다() {
             // given
             repository.upsertAll(Map.of("20250102000001", 결과(LocalDate.of(2025, 1, 3), true)));
@@ -253,11 +270,38 @@ class JdbcEventReturnRepositoryIntegrationTest {
         }
 
         @Test
+        @Tag("REQ-DB-13")
+        @Tag("REQ-STAT-41")
+        void 실제_주가_변화는_창마다_저장하고_다시_쓰면_덮어쓴다() {
+            // given
+            repository.upsertAll(Map.of("20250102000001", 결과(LocalDate.of(2025, 1, 3), false)));
+            Map<String, Object> first = 행();
+            EventReturn later = new EventReturn(LocalDate.of(2025, 1, 3), Market.KOSPI, EventModel.MARKET_MODEL,
+                    new Cars(0.01, 0.02, 0.03, 0.04), Cars.empty(), new PriceChanges(0.1, 0.2, 0.3, 0.4), null, true);
+
+            // when
+            repository.upsertAll(Map.of("20250102000001", later));
+
+            // then
+            Map<String, Object> second = 행();
+            assertSoftly(s -> {
+                s.assertThat(first.get("ret_0_0")).isEqualTo(0.012);
+                s.assertThat(first.get("ret_0_1")).isEqualTo(-0.022);
+                s.assertThat(first.get("ret_0_5")).isNull();
+                s.assertThat(first.get("ret_0_20")).isNull();
+                s.assertThat(second.get("ret_0_0")).isEqualTo(0.1);
+                s.assertThat(second.get("ret_0_1")).isEqualTo(0.2);
+                s.assertThat(second.get("ret_0_5")).isEqualTo(0.3);
+                s.assertThat(second.get("ret_0_20")).isEqualTo(0.4);
+            });
+        }
+
+        @Test
         @Tag("REQ-STAT-14")
         void 제외_결과는_시장과_모형과_CAR를_비우고_사유를_남긴다() {
             // given
             EventReturn excluded = new EventReturn(LocalDate.of(2025, 1, 3), null, null, Cars.empty(), Cars.empty(),
-                    ExcludedReason.NO_PRICE, true);
+                    PriceChanges.empty(), ExcludedReason.NO_PRICE, true);
 
             // when
             repository.upsertAll(Map.of("20250102000001", 결과(LocalDate.of(2025, 1, 3), false)));
@@ -270,6 +314,7 @@ class JdbcEventReturnRepositoryIntegrationTest {
                 s.assertThat(row.get("market")).isNull();
                 s.assertThat(row.get("model")).isNull();
                 s.assertThat(row.get("car_0_0")).isNull();
+                s.assertThat(row.get("ret_0_0")).isNull();
                 s.assertThat(row.get("complete")).isEqualTo(true);
             });
         }

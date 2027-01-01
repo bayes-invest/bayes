@@ -6,6 +6,7 @@ import bayes.domain.stats.EventCandidate;
 import bayes.domain.stats.EventDayRow;
 import bayes.domain.stats.EventReturn;
 import bayes.domain.stats.EventTarget;
+import bayes.domain.stats.PriceChanges;
 import bayes.domain.stats.port.EventReturnRepository;
 import bayes.persistence.sql.StatsSql;
 import lombok.RequiredArgsConstructor;
@@ -126,6 +127,7 @@ public class JdbcEventReturnRepository implements EventReturnRepository {
     private static SqlParameterSource parametersOf(String rceptNo, EventReturn result) {
         Cars car = result.car();
         Cars prev = result.carFromPrev();
+        PriceChanges change = result.change();
         return new MapSqlParameterSource().addValue("rceptNo", rceptNo)
                 .addValue("d0", result.d0())
                 .addValue("market", result.market() == null ? null : result.market().name(), Types.VARCHAR)
@@ -138,6 +140,10 @@ public class JdbcEventReturnRepository implements EventReturnRepository {
                 .addValue("carM11", prev.win1(), Types.DOUBLE)
                 .addValue("carM15", prev.win5(), Types.DOUBLE)
                 .addValue("carM120", prev.win20(), Types.DOUBLE)
+                .addValue("ret00", change.win0(), Types.DOUBLE)
+                .addValue("ret01", change.win1(), Types.DOUBLE)
+                .addValue("ret05", change.win5(), Types.DOUBLE)
+                .addValue("ret020", change.win20(), Types.DOUBLE)
                 .addValue("excludedReason", result.excludedReason() == null ? null : result.excludedReason().name(),
                         Types.VARCHAR)
                 .addValue("complete", result.complete());

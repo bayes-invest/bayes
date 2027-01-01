@@ -256,8 +256,11 @@ class EventReturnJobIntegrationTest {
                 s.assertThat(early.get("complete")).isEqualTo(false);
                 s.assertThat(early.get("car_0_20")).isNull();
                 s.assertThat(early.get("car_0_5")).isNotNull();
+                s.assertThat(early.get("ret_0_20")).isNull();
+                s.assertThat(early.get("ret_0_5")).isNotNull();
                 s.assertThat(later.get("complete")).isEqualTo(true);
                 s.assertThat(later.get("car_0_20")).isNotNull();
+                s.assertThat(later.get("ret_0_20")).isNotNull();
             });
         }
     }

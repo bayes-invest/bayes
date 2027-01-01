@@ -16,7 +16,7 @@ import pandas as pd
 from stats.aggregate import aggregate, aggregate_sub_types
 from stats.calendar import event_day
 from stats.cars import compute_event, index_returns
-from stats.compare import TOLERANCE, compare_type_stat
+from stats.compare import TOLERANCE, compare_price_change, compare_type_stat
 from stats.returns import daily_returns
 from stats.screening import screen
 from stats.types import WINDOWS, Bar, Event, Sample, StatRow
@@ -50,21 +50,25 @@ def main():
     py_m1 = aggregate([to_sample(r, -1) for r in results.values() if r["market"]])
     java_stat = load_java_stat(data["type_stat"])
     report = compare_type_stat(py_stat, java_stat, EXPECTED_KEYS)
-    sub_report = compare_type_stat(
-        aggregate_sub_types([to_sample(r, 0) for r in results.values() if r["market"]]),
-        load_java_sub_stat(data["type_stat"]))
+    py_sub = aggregate_sub_types([to_sample(r, 0) for r in results.values() if r["market"]])
+    java_sub = load_java_sub_stat(data["type_stat"])
+    sub_report = compare_type_stat(py_sub, java_sub)
+    ret_report = compare_price_change(py_stat, java_stat, EXPECTED_KEYS)
+    ret_sub_report = compare_price_change(py_sub, java_sub)
 
     event_diffs = diff_events(results, data["event_return"])
     event_diffs.to_csv(os.path.join(src, "events_diff.csv"), index=False)
     # pandas의 != 는 None끼리도 다르다고 보므로 값끼리 비교한다
     d0_mismatch = sum(1 for a, b in zip(d0_rows["py_d0"], d0_rows["java_d0"]) if a != b)
 
-    write_result(report, sub_report, py_stat, py_m1, results, data["event_return"], data["disclosure"], event_diffs,
+    write_result(report, sub_report, ret_report, ret_sub_report, py_stat, py_sub, py_m1, results, data["event_return"], data["disclosure"], event_diffs,
                  d0_mismatch, len(d0_rows), base_date)
     print("판정:", "통과" if report.passed else "실패", f"(키 {len(report.rows)}개)")
     print("세부 유형 판정:", "통과" if sub_report.passed else "실패", f"(키 {len(sub_report.rows)}개)")
+    print("실제 주가 변화 판정:", "통과" if ret_report.passed else "실패", f"(키 {len(ret_report.rows)}개)")
+    print("실제 주가 변화 세부 유형 판정:", "통과" if ret_sub_report.passed else "실패", f"(키 {len(ret_sub_report.rows)}개)")
     print("결과:", RESULT_PATH)
-    if not (report.passed and sub_report.passed):
+    if not all(r.passed for r in (report, sub_report, ret_report, ret_sub_report)):
         raise SystemExit(1)
 
 
@@ -140,7 +144,7 @@ def compute_all(targets, events, data, days):
             reason = res.excluded_reason or screen(t, events[stock], days)
             results[t.rcept_no] = {
                 "type_code": t.type_code, "d0": t.d0, "market": res.market, "model": res.model,
-                "cars": res.cars, "excluded_reason": reason, "complete": res.complete,
+                "cars": res.cars, "rets": res.rets, "excluded_reason": reason, "complete": res.complete,
             }
     return results
 
@@ -159,7 +163,8 @@ def text(v):
 
 def to_sample(r, start):
     return Sample(r["type_code"], r["market"], r["d0"], r["excluded_reason"], r["complete"],
-                  {k: r["cars"][(start, k)] for k in WINDOWS}, r["sub_type"], r["confidence"])
+                  {k: r["cars"][(start, k)] for k in WINDOWS}, r["sub_type"], r["confidence"],
+                  r["rets"] if start == 0 else None)
 
 
 def load_java_stat(df):
@@ -174,7 +179,13 @@ def load_java_sub_stat(df):
 def java_row(r):
     return StatRow(
         float(r.mean_car), float(r.median_car), float(r.win_rate), none(r.std_car), none(r.t_stat),
-        int(r.sample_n), r.period_from.date(), r.period_to.date(), as_bool(r.visible))
+        int(r.sample_n), r.period_from.date(), r.period_to.date(), as_bool(r.visible),
+        float(r.mean_ret), float(r.median_ret), float(r.ret_win_rate), bins(r.car_bins), bins(r.ret_bins))
+
+
+def bins(v):
+    """Postgres 배열 글자({1,2,3})."""
+    return tuple(int(x) for x in v.strip("{}").split(","))
 
 
 def none(v):
@@ -204,6 +215,10 @@ def diff_events(results, java):
             b = none(getattr(j, f"car_{'m1' if s == -1 else '0'}_{k}"))
             if (a is None) != (b is None) or (a is not None and abs(a - b) > CAR_EPS):
                 out.append((rcept_no, f"car_{s}_{k}", a, b))
+        for k, a in p["rets"].items():
+            b = none(getattr(j, f"ret_0_{k}"))
+            if (a is None) != (b is None) or (a is not None and abs(a - b) > CAR_EPS):
+                out.append((rcept_no, f"ret_0_{k}", a, b))
     return pd.DataFrame(out, columns=["rcept_no", "field", "python", "java"])
 
 
@@ -237,7 +252,25 @@ def sub_type_section(report, results):
     return lines
 
 
-def write_result(report, sub_report, py_stat, py_m1, results, java_er, disclosure, event_diffs, d0_mismatch, d0_total, base_date):
+def price_change_section(report, sub_report, py_stat, py_sub):
+    lines = ["", "## 실제 주가 변화 판정 (PLAN-98, REQ-STAT-42)", "",
+             "평균 차이가 허용 범위이고 중앙값, 0보다 큰 비율, 표본 수, CAR와 주가 변화의 구간별 건수가 모두 같아야 O다", ""]
+    for name, r in (("유형 전체", report), ("세부 유형", sub_report)):
+        worst = max((x.diff for x in r.rows if x.diff is not None), default=None)
+        lines.append(f"- {name}: 키 {len(r.rows)}개, 평균 최대 차이 {pct(worst, 6)}%p: **{'통과' if r.passed else '실패'}**")
+    lines += ["", "구간은 -15% 미만, -15 ~ -10, -10 ~ -5, -5 ~ 0, 0 ~ 5, 5 ~ 10, 10 ~ 15, 15% 이상 순서이고 아래 경계를 포함한다", "",
+              "| 유형 | 세부 유형 | 시장 | 창 | Python | Java | 차이(%p) | 주가 변화 구간별 건수 | 판정 |",
+              "|---|---|---|---|---|---|---|---|---|"]
+    for r in report.rows + sub_report.rows:
+        t, sub, m, w = r.key if len(r.key) == 4 else (r.key[0], ALL_SUB_TYPES, *r.key[1:])
+        stat = (py_sub if len(r.key) == 4 else py_stat).get(r.key)
+        counts = " / ".join(f"{n:,}" for n in stat.ret_bins) if stat else "-"
+        lines.append(f"| {t} | {sub} | {m} | {w} | {pct(r.py_mean)} | {pct(r.java_mean)} | {pct(r.diff, 6)} | {counts} | {'O' if r.ok else 'X'} |")
+    return lines
+
+
+def write_result(report, sub_report, ret_report, ret_sub_report, py_stat, py_sub, py_m1, results, java_er, disclosure,
+                 event_diffs, d0_mismatch, d0_total, base_date):
     lines = [
         "# 통계 교차검증 결과 (PLAN-52, REQ-STAT-36)",
         "",
@@ -256,6 +289,7 @@ def write_result(report, sub_report, py_stat, py_m1, results, java_er, disclosur
         lines.append(f"| {t} | {m} | {w} | {pct(r.py_mean)} | {pct(r.java_mean)} | {pct(r.diff, 6)} | {'O' if r.ok else 'X'} |")
 
     lines += sub_type_section(sub_report, results)
+    lines += price_change_section(ret_report, ret_sub_report, py_stat, py_sub)
 
     py_reasons = Counter((r["type_code"], r["excluded_reason"] or "표본") for r in results.values())
     types_by_rcept = dict(zip(disclosure.rcept_no, disclosure.type_code))

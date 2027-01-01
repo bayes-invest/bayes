@@ -13,6 +13,13 @@ public final class TypeStatRule {
     /** 세부 유형이 없는 집계의 sub_type (REQ-DB-14). */
     public static final String ALL_SUB_TYPES = "-";
 
+    /** REQ-STAT-42: 8구간의 경계. 경계 값은 위 구간에 들어간다. */
+    private static final double[] BIN_EDGES = {-0.15, -0.10, -0.05, 0, 0.05, 0.10, 0.15};
+
     private TypeStatRule() {
+    }
+
+    public static double[] binEdges() {
+        return BIN_EDGES.clone();
     }
 }

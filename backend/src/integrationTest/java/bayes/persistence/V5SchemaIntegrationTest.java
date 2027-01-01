@@ -115,10 +115,22 @@ class V5SchemaIntegrationTest {
             jdbc.update(
                     """
                             INSERT INTO type_stat (
-                                type_code, market, win, mean_car, median_car, win_rate, sample_n, period_from, period_to, visible)
-                            VALUES (?, ?, ?, 0, 0, 0, 1, DATE '2025-01-03', DATE '2025-01-03', false)
+                                type_code, market, win, mean_car, median_car, win_rate, mean_ret, median_ret, ret_win_rate,
+                                car_bins, ret_bins, sample_n, period_from, period_to, visible)
+                            VALUES (?, ?, ?, 0, 0, 0, 0, 0, 0, '{0,0,0,0,1,0,0,0}', '{0,0,0,0,1,0,0,0}', 1, DATE '2025-01-03', DATE '2025-01-03', false)
                             """,
                     typeCode, market, win);
+        }
+
+        @Test
+        @Tag("REQ-STAT-42")
+        void 구간별_건수는_8개만_받는다() {
+            // given
+            넣는다("RIGHTS_ISSUE", "ALL", 0);
+
+            // when & then
+            assertThatThrownBy(() -> jdbc.update("UPDATE type_stat SET ret_bins = '{1,0,0,0,0,0,0}'"))
+                    .isInstanceOf(DataIntegrityViolationException.class);
         }
 
         @Test
