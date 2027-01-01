@@ -166,6 +166,20 @@ describe('REQ-WEB-36 유형 탭', () => {
     expect(companies()).toHaveLength(4);
   });
 
+  it('목록 중간에서 이미 고른 유형을 다시 눌러도 첫 공시로 올라간다', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, -100, 0, 0),
+    );
+
+    press(/전체/);
+
+    expect(scrollBy).toHaveBeenCalledWith(0, -100);
+  });
+
   it('새 공시로 건수가 바뀌어도 탭 순서를 지키고 새 유형은 끝에 붙인다', async () => {
     serve(TODAY);
     render(<DisclosureFeed initial={TODAY} />);

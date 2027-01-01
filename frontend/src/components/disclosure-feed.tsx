@@ -58,13 +58,13 @@ export function DisclosureFeed({ initial, initialClosures = null }: Props) {
   }, [feed]);
 
   const select = (type: string | null) => {
-    if (type === feed.selectedType) return;
     readingRef.current = null;
     // 목록 중간에서 유형을 바꾸면 고른 유형의 첫 공시부터 보인다
     if (listRef.current) {
       const hidden = listRef.current.getBoundingClientRect().top - coveredHeight(listRef.current);
       if (hidden < 0) window.scrollBy(0, hidden);
     }
+    if (type === feed.selectedType) return;
     setPicks((count) => count + 1);
     setFeed((current) => selectType(current, type));
   };

@@ -162,7 +162,7 @@ function DayCell({ dayText, date, today, month, weekend }: DayCellProps) {
   );
 }
 
-/** 오늘 쉬는 이유는 아래 판에 나온다. 이유로 쓰지 않는 연말 휴장일만 오늘이어도 이름을 쓴다 */
+/** 오늘 쉬는 이유는 본문에 나온다. 이유로 쓰지 않는 연말 휴장일만 오늘이어도 이름을 쓴다 */
 function Legend({ today, month }: { today: string; month: ClosureMonth }) {
   const closures = month.closures.filter(({ date, marketOnly }) => date !== today || marketOnly);
   const hasToday = today.startsWith(month.month);
