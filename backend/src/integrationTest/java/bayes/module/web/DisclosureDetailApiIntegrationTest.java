@@ -86,7 +86,7 @@ class DisclosureDetailApiIntegrationTest {
     private void 제3자배정_300억_원을_읽었다() {
         jdbc.update("""
                 UPDATE disclosure
-                SET sub_type = 'THIRD_PARTY', confidence = 'CERTAIN',
+                SET processing_stage = 'CLASSIFIED', sub_type = 'THIRD_PARTY', confidence = 'CERTAIN',
                     facts = '{"totalAmount": 30000000000, "facility": 30000000000}'::jsonb
                 """);
     }
@@ -153,6 +153,31 @@ class DisclosureDetailApiIntegrationTest {
         조회한다().andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.typeName").value("유상증자"))
                 .andExpect(jsonPath("$.data.facts", hasSize(0)))
+                .andExpect(jsonPath("$.data.stats.reason").value("UNREAD"));
+    }
+
+    @Test
+    @Tag("REQ-WEB-17")
+    void 원문을_읽는_중이면_캐시하지_않게_한다() throws Exception {
+        // given
+        수집(DisclosureTypeCode.RIGHTS_ISSUE);
+
+        // when & then
+        조회한다().andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "no-store"))
+                .andExpect(jsonPath("$.data.settled").doesNotExist());
+    }
+
+    @Test
+    @Tag("REQ-WEB-17")
+    void 끝내_읽지_못한_공시는_5분_캐시한다() throws Exception {
+        // given
+        수집(DisclosureTypeCode.RIGHTS_ISSUE);
+        jdbc.update("UPDATE disclosure SET processing_stage = 'FAILED'");
+
+        // when & then
+        조회한다().andExpect(status().isOk())
+                .andExpect(header().string(HttpHeaders.CACHE_CONTROL, "max-age=300, public"))
                 .andExpect(jsonPath("$.data.stats.reason").value("UNREAD"));
     }
 

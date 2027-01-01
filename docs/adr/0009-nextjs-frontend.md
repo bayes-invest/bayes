@@ -51,5 +51,5 @@
 - 목업 데이터: 테스트와 로컬 개발에서만 쓰고, 운영 빌드가 목업을 불러오면 실패시킨다(장치는 뼈대 이슈). 가짜 통계가 공개 화면에 나가지 않게 한다 (절대 규칙 C)
 - 리뷰 기준: 프론트 화면 문구도 compliance-reviewer 대상이다. 프론트 코드의 REQ 대비 동작(30초 갱신, 재검증 주기, 경로 변수 404)을 볼 리뷰어 배정은 뼈대 이슈에서 정한다
 - 전제 조건: Vercel이 부를 수 있는 백엔드 외부 HTTPS 주소. ADR-0004 전제 조건 표의 "외부 HTTPS"와 같은 항목이고 아직 미확인이다. 그 전에는 목업 데이터나 로컬 백엔드로 개발한다
-- 확인 필요: Hobby 플랜에서 함수 리전을 서울(`icn1`)로 고를 수 있는지는 배포 때 확인한다
+- 함수 리전은 서울(`icn1`)이다. Hobby 플랜에서 고를 수 있는 것을 첫 미리보기 배포에서 확인했다 (#106, 2027-01-01)
 - 개발 도구(구조 결정은 아니다, 뼈대 이슈에서 설치): impeccable(디자인 스킬은 하나만), Vercel react-best-practices, composition-patterns, web-design-guidelines, typescript-lsp, next-devtools-mcp, chrome-devtools-mcp, 내장 dataviz. 다듬기 단계에서 fix-layout-shift. 디자인 스킬이 화면 문구를 지어내지 않게 `frontend.md`가 막는다
