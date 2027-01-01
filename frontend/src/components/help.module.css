@@ -1,0 +1,34 @@
+.help {
+  interpolate-size: allow-keywords;
+}
+
+.help summary::-webkit-details-marker {
+  display: none;
+}
+
+.help summary svg {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.help[open] summary svg {
+  transform: rotate(180deg);
+}
+
+.help::details-content {
+  height: 0;
+  overflow: clip;
+  transition:
+    height 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    content-visibility 0.24s allow-discrete;
+}
+
+.help[open]::details-content {
+  height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help summary svg,
+  .help::details-content {
+    transition: none;
+  }
+}
