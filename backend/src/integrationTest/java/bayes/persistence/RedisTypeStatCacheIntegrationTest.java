@@ -36,8 +36,8 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 class RedisTypeStatCacheIntegrationTest {
 
     private static final String STAT_PATTERN = "stat:*";
-    private static final List<String> STAT_KEYS = List.of("stat:RIGHTS_ISSUE:-:KOSDAQ", "stat:RIGHTS_ISSUE:-:ALL",
-            "stat:CB_ISSUE:-:KOSPI");
+    private static final List<String> STAT_KEYS = List.of("stat:v2:RIGHTS_ISSUE:-:KOSDAQ", "stat:v2:RIGHTS_ISSUE:-:ALL",
+            "stat:v2:CB_ISSUE:-:KOSPI");
     private static final List<String> OTHER_KEYS = List.of("collector:seen:19990101", "quota:public_data:19990101",
             "alert:dedup:test0000000000000");
     private static final int MANY_KEYS = 2500;
@@ -88,7 +88,7 @@ class RedisTypeStatCacheIntegrationTest {
         @Test
         void 통계_키가_한_번_훑는_분량보다_많아도_모두_지운다() {
             // given
-            넣는다(IntStream.range(0, MANY_KEYS).mapToObj(i -> "stat:RIGHTS_ISSUE:sub" + i + ":ALL").toList());
+            넣는다(IntStream.range(0, MANY_KEYS).mapToObj(i -> "stat:v2:RIGHTS_ISSUE:sub" + i + ":ALL").toList());
 
             // when
             cache.evictAll();

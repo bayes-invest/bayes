@@ -385,9 +385,101 @@ class JdbcTypeStatRepositoryIntegrationTest {
     }
 
     @Nested
+    @DisplayName("실제 주가 변화와 구간별 건수")
+    @Tag("REQ-STAT-42")
+    class PriceChange {
+
+        private void 주가_변화가_있는_사건(double car0, double ret0) {
+            String rceptNo = 사건("RIGHTS_ISSUE", "KOSPI", car0, null, null, true);
+            jdbc.update("UPDATE event_return SET ret_0_0 = ? WHERE rcept_no = ?", ret0, rceptNo);
+        }
+
+        private List<Integer> 구간별_건수(String column) {
+            return jdbc.queryForList("SELECT unnest(" + column + ") FROM type_stat WHERE market = 'KOSPI' AND win = 0",
+                    Integer.class);
+        }
+
+        @Test
+        void 경계_값은_위_구간에_들어가고_바로_아래_값은_아래_구간에_들어간다() {
+            // given
+            double below = 1e-9;
+            for (double edge : new double[]{-0.15, -0.10, -0.05, 0, 0.05, 0.10, 0.15}) {
+                주가_변화가_있는_사건(0.01, edge);
+                주가_변화가_있는_사건(0.01, edge - below);
+            }
+
+            // when
+            repository.aggregate(BASE_DATE);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(구간별_건수("ret_bins")).containsExactly(1, 2, 2, 2, 2, 2, 2, 1);
+                s.assertThat(구간별_건수("car_bins")).containsExactly(0, 0, 0, 0, 14, 0, 0, 0);
+                s.assertThat(통계("RIGHTS_ISSUE", "KOSPI", 0).get("sample_n")).isEqualTo(14);
+            });
+        }
+
+        @Test
+        void 변동이_0인_사건은_0보다_큰_비율에서_빠지고_0_이상_5퍼센트_미만_구간에_들어간다() {
+            // given
+            주가_변화가_있는_사건(0.01, 0);
+            주가_변화가_있는_사건(0.01, 0.02);
+            주가_변화가_있는_사건(0.01, -0.02);
+            주가_변화가_있는_사건(0.01, 0.07);
+
+            // when
+            repository.aggregate(BASE_DATE);
+
+            // then
+            Map<String, Object> row = 통계("RIGHTS_ISSUE", "KOSPI", 0);
+            assertSoftly(s -> {
+                s.assertThat((Double) row.get("ret_win_rate")).isCloseTo(0.5, within(1e-12));
+                s.assertThat((Double) row.get("win_rate")).isCloseTo(1.0, within(1e-12));
+                s.assertThat(구간별_건수("ret_bins")).containsExactly(0, 0, 0, 1, 2, 1, 0, 0);
+            });
+        }
+
+        @Test
+        void 평균만_상하위_1퍼센트로_깎고_중앙값과_구간별_건수는_깎지_않는다() {
+            // given
+            double[] values = new double[100];
+            for (int i = 0; i < values.length; i++) {
+                values[i] = (i - 50) * 0.001;
+            }
+            values[0] = -0.9;
+            values[99] = 1.2;
+            for (double value : values) {
+                주가_변화가_있는_사건(0.01, value);
+            }
+            double lo = percentileCont(values, 0.01);
+            double hi = percentileCont(values, 0.99);
+            double expected = Arrays.stream(values).map(v -> Math.min(Math.max(v, lo), hi)).average().orElseThrow();
+
+            // when
+            repository.aggregate(BASE_DATE);
+
+            // then
+            Map<String, Object> row = 통계("RIGHTS_ISSUE", "KOSPI", 0);
+            assertSoftly(s -> {
+                s.assertThat((Double) row.get("mean_ret")).isCloseTo(expected, within(1e-12));
+                s.assertThat((Double) row.get("median_ret")).isCloseTo((values[49] + values[50]) / 2, within(1e-12));
+                s.assertThat((Double) row.get("mean_car")).isCloseTo(0.01, within(1e-12));
+                s.assertThat(구간별_건수("ret_bins")).containsExactly(1, 0, 0, 49, 49, 0, 0, 1);
+            });
+        }
+    }
+
+    @Nested
     @DisplayName("다시 집계하면")
     @Tag("REQ-STAT-29")
     class Rerun {
+
+        // 배열 컬럼은 드라이버 객체끼리 같지 않아 글자로 바꿔 비교한다
+        private List<String> 모든_행() {
+            return jdbc.queryForList(
+                    "SELECT CAST(to_json(t) AS text) FROM type_stat t ORDER BY type_code, sub_type, market, win",
+                    String.class);
+        }
 
         @Test
         void 같은_입력이면_행과_값이_같다() {
@@ -397,14 +489,14 @@ class JdbcTypeStatRepositoryIntegrationTest {
                 rceptNos.add(사건("RIGHTS_ISSUE", i % 2 == 0 ? "KOSPI" : "KOSDAQ", 0.001 * i, 0.002 * i, null, true));
             }
             repository.aggregate(BASE_DATE);
-            List<Map<String, Object>> first = jdbc.queryForList("SELECT * FROM type_stat ORDER BY 1, 2, 3, 4");
+            List<String> first = 모든_행();
 
             // when
             int written = repository.aggregate(BASE_DATE);
 
             // then
             assertSoftly(s -> {
-                s.assertThat(jdbc.queryForList("SELECT * FROM type_stat ORDER BY 1, 2, 3, 4")).isEqualTo(first);
+                s.assertThat(모든_행()).isEqualTo(first);
                 s.assertThat(written).isEqualTo(6);
                 s.assertThat(rceptNos).hasSize(40);
             });

@@ -11,6 +11,7 @@ public record EventReturn(
         EventModel model,
         Cars car,
         Cars carFromPrev,
+        PriceChanges change,
         ExcludedReason excludedReason,
         boolean complete) {
 }
