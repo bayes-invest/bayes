@@ -215,7 +215,7 @@ components:
 
 ## Components
 
-- **로고**: 상자 없이 와인색 글자만 쓴다(`docs/design/bayes-wordmark.svg`). 높이 24px, PC 28px. 앱 아이콘(와인색 상자)은 텔레그램 프로필과 앱 아이콘에만, 브라우저 탭은 "B" 한 글자(`frontend/src/app/icon.svg`)를 쓴다
+- **로고**: 상자 없이 와인색 명조 글자만 쓴다(`docs/design/bayes-wordmark.svg`). 글자 모양은 Newsreader(OFL 1.1)에서 가져와 도형으로 바꿨으므로 글꼴을 불러오지 않는다. 명조는 로고에만 쓴다. 파일 높이는 32px, PC 38px이고 위아래 여백을 포함한다(대문자 B는 18px, 21px). 브라우저 탭은 상자 없는 "B" 한 글자(`frontend/src/app/icon.svg`)이고, 16px에서 안쪽이 막히지 않게 로고보다 얇은 모양을 쓴다. 어두운 모드에서는 와인색이 보이지 않아 `panel-strong` 색으로 바꾼다. 앱 아이콘(와인색 바탕에 흰 B, `docs/design/bayes-app-icon.svg`, `.png`)은 텔레그램 프로필과 앱 아이콘에만 쓴다
 - **상단**: 흰 바탕(목록 화면의 휴대폰은 `panel`). 왼쪽 로고, 오른쪽 메뉴. 현재 메뉴는 굵은 `ink`. 갈 수 있는 화면이 하나뿐이면 메뉴를 두지 않는다
 - **머리말**: 회사명과 시장 → 유형과 정정 여부 → 시각. 배지를 쓰지 않는다
 - **핵심 숫자**: 가장 중요한 값 하나는 key로, 나머지는 title로 두 칸에 둔다
