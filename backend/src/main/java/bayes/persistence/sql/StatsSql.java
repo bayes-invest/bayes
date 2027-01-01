@@ -71,10 +71,13 @@ public final class StatsSql {
     // mean_car는 상, 하위 1% 분위로 깎은 평균(REQ-STAT-16), median_car는 원값 중앙값(REQ-STAT-17),
     // win_rate는 CAR > 0 비율(REQ-STAT-18), t_stat = mean_car / (std_car / sqrt(n))(REQ-STAT-19, 깎은 값의 표준편차),
     // period는 D0 최소, 최대(REQ-STAT-20), visible은 표본 하한 이상(REQ-STAT-21). market에 ALL(REQ-STAT-15).
+    // 사건마다 유형 전체('-')와, 상세가 CERTAIN이면 세부 유형에 한 번씩 들어간다(PLAN-89 D3).
     // 이번 집계에 없는 키의 행은 지운다. 갱신된 행은 upserted에 있어 한 문장에서 두 번 바뀌지 않는다
     public static final String AGGREGATE_TYPE_STAT = """
             WITH base AS (
-                SELECT d.type_code, e.market, w.win, w.car, e.d0
+                SELECT
+                    d.type_code, CASE WHEN d.confidence = 'CERTAIN' THEN d.sub_type END AS sub_type,
+                    e.market, w.win, w.car, e.d0
                 FROM event_return e
                 JOIN disclosure d ON d.rcept_no = e.rcept_no
                 CROSS JOIN LATERAL (VALUES (0, e.car_0_0), (1, e.car_0_1), (5, e.car_0_5), (20, e.car_0_20)) AS w (win, car)
@@ -82,22 +85,24 @@ public final class StatsSql {
                     AND NOT d.is_correction AND d.type_code IN (:types)
             ),
             samples AS (
-                SELECT type_code, market, win, car, d0 FROM base
-                UNION ALL
-                SELECT type_code, 'ALL', win, car, d0 FROM base
+                SELECT b.type_code, s.sub_type, m.market, b.win, b.car, b.d0
+                FROM base b
+                CROSS JOIN LATERAL (VALUES (b.market), ('ALL')) AS m (market)
+                CROSS JOIN LATERAL (VALUES (:allSubTypes), (b.sub_type)) AS s (sub_type)
+                WHERE s.sub_type IS NOT NULL
             ),
             bounds AS (
                 SELECT
-                    type_code, market, win,
+                    type_code, sub_type, market, win,
                     percentile_cont(:lower) WITHIN GROUP (ORDER BY car) AS lo,
                     percentile_cont(:upper) WITHIN GROUP (ORDER BY car) AS hi,
                     percentile_cont(0.5) WITHIN GROUP (ORDER BY car) AS median_car
                 FROM samples
-                GROUP BY type_code, market, win
+                GROUP BY type_code, sub_type, market, win
             ),
             agg AS (
                 SELECT
-                    s.type_code, s.market, s.win,
+                    s.type_code, s.sub_type, s.market, s.win,
                     avg(LEAST(GREATEST(s.car, b.lo), b.hi)) AS mean_car,
                     min(b.median_car) AS median_car,
                     avg(CASE WHEN s.car > 0 THEN 1.0 ELSE 0.0 END) AS win_rate,
@@ -106,15 +111,16 @@ public final class StatsSql {
                     min(s.d0) AS period_from,
                     max(s.d0) AS period_to
                 FROM samples s
-                JOIN bounds b ON b.type_code = s.type_code AND b.market = s.market AND b.win = s.win
-                GROUP BY s.type_code, s.market, s.win
+                JOIN bounds b
+                    ON b.type_code = s.type_code AND b.sub_type = s.sub_type AND b.market = s.market AND b.win = s.win
+                GROUP BY s.type_code, s.sub_type, s.market, s.win
             ),
             upserted AS (
                 INSERT INTO type_stat (
                     type_code, sub_type, market, win, mean_car, median_car, win_rate, std_car, t_stat,
                     sample_n, period_from, period_to, visible)
                 SELECT
-                    type_code, :allSubTypes, market, win, mean_car, median_car, win_rate, std_car,
+                    type_code, sub_type, market, win, mean_car, median_car, win_rate, std_car,
                     CASE WHEN std_car > 0 THEN mean_car / (std_car / sqrt(sample_n)) END,
                     sample_n, period_from, period_to, sample_n >= :minSample
                 FROM agg

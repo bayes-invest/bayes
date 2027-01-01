@@ -6,7 +6,7 @@ from typing import Dict, List
 
 import numpy as np
 
-from stats.types import WINDOWS, Sample, StatRow
+from stats.types import CERTAIN, WINDOWS, Sample, StatRow
 
 ALL = "ALL"
 WINSOR_LOWER = 0.01
@@ -16,6 +16,10 @@ MIN_SAMPLE = 30
 
 def aggregate(samples: List[Sample]) -> Dict[tuple, StatRow]:
     """키는 (type_code, market, win). market에 ALL이 들어간다."""
+    return _aggregate(samples, lambda s: (s.type_code,))
+
+
+def _aggregate(samples, prefix_of):
     groups = defaultdict(list)
     for s in samples:
         # REQ-STAT-12: 제외 사유가 있거나 complete가 아닌 사건은 뺀다
@@ -26,9 +30,15 @@ def aggregate(samples: List[Sample]) -> Dict[tuple, StatRow]:
             if car is None:
                 continue
             # REQ-STAT-15: 시장별과 ALL
-            groups[(s.type_code, s.market, win)].append((car, s.d0))
-            groups[(s.type_code, ALL, win)].append((car, s.d0))
+            groups[prefix_of(s) + (s.market, win)].append((car, s.d0))
+            groups[prefix_of(s) + (ALL, win)].append((car, s.d0))
     return {key: _stat(rows) for key, rows in sorted(groups.items())}
+
+
+def aggregate_sub_types(samples: List[Sample]) -> Dict[tuple, StatRow]:
+    """키는 (type_code, sub_type, market, win). 상세가 CERTAIN이고 세부 유형이 있는 사건만 넣는다 (PLAN-89 D3)."""
+    certain = [s for s in samples if s.confidence == CERTAIN and s.sub_type is not None]
+    return _aggregate(certain, lambda s: (s.type_code, s.sub_type))
 
 
 def _stat(rows):

@@ -11,6 +11,9 @@ NO_PRICE = "NO_PRICE"
 NO_ESTIMATION = "NO_ESTIMATION"
 DUPLICATE = "DUPLICATE"
 
+CERTAIN = "CERTAIN"
+UNCERTAIN = "UNCERTAIN"
+
 WINDOWS = (0, 1, 5, 20)
 
 
@@ -60,6 +63,8 @@ class Sample(NamedTuple):
     excluded_reason: Optional[str]
     complete: bool
     cars: Dict[int, Optional[float]]
+    sub_type: Optional[str] = None
+    confidence: Optional[str] = None
 
 
 class StatRow(NamedTuple):
