@@ -14,14 +14,14 @@ description: |
 
 ## 방향
 
-1. `PRODUCT.md`, `DESIGN.md`, 화면의 REQ 행, `docs/design/mockups/`의 확정 시안을 읽는다.
+1. `PRODUCT.md`, `DESIGN.md`, 화면의 REQ 행, `docs/design/mockups/`의 확정 시안을 읽는다. `docs/design/design-systems.md`는 이 화면에 해당하는 절과 "아직 정하지 않은 것" 표를 읽는다.
 2. 사용자 말에 없는 것만 묻는다: 원하는 느낌, 지금 싫은 점, 참고할 앱이나 사이트.
 3. 시안을 만들기 전에 비슷한 화면을 가진 앱과 사이트를 직접 찾아본다. 색, 컴포넌트, 경계를 다루는 방법을 보고 느낌만 가져온다. 무엇을 가져오고 뺐는지 말한다. 자동 접속을 막는 사이트는 다시 시도하지 않는다.
 
 ## 시안
 
 1. `impeccable` 스킬을 불러 그 절차를 따른다. 다른 디자인 스킬을 섞지 않는다. 문구 제안은 받지 않는다 (`frontend.md` 문구).
-2. 스크래치 폴더에 HTML로 만든다. 새 화면이나 큰 변경은 구성이 서로 다른 시안 2~3개, 작은 변경은 지금 모습과 고친 모습 하나씩. 어느 쪽이든 추천 하나와 이유를 붙인다.
+2. 스크래치 폴더에 HTML로 만든다. 새 화면이나 큰 변경은 구성이 서로 다른 시안 2~3개, 작은 변경은 지금 모습과 고친 모습 하나씩. 어느 쪽이든 추천 하나와 이유를 붙인다. `DESIGN.md`에 답이 없던 선택은 `design-systems.md`의 어느 기준을 따랐는지, 일부러 다르게 했으면 왜인지 적는다.
 3. 예시 숫자에는 예시라고 적고, 긴 회사명과 큰 금액을 넣은 상태도 확인한다.
 4. `bash .claude/scripts/capture-screens.sh {파일} {출력 폴더}`로 찍어 직접 본 뒤 고친다. 간격과 크기는 눈대중 말고 잰 값으로 말한다.
 
@@ -30,7 +30,7 @@ description: |
 1. 시안을 한 장에 나란히 놓고 경로, 차이, 걸리는 점, 추천을 보인다. 사용자가 "이 부분은 저게 낫다"고 하면 합친 시안을 다시 보인다.
 2. 사용자의 지적은 먼저 재서 사실인지 확인하고, 지금 시안은 둔 채 고친 비교본을 만든다.
 3. 고른 시안을 `docs/design/mockups/{화면}.html`에 저장한다. 맨 위 주석에 확정일, 이슈, 아직 정하지 않은 것을 적는다. 면책, 고지 문장은 자리 표시 문자열(`[DISCLAIMER_SHORT]` 등)로 바꾼다.
-4. 기준이 달라졌으면 `DESIGN.md`와 `frontend/src/app/globals.css` 토큰을 함께 고치고 `bash .claude/scripts/check-design.sh`를 돌린다.
+4. 기준이 달라졌으면 `DESIGN.md`와 `frontend/src/app/globals.css` 토큰을 함께 고치고 `bash .claude/scripts/check-design.sh`를 돌린다. 정한 항목은 `design-systems.md`의 "아직 정하지 않은 것" 표에서 지운다.
 
 ```
 ## 시안 확정 - {화면}

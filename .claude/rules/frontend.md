@@ -23,7 +23,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 
 ## 디자인
 - 화면의 모양을 새로 만들거나 바꾸는 일은 `design-screen`으로 시안을 확정한 뒤 시작한다. 확정 시안은 `docs/design/mockups/`에 있고, 구현이 시안과 달라지면 이유를 알린다
-- 화면을 만들거나 고치기 전에 레포 루트의 `DESIGN.md`(기준)와 `PRODUCT.md`(맥락)를 읽는다
+- 화면을 만들거나 고치기 전에 레포 루트의 `DESIGN.md`(기준)와 `PRODUCT.md`(맥락)를 읽는다. 표, 차트, 빈 화면, 도움말처럼 `DESIGN.md`에 답이 없으면 `docs/design/design-systems.md`에서 공통 기준을 찾고, 정하는 것은 사용자에게 묻는다
 - 색, 글자 크기, 굵기, 모서리는 `src/app/globals.css`의 토큰만 쓴다. 임의 값(`text-[13px]`, `bg-[#…]`)을 쓰지 않는다. 기준이 맞지 않으면 `DESIGN.md`와 토큰을 함께 고친다
 
 ## 문구
