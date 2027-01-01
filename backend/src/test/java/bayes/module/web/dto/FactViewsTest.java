@@ -73,6 +73,24 @@ class FactViewsTest {
     }
 
     @Test
+    void 금액과_가격과_주식_수가_0이면_뺀다() {
+        // when & then
+        assertThat(FactViews.of(new CbIssueFacts(BigDecimal.ZERO, 수("0.00"), RATIO))).extracting(FactView::label)
+                .containsExactly("시가총액 대비");
+        assertThat(FactViews.of(new StockCancelFacts(수("0"), 수("100"), 수("0")))).extracting(FactView::label)
+                .containsExactly("소각 주식 수(보통주)");
+    }
+
+    @Test
+    void 비율의_0은_그대로_보인다() {
+        // when & then
+        assertThat(FactViews.of(MajorStakeFacts.of(수("5.1"), 수("5.1")))).extracting(FactView::text)
+                .containsExactly("5.1%", "0.0%p");
+        assertThat(FactViews.of(new SupplyContractFacts(수("100000000"), 수("0")))).extracting(FactView::text)
+                .containsExactly("1억 원", "0.0%");
+    }
+
+    @Test
     void 상세를_읽지_못했으면_비운다() {
         // when & then
         assertThat(FactViews.of(null)).isEmpty();
