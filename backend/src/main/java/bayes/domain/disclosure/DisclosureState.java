@@ -7,6 +7,7 @@ public record DisclosureState(
         boolean correction,
         String originalRceptNo,
         DisclosureTypeCode typeCode,
+        DisclosureDetail detail,
         ProcessingStage processingStage,
         Instant stageUpdatedAt,
         int retryCount,

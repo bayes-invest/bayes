@@ -50,6 +50,7 @@ dependencies {
     implementation libs.resilience4j.retry
     implementation libs.resilience4j.ratelimiter
     implementation libs.shedlock.provider.jdbc.template
+    implementation libs.jsoup
     runtimeOnly 'org.flywaydb:flyway-database-postgresql'
     runtimeOnly 'org.postgresql:postgresql'
     compileOnly 'org.projectlombok:lombok'

@@ -2,11 +2,19 @@ package bayes.module.classifier;
 
 import bayes.BayesIntegrationTest;
 import bayes.StoppedPollingConfig;
+import bayes.StubDocumentConfig;
 import bayes.app.server.ServerApplication;
+import bayes.common.error.ErrorCode;
+import bayes.common.error.ExternalSource;
+import bayes.common.error.ExternalSourceException;
+import bayes.domain.disclosure.Confidence;
 import bayes.domain.disclosure.Disclosure;
+import bayes.domain.disclosure.DisclosureSubType;
 import bayes.domain.disclosure.DisclosureTypeCode;
 import bayes.domain.disclosure.DisclosureTypeRule;
+import bayes.domain.disclosure.MarketCapRatio;
 import bayes.domain.disclosure.ProcessingStage;
+import bayes.domain.disclosure.RightsIssueFacts;
 import bayes.domain.disclosure.port.DisclosureClassificationRepository;
 import bayes.domain.disclosure.port.DisclosureTypeRepository;
 import bayes.domain.event.DisclosureClassifiedEvent;
@@ -26,17 +34,20 @@ import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 @BayesIntegrationTest
 @ContextConfiguration(classes = ServerApplication.class)
-@Import({StoppedPollingConfig.class, DisclosureFixtureSaver.class,
+@Import({StoppedPollingConfig.class, StubDocumentConfig.class, DisclosureFixtureSaver.class,
         DisclosureClassifyServiceIntegrationTest.Probes.class})
 class DisclosureClassifyServiceIntegrationTest {
 
@@ -46,6 +57,7 @@ class DisclosureClassifyServiceIntegrationTest {
     private final DisclosureClassificationRepository disclosures;
     private final DisclosureFixtureSaver saver;
     private final JdbcTemplate jdbc;
+    private final StubDocumentConfig.StubDocuments documents;
     private final Probes probes;
 
     DisclosureClassifyServiceIntegrationTest(
@@ -53,17 +65,22 @@ class DisclosureClassifyServiceIntegrationTest {
             DisclosureClassificationRepository disclosures,
             DisclosureFixtureSaver saver,
             JdbcTemplate jdbc,
+            StubDocumentConfig.StubDocuments documents,
             Probes probes) {
         this.service = service;
         this.disclosures = disclosures;
         this.saver = saver;
         this.jdbc = jdbc;
+        this.documents = documents;
         this.probes = probes;
     }
 
     @BeforeEach
     void 공시_원장과_탐침을_비운다() {
         jdbc.update("DELETE FROM disclosure");
+        jdbc.update("DELETE FROM daily_price");
+        jdbc.update("DELETE FROM stock_master");
+        documents.초기화();
         probes.events.clear();
         probes.bumpVersionOf.set(null);
     }
@@ -244,6 +261,138 @@ class DisclosureClassifyServiceIntegrationTest {
                 s.assertThat(saved.getProcessingStage()).isEqualTo(ProcessingStage.COLLECTED);
                 s.assertThat(saved.getTypeCode()).isNull();
                 s.assertThat(saved.getVersion()).isEqualTo(1L);
+                s.assertThat(probes.events).isEmpty();
+            });
+        }
+    }
+
+    @Nested
+    @DisplayName("원문을 읽어 분류하면")
+    class Detail {
+
+        @Test
+        @Tag("REQ-CLS-26")
+        @Tag("REQ-CLS-33")
+        @Tag("REQ-DB-19")
+        void 세부_유형과_숫자와_시총_대비_비율이_저장된다() {
+            // given
+            jdbc.update("INSERT INTO stock_master (stock_code, name, market, listed, listed_shares) "
+                    + "VALUES ('005930', '테스트회사', 'KOSPI', true, 999999675)");
+            jdbc.update("INSERT INTO daily_price (stock_code, trade_date, market, close, change, volume) "
+                    + "VALUES ('005930', DATE '2026-11-03', 'KOSPI', 20, 0, 1)");
+            saver.수집(RCEPT_NO, "주요사항보고서(유상증자결정)");
+
+            // when
+            service.classify(RCEPT_NO);
+
+            // then
+            Disclosure saved = 다시_읽는다(RCEPT_NO);
+            RightsIssueFacts facts = (RightsIssueFacts) saved.getFacts();
+            assertSoftly(s -> {
+                s.assertThat(saved.getSubType()).isEqualTo(DisclosureSubType.THIRD_PARTY);
+                s.assertThat(saved.getConfidence()).isEqualTo(Confidence.CERTAIN);
+                s.assertThat(facts.totalAmount()).isEqualByComparingTo("999999675");
+                s.assertThat(facts.facility()).isNull();
+                s.assertThat(facts.marketCapRatio())
+                        .usingComparatorForType(BigDecimal::compareTo, BigDecimal.class)
+                        .usingRecursiveComparison()
+                        .isEqualTo(new MarketCapRatio(new BigDecimal("5"), LocalDate.of(2026, 11, 3)));
+            });
+        }
+
+        @Test
+        @Tag("REQ-CLS-32")
+        void 원문을_읽지_못해도_UNCERTAIN으로_분류를_마치고_이벤트가_나간다() {
+            // given
+            documents.응답(rceptNo -> "<html><body>본문 없음</body></html>");
+            saver.수집(RCEPT_NO, "주요사항보고서(유상증자결정)");
+
+            // when
+            service.classify(RCEPT_NO);
+
+            // then
+            Disclosure saved = 다시_읽는다(RCEPT_NO);
+            assertSoftly(s -> {
+                s.assertThat(saved.getProcessingStage()).isEqualTo(ProcessingStage.CLASSIFIED);
+                s.assertThat(saved.getConfidence()).isEqualTo(Confidence.UNCERTAIN);
+                s.assertThat(saved.getFacts()).isNull();
+                s.assertThat(probes.events).hasSize(1);
+            });
+        }
+
+        @Test
+        @Tag("REQ-CLS-33")
+        void 원문을_받지_못하면_예외가_나고_유형만_남은_채_COLLECTED다() {
+            // given
+            documents.응답(rceptNo -> {
+                throw new ExternalSourceException(ErrorCode.EXTERNAL_UNAVAILABLE, ExternalSource.DART, true, null,
+                        "013");
+            });
+            saver.수집(RCEPT_NO, "주요사항보고서(유상증자결정)");
+
+            // when & then
+            assertThatThrownBy(() -> service.classify(RCEPT_NO)).isInstanceOf(ExternalSourceException.class);
+            Disclosure saved = 다시_읽는다(RCEPT_NO);
+            assertSoftly(s -> {
+                s.assertThat(saved.getProcessingStage()).isEqualTo(ProcessingStage.COLLECTED);
+                s.assertThat(saved.getTypeCode()).isEqualTo(DisclosureTypeCode.RIGHTS_ISSUE);
+                s.assertThat(saved.getConfidence()).isNull();
+                s.assertThat(probes.events).isEmpty();
+            });
+        }
+
+        @Test
+        @Tag("REQ-BASE-44")
+        void 원문은_트랜잭션_밖에서_한_번_부른다() {
+            // given
+            saver.수집(RCEPT_NO, "주요사항보고서(유상증자결정)");
+
+            // when
+            service.classify(RCEPT_NO);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(documents.호출된_접수번호()).containsExactly(RCEPT_NO);
+                s.assertThat(documents.호출_중_트랜잭션()).containsExactly(false);
+            });
+        }
+
+        @Test
+        @Tag("REQ-BASE-08")
+        void 상세_파서가_없는_유형과_OTHER는_원문을_부르지_않고_확실성을_비운다() {
+            // given
+            saver.수집(RCEPT_NO, "주요사항보고서(무상증자결정)");
+            saver.수집("20261116900002", "기업설명회(IR)개최");
+
+            // when
+            service.classify(RCEPT_NO);
+            service.classify("20261116900002");
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(documents.호출된_접수번호()).isEmpty();
+                s.assertThat(다시_읽는다(RCEPT_NO).getTypeCode()).isEqualTo(DisclosureTypeCode.BONUS_ISSUE);
+                s.assertThat(다시_읽는다(RCEPT_NO).getConfidence()).isNull();
+                s.assertThat(probes.events).hasSize(2);
+            });
+        }
+
+        @Test
+        @Tag("REQ-BASE-42")
+        void 원문을_받는_동안_다른_처리가_끝냈으면_덮어쓰지_않는다() {
+            // given
+            documents.응답(rceptNo -> {
+                jdbc.update("UPDATE disclosure SET processing_stage = 'FAILED', version = version + 1");
+                return "";
+            });
+            saver.수집(RCEPT_NO, "주요사항보고서(유상증자결정)");
+
+            // when
+            service.classify(RCEPT_NO);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(다시_읽는다(RCEPT_NO).getProcessingStage()).isEqualTo(ProcessingStage.FAILED);
                 s.assertThat(probes.events).isEmpty();
             });
         }

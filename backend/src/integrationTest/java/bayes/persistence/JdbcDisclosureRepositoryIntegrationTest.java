@@ -3,25 +3,38 @@ package bayes.persistence;
 import bayes.BayesIntegrationTest;
 import bayes.StoppedPollingConfig;
 import bayes.app.server.ServerApplication;
+import bayes.domain.disclosure.BuybackFacts;
+import bayes.domain.disclosure.CbIssueFacts;
+import bayes.domain.disclosure.Confidence;
 import bayes.domain.disclosure.Disclosure;
+import bayes.domain.disclosure.DisclosureDetail;
+import bayes.domain.disclosure.DisclosureFacts;
+import bayes.domain.disclosure.DisclosureSubType;
 import bayes.domain.disclosure.DisclosureTitle;
 import bayes.domain.disclosure.DisclosureTypeCode;
+import bayes.domain.disclosure.MarketCapRatio;
 import bayes.domain.disclosure.ProcessingStage;
+import bayes.domain.disclosure.RightsIssueFacts;
+import bayes.domain.disclosure.SupplyContractFacts;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.context.annotation.Import;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ContextConfiguration;
 
+import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,6 +48,7 @@ import static bayes.domain.fixture.RawDisclosureFixture.회사_공시;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
+import static org.junit.jupiter.params.provider.Arguments.arguments;
 
 @BayesIntegrationTest
 @ContextConfiguration(classes = ServerApplication.class)
@@ -314,6 +328,47 @@ class JdbcDisclosureRepositoryIntegrationTest {
     }
 
     @Nested
+    @DisplayName("상세를 저장하고 읽을 때")
+    @Tag("REQ-DB-19")
+    class DetailRoundTrip {
+
+        static Stream<Arguments> details() {
+            MarketCapRatio ratio = new MarketCapRatio(new BigDecimal("12.3456"), LocalDate.of(2026, 11, 3));
+            return Stream.of(
+                    arguments(DisclosureTypeCode.RIGHTS_ISSUE, DisclosureSubType.SHAREHOLDER,
+                            new RightsIssueFacts(new BigDecimal("300"), new BigDecimal("100"), null,
+                                    new BigDecimal("200"), null, null, null, ratio)),
+                    arguments(DisclosureTypeCode.CB_ISSUE, DisclosureSubType.PRIVATE,
+                            new CbIssueFacts(new BigDecimal("10000000000"), new BigDecimal("2672"), null)),
+                    arguments(DisclosureTypeCode.BUYBACK, DisclosureSubType.TRUST,
+                            new BuybackFacts(new BigDecimal("1700000000"), ratio)),
+                    arguments(DisclosureTypeCode.SUPPLY_CONTRACT, null,
+                            new SupplyContractFacts(new BigDecimal("53250200000"), new BigDecimal("16.67"))));
+        }
+
+        @ParameterizedTest
+        @MethodSource("details")
+        void 유형별_숫자가_그대로다(DisclosureTypeCode type, DisclosureSubType subType, DisclosureFacts facts) {
+            // given
+            수집해_저장한다("20261113000001", CORP, "주요사항보고서");
+            Disclosure disclosure = repository.findByRceptNo("20261113000001").orElseThrow();
+            disclosure.classify(type, null, new DisclosureDetail(subType, Confidence.CERTAIN, facts), clock);
+
+            // when
+            boolean updated = repository.updateClassified(disclosure);
+
+            // then
+            Disclosure found = repository.findByRceptNo("20261113000001").orElseThrow();
+            assertSoftly(s -> {
+                s.assertThat(updated).isTrue();
+                s.assertThat(found.getSubType()).isEqualTo(subType);
+                s.assertThat(found.getConfidence()).isEqualTo(Confidence.CERTAIN);
+                s.assertThat(found.getFacts()).isEqualTo(facts);
+            });
+        }
+    }
+
+    @Nested
     @DisplayName("정정 공시의 원 공시를 찾을 때")
     @Tag("REQ-COL-25")
     class OriginalRceptNo {
@@ -379,6 +434,33 @@ class JdbcDisclosureRepositoryIntegrationTest {
                         .containsExactlyElementsOf(rceptNos);
                 s.assertThat(third).hasSize(1);
                 s.assertThat(fourth).isEmpty();
+            });
+        }
+
+        @Test
+        @Tag("REQ-DB-19")
+        void 유형이_바뀌면_이전_유형의_상세를_비우고_같으면_남긴다() {
+            // given
+            for (String rceptNo : List.of("20261101000001", "20261101000002")) {
+                수집해_저장한다(rceptNo, CORP, "주요사항보고서");
+                Disclosure disclosure = repository.findByRceptNo(rceptNo).orElseThrow();
+                disclosure.classify(DisclosureTypeCode.BUYBACK, null, new DisclosureDetail(DisclosureSubType.DIRECT,
+                        Confidence.CERTAIN, new BuybackFacts(new BigDecimal("100"), null)), clock);
+                repository.updateClassified(disclosure);
+            }
+
+            // when
+            repository.assignTypes(Map.of("20261101000001", DisclosureTypeCode.CB_ISSUE, "20261101000002",
+                    DisclosureTypeCode.BUYBACK));
+
+            // then
+            Disclosure changed = repository.findByRceptNo("20261101000001").orElseThrow();
+            Disclosure same = repository.findByRceptNo("20261101000002").orElseThrow();
+            assertSoftly(s -> {
+                s.assertThat(changed.getSubType()).isNull();
+                s.assertThat(changed.getConfidence()).isNull();
+                s.assertThat(changed.getFacts()).isNull();
+                s.assertThat(same.getFacts()).isEqualTo(new BuybackFacts(new BigDecimal("100"), null));
             });
         }
 

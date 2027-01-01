@@ -15,9 +15,16 @@ spring:
 
 client:
   dart:
+    # 분류가 원문을 부른다. 대역을 끼우지 않은 테스트도 실제 DART에 닿지 않게 한다
+    base-url: http://localhost:1
     api-key: TESTKEYNOTREAL00000000000000000000000000
   public-data:
     api-key: TESTKEYNOTREAL
+
+# 테스트가 저장한 COLLECTED 공시를 복구 스케줄러가 건드리지 않게 한다
+classifier:
+  recovery:
+    interval: 1d
 
 bayes:
   admin-alert:

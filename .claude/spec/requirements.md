@@ -136,7 +136,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-05 | persistence와 client는 앱이 `@Import`로 명시해 등록하고, client 패키지는 컴포넌트 스캔하지 않는다 | 명세 §5.2 | 통합 | DONE |
 | REQ-BASE-06 | `RestClient`는 빈으로 노출하지 않고 client 설정 안에서 만들어 포트 구현에 넘긴다 | 명세 §5.2 | 수동 | TODO |
 | REQ-BASE-07 | `@EnableScheduling`은 app-server에만 둔다. app-batch에서 폴링 스케줄러가 돌지 않는다 | 명세 §5.2 | 통합 | DONE |
-| REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다 | 명세 §5.3 | 단위 | TODO |
+| REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다. #88 전까지 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE는 예외로 두고, 확실성을 비운 채 1차 유형만으로 CLASSIFIED로 넘긴다 (PLAN-87 D3) | 명세 §5.3 | 단위 | WIP |
 | REQ-BASE-09 | `Clock` 빈은 하나, 기준 시간대는 Asia/Seoul | 명세 §5.4 | 단위 | DONE |
 | REQ-BASE-10 | 공통 예외는 `BayesException(ErrorCode)`. `ErrorCode`는 코드와 내부용 메시지만 가진다 | 명세 §6.1 | 단위 | DONE |
 | REQ-BASE-11 | 외부 오류는 client가 `ExternalSourceException(source, retryable, retryAfter)`로 바꿔 올린다. retryAfter는 상대가 알려준 경우만 | 명세 §6.1, §6.2 | 계약 | DONE |
@@ -149,7 +149,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-18 | 텔레그램 403 → RECIPIENT_BLOCKED, retryable false | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-19 | 텔레그램 400 → EXTERNAL_BAD_RESPONSE, retryable false | 명세 §6.2 | 계약 | DONE |
 | REQ-BASE-20 | LLM 5초 초과, 예산 서킷 열림 → EXTERNAL_UNAVAILABLE, retryable false | 명세 §6.2 | 단위 | TODO |
-| REQ-BASE-21 | 재시도는 client 계층에서만 건다. 타임아웃, 5xx, 연결 실패에 지수 백오프 2, 4, 8초(설정값) | 명세 §6.2 | 계약 | TODO |
+| REQ-BASE-21 | 재시도는 client 계층에서만 건다. 타임아웃, 5xx, 연결 실패에 지수 백오프 2, 4, 8초(설정값) | 명세 §6.2 | 계약 | WIP |
 | REQ-BASE-22 | 서비스는 재시도하지 않는다 | 명세 §6.2 | 수동 | TODO |
 | REQ-BASE-23 | 실패를 결과값으로 돌려주는 곳은 분류 파서와 요약 검증기 두 곳뿐이다 | 명세 §6 | 수동 | TODO |
 | REQ-BASE-24 | 예외는 경계 처리기에서 한 번만 ERROR로 기록한다. `catch (Exception e)`는 경계에서만 | 명세 §6 | 수동 | TODO |
@@ -175,8 +175,8 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-44 | 외부 호출(DART, 공공데이터포털, LLM, 텔레그램)은 DB 트랜잭션 밖에서 하고 결과만 짧은 트랜잭션으로 저장한다 | 명세 §7.2 | 통합 | DONE |
 | REQ-BASE-45 | 처리 단계는 COLLECTED, CLASSIFIED, SUMMARIZED, COMPLETED, FAILED, BACKFILLED | 명세 §7.3 | 단위 | DONE |
 | REQ-BASE-46 | 처리 단계의 허용 전이는 enum이 가지고, 허용되지 않은 전이는 `ILLEGAL_STATE_TRANSITION` | 명세 §7.3 | 단위 | DONE |
-| REQ-BASE-47 | 복구 스케줄러는 5분마다 정체된 COLLECTED, CLASSIFIED, SUMMARIZED 건을 단계에 맞는 이벤트로 재발행한다 (OQ-12) | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
-| REQ-BASE-48 | 재시도가 3회를 넘으면 FAILED로 바꾸고 관리자 알림 | 명세 §7.3, 명세 v1 §11.4 | 통합 | TODO |
+| REQ-BASE-47 | 복구 스케줄러는 5분마다 정체된 COLLECTED, CLASSIFIED, SUMMARIZED 건을 단계에 맞는 이벤트로 재발행한다. 접수일 당일 공시만 재발행하고, 지난 건은 FAILED와 관리자 알림 (OQ-12 해결, PLAN-87 D1). COLLECTED부터 만들고, CLASSIFIED와 SUMMARIZED는 요약, 발송 이슈에서 더한다 | 명세 §7.3, 명세 v1 §11.4 | 통합 | WIP |
+| REQ-BASE-48 | 재시도가 3회를 넘으면 FAILED로 바꾸고 관리자 알림 | 명세 §7.3, 명세 v1 §11.4 | 통합 | WIP |
 | REQ-BASE-49 | BACKFILLED 공시는 복구 스케줄러와 요약, 발송 경로의 대상이 아니다 | 명세 §7.3 | 통합 | WIP |
 | REQ-BASE-50 | 배포 없이 바꿀 값은 설정, 바뀌면 코드와 테스트도 바뀌는 명세 기준값은 `static final` 상수 | 명세 §7.1 | 수동 | TODO |
 | REQ-BASE-51 | JSON 구조 로그에 traceId, rceptNo, module, event를 남긴다 | 명세 §7.4 | 통합 | TODO |
@@ -231,42 +231,42 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 |---|---|---|---|---|
 | REQ-CLS-01 | 1차 유형은 `report_nm` 정규식으로 정하고, 정규식과 `is_important`의 유일한 출처는 `disclosure_type` 테이블이다. 정규식은 공백을 지운 제목에 `find`로 맞추고, 둘 이상 맞거나 아무것도 안 맞으면 OTHER | 명세 §10.1 | 저장소 | DONE |
 | REQ-CLS-02 | MVP 유형은 7종이다: RIGHTS_ISSUE, CB_ISSUE, BUYBACK, STOCK_CANCEL, BONUS_ISSUE, SUPPLY_CONTRACT, MAJOR_STAKE | 명세 §11, 충돌 결정 | 골든 | TODO |
-| REQ-CLS-03 | RIGHTS_ISSUE: `report_nm`에 "유상증자결정"(자회사, 종속회사의 주요경영사항과 유무상증자결정은 OTHER, PLAN-48 D3, D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-04 | CB_ISSUE: "전환사채권발행결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-05 | BUYBACK: "자기주식취득결정" 또는 "자기주식취득신탁계약체결결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-03 | RIGHTS_ISSUE: `report_nm`에 "유상증자결정"(자회사, 종속회사의 주요경영사항과 유무상증자결정은 OTHER, PLAN-48 D3, D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
+| REQ-CLS-04 | CB_ISSUE: "전환사채권발행결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
+| REQ-CLS-05 | BUYBACK: "자기주식취득결정" 또는 "자기주식취득신탁계약체결결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-06 | STOCK_CANCEL: "주식소각결정"(자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
 | REQ-CLS-07 | BONUS_ISSUE: "무상증자결정"(유무상증자결정은 OTHER, PLAN-48 D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-08 | SUPPLY_CONTRACT: "단일판매ㆍ공급계약체결"(해지 제외, 자율공시 포함, 자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-08 | SUPPLY_CONTRACT: "단일판매ㆍ공급계약체결"(해지 제외, 자율공시 포함, 자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-09 | MAJOR_STAKE: "주식등의대량보유상황보고서"(일반, 약식 모두. 중요 공시가 아니다, PLAN-48 D1), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
 | REQ-CLS-10 | `disclosure_type`에 OTHER 행을 둔다 | 명세 §11 | 저장소 | DONE |
 | REQ-CLS-11 | 잠정실적 공시는 2단계로 미룬다 | 명세 §11, 충돌 결정 | 수동 | TODO |
-| REQ-CLS-12 | 유상증자: 증자방식에 "제3자배정"만 있으면 THIRD_PARTY | 명세 §11 | 단위 | TODO |
-| REQ-CLS-13 | 유상증자: "일반공모"만 있으면 PUBLIC | 명세 §11 | 단위 | TODO |
-| REQ-CLS-14 | 유상증자: "주주배정"이 있으면(후 실권주 일반공모 포함) SHAREHOLDER | 명세 §11 | 단위 | TODO |
-| REQ-CLS-15 | 유상증자: 두 방식 이상 혼합이거나 빈 값이거나 "주주우선공모"이면(PLAN-84 D4) MIXED, 통계 미표시 | 명세 §11 | 단위 | TODO |
-| REQ-CLS-16 | CB_ISSUE 세부 유형은 PRIVATE, PUBLIC | 명세 §11 | 골든 | TODO |
-| REQ-CLS-17 | BUYBACK 세부 유형은 DIRECT, TRUST | 명세 §11 | 골든 | TODO |
+| REQ-CLS-12 | 유상증자: 증자방식에 "제3자배정"만 있으면 THIRD_PARTY | 명세 §11 | 단위 | DONE |
+| REQ-CLS-13 | 유상증자: "일반공모"만 있으면 PUBLIC | 명세 §11 | 단위 | DONE |
+| REQ-CLS-14 | 유상증자: "주주배정"이 있으면(후 실권주 일반공모 포함) SHAREHOLDER | 명세 §11 | 단위 | DONE |
+| REQ-CLS-15 | 유상증자: 두 방식 이상 혼합이거나 빈 값이거나 "주주우선공모"이면(PLAN-84 D4) MIXED, 통계 미표시 | 명세 §11 | 단위 | DONE |
+| REQ-CLS-16 | CB_ISSUE 세부 유형은 PRIVATE, PUBLIC | 명세 §11 | 골든 | DONE |
+| REQ-CLS-17 | BUYBACK 세부 유형은 DIRECT, TRUST | 명세 §11 | 골든 | DONE |
 | REQ-CLS-18 | MAJOR_STAKE 세부 유형은 INCREASE, DECREASE, NEW, UNCHANGED(보유비율이 직전 보고와 같음, PLAN-84 D5) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-19 | RIGHTS_ISSUE 핵심 숫자: 조달금액, 시총 대비 비율, 자금 목적 | 명세 §11 | 골든 | TODO |
-| REQ-CLS-20 | CB_ISSUE 핵심 숫자: 권면총액, 시총 대비 비율, 전환가액 | 명세 §11 | 골든 | TODO |
-| REQ-CLS-21 | BUYBACK 핵심 숫자: 취득 예정 금액, 시총 대비 비율 | 명세 §11 | 골든 | TODO |
+| REQ-CLS-19 | RIGHTS_ISSUE 핵심 숫자: 조달금액, 시총 대비 비율, 자금 목적 | 명세 §11 | 골든 | DONE |
+| REQ-CLS-20 | CB_ISSUE 핵심 숫자: 권면총액, 시총 대비 비율, 전환가액 | 명세 §11 | 골든 | DONE |
+| REQ-CLS-21 | BUYBACK 핵심 숫자: 취득 예정 금액, 시총 대비 비율 | 명세 §11 | 골든 | DONE |
 | REQ-CLS-22 | STOCK_CANCEL 핵심 숫자: 소각 금액, 주식수 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-23 | BONUS_ISSUE 핵심 숫자: 1주당 배정 주식수 | 명세 §11 | 골든 | TODO |
-| REQ-CLS-24 | SUPPLY_CONTRACT 핵심 숫자: 계약금액, 최근 매출액 대비 비율 | 명세 §11 | 골든 | TODO |
+| REQ-CLS-24 | SUPPLY_CONTRACT 핵심 숫자: 계약금액, 최근 매출액 대비 비율 | 명세 §11 | 골든 | DONE |
 | REQ-CLS-25 | MAJOR_STAKE 핵심 숫자: 보유비율, 증감 비율 | 명세 §11 | 골든 | TODO |
-| REQ-CLS-26 | 시총 대비 비율 = 금액 / (직전 거래일 종가 × 현재 상장주식수) | 명세 §11 | 단위 | TODO |
-| REQ-CLS-27 | 직전 거래일 종가가 없으면(신규 상장 등) 비율 없이 금액만 둔다 | 명세 §11 | 단위 | TODO |
-| REQ-CLS-28 | 원문 파싱은 `document.xml` ZIP의 표에서 값을 찾는다. 주요사항보고서와 지분공시(XML)는 칸의 `ACODE`, `AUNIT` 코드로, 거래소 공시(HTML)는 라벨 텍스트의 오른쪽 셀로 찾는다 (PRE-04, PLAN-84 D3) | 명세 §11 | 단위 | TODO |
-| REQ-CLS-29 | 원문 숫자는 쉼표와 단위(원, %)를 지워 `BigDecimal`로 바꾼다 | 명세 §11 | 단위 | TODO |
-| REQ-CLS-30 | 파싱 실패, 필수 숫자 누락, MIXED는 `confidence = UNCERTAIN` | 명세 §11 | 단위 | TODO |
+| REQ-CLS-26 | 시총 대비 비율 = 금액 / (접수일 전 가장 최근 종가 × 현재 상장주식수). 종가의 기준일을 함께 저장한다. 직전 거래일 종가는 다음 영업일 저녁에야 들어와(REQ-STAT-26) 적재된 것 중 최신 값을 쓴다 (PLAN-87 D4) | 명세 §11 | 단위 | DONE |
+| REQ-CLS-27 | 쓸 종가가 없거나(신규 상장 등) 접수일보다 10일 넘게 오래됐으면 비율 없이 금액만 둔다 (PLAN-87 D4) | 명세 §11 | 단위 | DONE |
+| REQ-CLS-28 | 원문 파싱은 `document.xml` ZIP의 표에서 값을 찾는다. 주요사항보고서와 지분공시(XML)는 칸의 `ACODE`, `AUNIT` 코드로, 거래소 공시(HTML)는 라벨 텍스트의 오른쪽 셀로 찾는다 (PRE-04, PLAN-84 D3) | 명세 §11 | 단위 | WIP |
+| REQ-CLS-29 | 원문 숫자는 쉼표와 단위(원, %)를 지워 `BigDecimal`로 바꾼다 | 명세 §11 | 단위 | DONE |
+| REQ-CLS-30 | 파싱 실패, 필수 숫자 누락, MIXED는 `confidence = UNCERTAIN` | 명세 §11 | 단위 | DONE |
 | REQ-CLS-31 | UNCERTAIN 공시의 발송 메시지는 통계 블록을 생략하고 요약만 담는다 | 명세 §11 | 단위 | TODO |
-| REQ-CLS-32 | 파싱 실패는 UNCERTAIN으로 흡수해 이벤트 체인을 끊지 않는다 | 명세 §11 | 통합 | TODO |
-| REQ-CLS-33 | 원문 API 호출 실패는 예외로 올려 COLLECTED에 남기고 복구 경로를 탄다. #48은 상세 호출 없이 1차 유형만으로 CLASSIFIED로 넘기므로, 상세 파서 이슈에서 전이를 상세 호출 뒤로 옮긴다 | 명세 §11 | 통합 | TODO |
+| REQ-CLS-32 | 파싱 실패는 UNCERTAIN으로 흡수해 이벤트 체인을 끊지 않는다 | 명세 §11 | 통합 | DONE |
+| REQ-CLS-33 | 원문 API 호출 실패는 예외로 올려 COLLECTED에 남기고 복구 경로를 탄다. CLASSIFIED 전이는 상세 호출 뒤에 한다(#87). 1차 유형은 원문을 부르기 전에 저장하고 단계는 COLLECTED로 둔다 (PLAN-87 D2) | 명세 §11 | 통합 | DONE |
 | REQ-CLS-34 | UNCERTAIN 건은 `classify_review` 뷰로 모은다 | 명세 §11 | 저장소 | TODO |
 | REQ-CLS-35 | 정정 공시는 분류하되 `DisclosureClassifiedEvent.notifiable = false` (`notify`는 `Object.notify()`와 겹쳐 이름을 바꿨다, PLAN-48) | 명세 §11 | 단위 | DONE |
 | REQ-CLS-36 | 유형별 실제 공시 20건씩(총 140건) 골든셋에서 분류 정확도 95% 이상 | 명세 §11 | 골든 | TODO |
 | REQ-CLS-37 | 분류 일정이 늦어지면 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE를 먼저 빼고 4종(유상증자, CB, 자사주, 공급계약)을 유지한다. 2026-11-14 적용: 4단계 상세 파서는 이 4종부터 구현한다. 구현 순서일 뿐이고 REQ-CLS-02의 7종, REQ-CLS-36과 REQ-SUM-15의 140건, 게이트 1 기준(1차 분류 7종 대상)은 그대로다 | 기획 §7, 명세 §2 | 수동 | TODO |
-| REQ-CLS-38 | 원문 API 엔드포인트는 공식 문서의 것만, 원문의 코드와 라벨은 실제 응답으로 확인한 매핑표(PRE-05, `research/dart/RESULT.md`)에 있는 것만 쓴다. 코드는 공식 설명이 없어 전용 API 값과 대조했고, 대응 필드가 없는 것은 원문의 항목 이름으로 확인했다 (PLAN-84 D3) | 명세 §11 | 계약 | TODO |
+| REQ-CLS-38 | 원문 API 엔드포인트는 공식 문서의 것만, 원문의 코드와 라벨은 실제 응답으로 확인한 매핑표(PRE-05, `research/dart/RESULT.md`)에 있는 것만 쓴다. 코드는 공식 설명이 없어 전용 API 값과 대조했고, 대응 필드가 없는 것은 원문의 항목 이름으로 확인했다 (PLAN-84 D3) | 명세 §11 | 계약 | DONE |
 
 ### STAT 통계
 
@@ -485,7 +485,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-DB-16 | `subscriber`: chat_id bigint PK, plan(FREE), active, quiet_from, quiet_to(0～23), stopped_at | 명세 §16 | 저장소 | TODO |
 | REQ-DB-17 | `watchlist`: (chat_id FK ON DELETE CASCADE, stock_code FK) PK, stock_code 인덱스(공시 종목 → 구독자 역조회) | 명세 §16 | 저장소 | TODO |
 | REQ-DB-18 | `send_log`: identity PK, rcept_no, destination_type(CHANNEL, USER), chat_id, status(SENDING, SENT, FAILED, BLOCKED), attempt_count, error_code, latency_ms, sent_at | 명세 §16 | 저장소 | TODO |
-| REQ-DB-19 | `facts` JSONB는 유형별 record로 매핑하고 `Map`을 domain 밖으로 내보내지 않는다 | 명세 §16 | 단위 | TODO |
+| REQ-DB-19 | `facts` JSONB는 유형별 record로 매핑하고 `Map`을 domain 밖으로 내보내지 않는다 | 명세 §16 | 단위 | DONE |
 | REQ-DB-20 | JPA 연관관계 매핑을 쓰지 않고 ID로 참조한다 | 명세 §16 | 아키텍처 | WIP |
 | REQ-DB-21 | enum 컬럼은 `EnumType.STRING`이고 값은 CHECK 제약과 같다 | 명세 §16 | 저장소 | DONE |
 | REQ-DB-22 | 컬럼 삭제와 이름 변경은 두 번에 나눈다(추가 → 코드 전환 배포 → 제거) | 명세 §7.5 | 수동 | TODO |

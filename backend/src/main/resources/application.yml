@@ -42,6 +42,13 @@ client:
       max-attempts: 4
       initial-interval: 2s
       multiplier: 2.0
+    # 공시 원문(document.xml). 공시가 몰려도 초당 5회까지만 부르고 나머지는 timeout까지 기다린다 (PLAN-87)
+    document:
+      limit-for-period: 5
+      refresh-period: 1s
+      timeout: 60s
+      # 압축을 푼 크기 상한. 표본 중 가장 큰 원문은 약 271KB다
+      max-bytes: 20971520
   # 공공데이터포털 금융위원회 시세. 인증키는 Decoding 키를 넣는다 (PLAN-70)
   public-data:
     base-url: https://apis.data.go.kr
@@ -107,6 +114,14 @@ logging:
     org.springframework.web.client: INFO
     org.springframework.http.client: INFO
     jdk.httpclient: OFF
+
+# 원문을 받지 못해 COLLECTED에 남은 공시를 다시 분류한다 (REQ-BASE-47). stuck-after가 interval과 같으면
+# 바로 다음 회차가 몇 밀리초 차이로 건너뛰므로 짧게 둔다
+classifier:
+  recovery:
+    interval: 5m
+    stuck-after: 4m
+    batch-size: 200
 
 collector:
   poll:
