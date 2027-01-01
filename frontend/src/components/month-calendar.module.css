@@ -11,3 +11,9 @@
   width: min(2.125rem, 100%);
   aspect-ratio: 1;
 }
+
+@media (min-width: 60rem) {
+  .day {
+    width: min(2.625rem, 100%);
+  }
+}

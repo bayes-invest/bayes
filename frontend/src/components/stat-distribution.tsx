@@ -28,9 +28,7 @@ export function StatDistribution({ bins, marketRelative }: Props) {
   return (
     <div className={`mt-8 pc:mt-10 ${styles.rows}`}>
       <table className="text-label tabular-nums">
-        <caption className="pb-4 text-left text-note text-ink-secondary">
-          구간마다 공시가 몇 건이었는지 세었어요
-        </caption>
+        <caption className="sr-only">구간마다 공시가 몇 건이었는지 세었어요</caption>
         {sides.map((side) => (
           <tbody key={side.title}>
             <tr className={styles.group}>

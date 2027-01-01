@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
 import { type Closures, fetchClosures, type UpcomingClosure } from '@/lib/closures';
-import { ListHead } from './list-head';
+import { ListLayout } from './list-layout';
 import { MonthCalendar } from './month-calendar';
-import { NoticeSheet } from './notice-sheet';
 
 const TIMEOUT_MS = 10_000;
 const RETRY_MS = 30_000;
@@ -15,20 +14,21 @@ export function NoDisclosureDay({ date, dateText, initialClosures }: Props) {
   const closures = useClosures(date, initialClosures);
   if (!closures) {
     return (
-      <>
-        <ListHead dateText={dateText} />
-        <NoticeSheet>{NO_DISCLOSURE_YET}</NoticeSheet>
-      </>
+      <ListLayout dateText={dateText}>
+        <p className="px-gutter pt-8 pb-13 text-lead font-medium text-balance pc:col-start-1 pc:pt-10 pc:pr-18">
+          {NO_DISCLOSURE_YET}
+        </p>
+      </ListLayout>
     );
   }
 
   const { reasonText, nextFilingDateText, upcoming, months } = closures;
   return (
-    <>
-      <ListHead dateText={dateText}>
-        <MonthCalendar key={date} today={date} months={months} />
-      </ListHead>
-      <div className="flex-1 rounded-t-lg bg-page px-gutter pt-8 pb-10 narrow:pt-7 pc:mx-gutter pc:mb-10 pc:grid pc:flex-none pc:grid-cols-2 pc:items-start pc:gap-18 pc:rounded-b-lg pc:px-10 pc:py-12">
+    <ListLayout
+      dateText={dateText}
+      visual={<MonthCalendar key={date} today={date} months={months} />}
+    >
+      <div className="flex-1 px-gutter pt-8 pb-10 narrow:pt-7 pc:pt-10 pc:pr-18 pc:pb-16">
         <section>
           {reasonText && <p className="text-label font-bold text-brand">{reasonText}</p>}
           <h2 className="mt-1 text-title font-heavy text-balance">
@@ -36,13 +36,13 @@ export function NoDisclosureDay({ date, dateText, initialClosures }: Props) {
           </h2>
           {nextFilingDateText && (
             <dl className="mt-4 flex flex-wrap items-baseline gap-x-4 pc:mt-6">
-              <dt className="text-label text-ink-secondary">다음 접수일</dt>
+              <dt className="text-label font-medium text-ink-secondary">다음 접수일</dt>
               <dd className="text-body font-bold tabular-nums">{nextFilingDateText}</dd>
             </dl>
           )}
         </section>
         {upcoming.length > 0 && (
-          <section className="mt-8 border-t border-line pt-6 pc:mt-0 pc:border-t-0 pc:pt-0">
+          <section className="mt-8 border-t border-line pt-6 pc:mt-12 pc:pt-8">
             <h3 className="text-lead leading-normal font-heavy">다가오는 휴장일</h3>
             <ul
               role="list"
@@ -55,7 +55,7 @@ export function NoDisclosureDay({ date, dateText, initialClosures }: Props) {
           </section>
         )}
       </div>
-    </>
+    </ListLayout>
   );
 }
 
@@ -72,12 +72,12 @@ function UpcomingRow({ date, dateText, yearText, name, marketOnly }: UpcomingClo
       />
       <time dateTime={date} className="text-label font-bold text-ink-secondary tabular-nums">
         {dateText}
-        {yearText && <span className="block text-note leading-normal font-normal">{yearText}</span>}
+        {yearText && <span className="block text-note leading-normal font-medium">{yearText}</span>}
       </time>
       <span className="text-body leading-normal font-bold">
         {name}
         {marketOnly && (
-          <span className="block text-note leading-normal font-normal text-ink-secondary">
+          <span className="block text-note leading-normal font-medium text-ink-secondary">
             주식시장만 쉬고 공시는 올라와요
           </span>
         )}

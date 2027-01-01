@@ -17,14 +17,18 @@ export function DisclosureSummary({ detail }: { detail: DisclosureDetail }) {
           className="min-w-0 truncate text-name font-heavy"
         />
         {detail.marketText && (
-          <span className="flex-none text-label text-ink-secondary">{detail.marketText}</span>
+          <span className="flex-none text-label font-medium text-ink-secondary">
+            {detail.marketText}
+          </span>
         )}
       </div>
       <p className="mt-1 text-title font-heavy text-brand">
         {detail.typeName}
         {detail.correction && <span className="text-ink">{' 정정 공시'}</span>}
       </p>
-      <p className="mt-1 text-label text-ink-secondary tabular-nums">{detail.filedAtText}</p>
+      <p className="mt-1 text-label font-medium text-ink-secondary tabular-nums">
+        {detail.filedAtText}
+      </p>
       {help && (
         <Help title={help.question}>
           <p>{help.answer}</p>

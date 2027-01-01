@@ -3,6 +3,9 @@
 /* 360px보다 좁은 휴대폰 */
 @custom-variant narrow (@media (width < 360px));
 
+/* 로고 줄과 오른쪽 판을 고정하는 PC. 낮은 창에서는 판이 잘리므로 고정하지 않는다 */
+@custom-variant pinned (@media (width >= 60rem) and (height >= 45rem));
+
 /* 값의 뜻과 쓰는 곳은 docs/DESIGN.md. 값을 바꾸면 두 파일을 함께 고친다.
    initial은 Tailwind 기본값을 지운다. 기준에 없는 색, 크기, 굵기, 모서리, 분기점은 클래스가 만들어지지 않는다. */
 @theme {
@@ -22,7 +25,7 @@
   --color-panel-strong: #ebdcdf;
   --color-panel-strong-pressed: #e3d0d4;
   --color-ink: #241719;
-  --color-ink-secondary: #66565a;
+  --color-ink-secondary: #54464a;
   --color-line: #dcc9cd;
   --color-dot-muted: #cdb4ba;
   --color-control-off: #8c7479;
@@ -67,6 +70,8 @@
   /* 목록에 새 공시가 들어올 때: 자리가 열리고 옅은 바탕이 사라진다 */
   --animate-open: open 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tint: tint 1.6s ease-out;
+  /* 유형을 골라 목록이 바뀔 때 */
+  --animate-appear: appear 0.2s ease-out;
 
   @keyframes open {
     from {
@@ -74,6 +79,12 @@
     }
     to {
       grid-template-rows: 1fr;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
     }
   }
 

@@ -166,6 +166,20 @@ describe('REQ-WEB-36 유형 탭', () => {
     expect(companies()).toHaveLength(4);
   });
 
+  it('목록 중간에서 이미 고른 유형을 다시 눌러도 첫 공시로 올라간다', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+    const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+      new DOMRect(0, -100, 0, 0),
+    );
+
+    press(/전체/);
+
+    expect(scrollBy).toHaveBeenCalledWith(0, -100);
+  });
+
   it('새 공시로 건수가 바뀌어도 탭 순서를 지키고 새 유형은 끝에 붙인다', async () => {
     serve(TODAY);
     render(<DisclosureFeed initial={TODAY} />);
@@ -214,6 +228,15 @@ describe('REQ-WEB-37 하루 그래프', () => {
 
     press(/유상증자/);
     expect([dots(true), dots(false)]).toEqual([2, 2]);
+  });
+
+  it('점이 무엇인지는 화면 낭독기에만 알린다 (REQ-WEB-16)', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+
+    expect(screen.getByRole('figure')).toHaveTextContent('점 하나가 공시 1건이에요');
+    expect(screen.getByText('점 하나가 공시 1건이에요')).toHaveClass('sr-only');
   });
 
   it('칸을 누르면 시간대와 고른 유형의 건수를 보이고 바깥을 누르면 닫는다', async () => {

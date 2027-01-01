@@ -4,10 +4,11 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import type { Closures } from '@/lib/closures';
 import { type DisclosureListView, fetchImportantDisclosures } from '@/lib/disclosures';
 import { catchUp, openFeed, receive, selectType } from '@/lib/feed-state';
+import { firstReadableRow } from '@/lib/reading-row';
 import { useRefresh } from '@/lib/use-refresh';
 import { DayGraph } from './day-graph';
 import { DisclosureTimeline } from './disclosure-timeline';
-import { ListHead } from './list-head';
+import { ListLayout } from './list-layout';
 import { NoDisclosureDay } from './no-disclosure-day';
 import { TypeTabs } from './type-tabs';
 
@@ -17,7 +18,7 @@ type Props = { initial: DisclosureListView; initialClosures?: Closures | null };
 
 export function DisclosureFeed({ initial, initialClosures = null }: Props) {
   const [feed, setFeed] = useState(() => openFeed(initial));
-  const sheetRef = useRef<HTMLDivElement>(null);
+  const [picks, setPicks] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const readingRef = useRef<{ row: Element; top: number } | null>(null);
   const caughtUpRef = useRef(false);
@@ -59,8 +60,12 @@ export function DisclosureFeed({ initial, initialClosures = null }: Props) {
   const select = (type: string | null) => {
     readingRef.current = null;
     // 목록 중간에서 유형을 바꾸면 고른 유형의 첫 공시부터 보인다
-    const sheetTop = sheetRef.current?.getBoundingClientRect().top ?? 0;
-    if (sheetTop < 0) window.scrollBy(0, sheetTop);
+    if (listRef.current) {
+      const hidden = listRef.current.getBoundingClientRect().top - coveredHeight(listRef.current);
+      if (hidden < 0) window.scrollBy(0, hidden);
+    }
+    if (type === feed.selectedType) return;
+    setPicks((count) => count + 1);
     setFeed((current) => selectType(current, type));
   };
 
@@ -75,21 +80,24 @@ export function DisclosureFeed({ initial, initialClosures = null }: Props) {
     );
   }
   return (
-    <>
-      <ListHead dateText={list.dateText}>
-        <DayGraph items={list.items} selectedType={selectedType} />
-      </ListHead>
-      <div ref={sheetRef} className="flex flex-1 flex-col [overflow-anchor:none]">
+    <ListLayout
+      dateText={list.dateText}
+      visual={<DayGraph items={list.items} selectedType={selectedType} />}
+      controls={
         <TypeTabs
           items={list.items}
           order={typeOrder}
           selectedType={selectedType}
           onSelect={select}
         />
-        <div
-          ref={listRef}
-          className="flex-1 bg-page pt-3 pr-[calc(var(--spacing-gutter)-12px)] pb-8 pl-gutter pc:mx-gutter pc:mb-10 pc:rounded-b-lg pc:pt-4 pc:pr-5 pc:pb-14 pc:pl-8"
-        >
+      }
+    >
+      <div
+        ref={listRef}
+        className="flex-1 scroll-mt-[calc(3.25rem+1px)] pt-3 pr-[calc(var(--spacing-gutter)-12px)] pb-8 pl-gutter pc:scroll-mt-0 pc:pt-4.5 pc:pr-15 pc:pb-16 pinned:scroll-mt-19"
+      >
+        {/* 유형을 고를 때만 새로 그려 나타나게 한다. 새 공시가 들어올 때는 그대로 둔다 */}
+        <div key={picks} className={picks > 0 ? 'motion-safe:animate-appear' : ''}>
           <DisclosureTimeline
             items={
               selectedType
@@ -101,16 +109,20 @@ export function DisclosureFeed({ initial, initialClosures = null }: Props) {
           />
         </div>
       </div>
-    </>
+    </ListLayout>
   );
 }
 
-/** 목록 위쪽이 화면 밖이면 지금 보이는 첫 줄, 아니면 null */
+/** 고정된 로고 줄(PC)이나 유형 탭(휴대폰)이 가리는 높이. 목록의 scroll-margin에 적어 둔 값이다 */
+function coveredHeight(list: HTMLElement): number {
+  return parseFloat(getComputedStyle(list).scrollMarginTop) || 0;
+}
+
+/** 목록 위쪽을 지나 읽는 중이면 지금 보이는 첫 줄, 아니면 null */
 function findReadingRow(list: HTMLElement | null) {
-  if (!list || list.getBoundingClientRect().top >= 0) return null;
-  for (const row of list.querySelectorAll('a')) {
-    const { top } = row.getBoundingClientRect();
-    if (top >= 0) return { row, top };
-  }
-  return null;
+  if (!list) return null;
+  const rows = [...list.querySelectorAll('a')];
+  const tops = rows.map((row) => row.getBoundingClientRect().top);
+  const index = firstReadableRow(tops, coveredHeight(list));
+  return index === null ? null : { row: rows[index], top: tops[index] };
 }
