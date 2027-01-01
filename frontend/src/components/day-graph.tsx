@@ -31,7 +31,7 @@ export function DayGraph({ items, selectedType }: Props) {
   const activeColumn = active === null ? undefined : columns[active];
   return (
     <figure
-      className="relative mt-7 pc:mt-0"
+      className="relative"
       style={{ '--columns': columns.length, '--most': most } as CSSProperties}
     >
       <div
@@ -66,7 +66,7 @@ export function DayGraph({ items, selectedType }: Props) {
       </div>
       <div
         aria-hidden="true"
-        className={`${styles.axisFrame} mt-1.5 text-note text-ink-secondary tabular-nums`}
+        className={`${styles.axisFrame} mt-1.5 text-note font-medium text-ink-secondary tabular-nums`}
       >
         <div className={styles.axis}>
           {columns.map(
@@ -83,9 +83,7 @@ export function DayGraph({ items, selectedType }: Props) {
           )}
         </div>
       </div>
-      <figcaption className="mt-2 text-note text-ink-secondary">
-        점 하나가 공시 1건이에요
-      </figcaption>
+      <figcaption className="sr-only">점 하나가 공시 1건이에요</figcaption>
       {active !== null && activeColumn && (
         <p
           aria-hidden="true"

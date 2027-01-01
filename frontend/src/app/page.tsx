@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { DisclosureFeed } from '@/components/disclosure-feed';
-import { ListHead } from '@/components/list-head';
 import { LoadFailure } from '@/components/load-failure';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
@@ -16,18 +15,14 @@ export default async function HomePage() {
     response?.data.items.length === 0 ? await loadClosures(response.data.date) : null;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-panel-strong">
-      <SiteHeader />
-      <main className="flex flex-1 flex-col">
-        {response ? (
-          <DisclosureFeed initial={response.data} initialClosures={closures} />
-        ) : (
-          <>
-            <ListHead />
-            <LoadFailure />
-          </>
-        )}
-      </main>
+    // 읽던 줄은 DisclosureFeed가 지킨다. 브라우저가 바닥글을 기준으로 위치를 옮기지 않게 한다
+    <div className="flex min-h-dvh flex-col [overflow-anchor:none]">
+      <SiteHeader pinned={response ? 'half' : 'full'} />
+      {response ? (
+        <DisclosureFeed initial={response.data} initialClosures={closures} />
+      ) : (
+        <LoadFailure />
+      )}
       <SiteFooter disclaimer={response?.meta.disclaimer} />
     </div>
   );

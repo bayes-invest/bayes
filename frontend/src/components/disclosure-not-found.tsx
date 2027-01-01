@@ -7,7 +7,7 @@ import {
   fetchImportantDisclosures,
 } from '@/lib/disclosures';
 import { DisclosureTimeline } from './disclosure-timeline';
-import { DisclosureUnavailable, Way, WaySheet } from './disclosure-unavailable';
+import { DisclosureUnavailable, Way, Ways } from './disclosure-unavailable';
 
 const TIMEOUT_MS = 10_000;
 const NO_FRESH: ReadonlySet<string> = new Set();
@@ -35,9 +35,9 @@ export function DisclosureNotFound() {
       {today && today.data.items.length > 0 ? (
         <TodayList list={today.data} />
       ) : (
-        <WaySheet>
+        <Ways>
           <Way href="/">주요 공시 보기</Way>
-        </WaySheet>
+        </Ways>
       )}
     </DisclosureUnavailable>
   );
@@ -45,10 +45,12 @@ export function DisclosureNotFound() {
 
 function TodayList({ list }: { list: DisclosureListView }) {
   return (
-    <section className="flex-1 rounded-t-lg bg-page pt-7 pr-[calc(var(--spacing-gutter)-12px)] pb-8 pl-gutter pc:mx-gutter pc:mb-10 pc:rounded-b-lg pc:pt-9 pc:pr-5 pc:pb-14 pc:pl-8">
-      <div className="mb-1 flex flex-wrap items-baseline gap-x-2">
-        <h2 className="text-lead leading-[1.35] font-heavy">주요 공시</h2>
-        <p className="text-label text-ink-secondary tabular-nums">{list.dateText}</p>
+    <section className="flex-1 pt-7 pr-[calc(var(--spacing-gutter)-12px)] pb-8 pl-gutter pc:grid pc:grid-cols-2 pc:gap-18 pc:pt-14 pc:pr-gutter pc:pb-16">
+      <div className="mb-1 flex flex-wrap items-baseline gap-x-2 pc:block pc:pt-3">
+        <h2 className="text-lead leading-[1.35] font-heavy pc:text-title">주요 공시</h2>
+        <p className="text-label font-medium text-ink-secondary tabular-nums pc:mt-2">
+          {list.dateText}
+        </p>
       </div>
       <DisclosureTimeline
         items={list.items}

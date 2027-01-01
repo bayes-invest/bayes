@@ -15,9 +15,7 @@ export function MonthCalendar({ today, months }: Props) {
   const month = months[shown];
 
   return (
-    <div
-      className={`${styles.calendar} mt-6 tabular-nums pc:mt-0 pc:w-full pc:max-w-110 pc:justify-self-end`}
-    >
+    <div className={`${styles.calendar} tabular-nums`}>
       <div className="mb-2 flex min-h-11 flex-wrap items-center">
         <p aria-live="polite" className="mr-auto min-w-30 text-lead leading-normal font-heavy">
           {month.monthText}
@@ -31,7 +29,7 @@ export function MonthCalendar({ today, months }: Props) {
               setShown(thisMonth);
               previous.current?.focus();
             }}
-            className="min-h-11 shrink-0 cursor-pointer rounded-sm px-3 text-label font-bold whitespace-nowrap text-brand transition-colors duration-150 hover:bg-panel-strong-pressed"
+            className="min-h-11 shrink-0 cursor-pointer rounded-sm px-3 text-label font-bold whitespace-nowrap text-brand transition-colors duration-150 hover:bg-panel-pressed"
           >
             오늘
           </button>
@@ -73,7 +71,7 @@ function Arrow({ ref, label, path, disabled, onClick }: ArrowProps) {
       aria-label={label}
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
-      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm transition-colors duration-150 last:-mr-2 hover:bg-panel-strong-pressed aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-dot-muted"
+      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm transition-colors duration-150 last:-mr-2 hover:bg-panel-pressed aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-dot-muted"
     >
       <svg
         viewBox="0 0 20 20"
@@ -102,7 +100,7 @@ function Days({ today, month }: { today: string; month: ClosureMonth }) {
             <th
               key={weekday}
               scope="col"
-              className="p-0 pb-1.5 text-note leading-normal font-normal text-ink-secondary"
+              className="p-0 pb-1.5 text-note leading-normal font-medium text-ink-secondary"
             >
               {weekday}
             </th>
@@ -113,7 +111,7 @@ function Days({ today, month }: { today: string; month: ClosureMonth }) {
         {weeksOf(month).map((week, index) => (
           <tr key={index}>
             {week.map((dayText, weekday) => (
-              <td key={weekday} className="h-9.5 p-0">
+              <td key={weekday} className="h-9.5 p-0 pc:h-13">
                 {dayText && (
                   <DayCell
                     dayText={dayText}
@@ -148,7 +146,7 @@ function DayCell({ dayText, date, today, month, weekend }: DayCellProps) {
       : closed
         ? 'bg-dot-muted font-bold'
         : weekend
-          ? 'text-ink-secondary'
+          ? 'font-medium text-ink-secondary'
           : 'font-bold';
   return (
     <time
@@ -171,7 +169,7 @@ function Legend({ today, month }: { today: string; month: ClosureMonth }) {
   return (
     <ul
       role="list"
-      className="mt-2.5 flex min-h-11.5 flex-wrap content-start gap-x-4 gap-y-1 text-note leading-normal text-ink-secondary"
+      className="mt-2.5 flex min-h-11.5 flex-wrap content-start gap-x-4 gap-y-1 text-note leading-normal font-medium text-ink-secondary"
     >
       {hasToday && <LegendItem dot="bg-brand">오늘</LegendItem>}
       {closures.map(({ date, dayText, name, marketOnly }) => (

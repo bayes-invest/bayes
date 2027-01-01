@@ -30,7 +30,7 @@ export default async function DisclosurePage({ params }: Props) {
           notice={meta.disclaimer ? data.statNotice : null}
         />
       </main>
-      <SiteFooter disclaimer={meta.disclaimer} onPanel />
+      <SiteFooter disclaimer={meta.disclaimer} />
     </div>
   );
 }

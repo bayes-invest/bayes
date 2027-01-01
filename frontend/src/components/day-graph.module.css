@@ -31,7 +31,7 @@
 }
 
 .active::before {
-  background-color: var(--color-panel-strong-pressed);
+  background-color: var(--color-panel-pressed);
 }
 
 .tick {
@@ -64,6 +64,6 @@
 
 @media (min-width: 60rem) {
   .plot {
-    height: 140px;
+    height: 152px;
   }
 }

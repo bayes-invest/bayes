@@ -216,6 +216,15 @@ describe('REQ-WEB-37 하루 그래프', () => {
     expect([dots(true), dots(false)]).toEqual([2, 2]);
   });
 
+  it('점이 무엇인지는 화면 낭독기에만 알린다 (REQ-WEB-16)', async () => {
+    serve(TODAY);
+    render(<DisclosureFeed initial={TODAY} />);
+    await pass(0);
+
+    expect(screen.getByRole('figure')).toHaveTextContent('점 하나가 공시 1건이에요');
+    expect(screen.getByText('점 하나가 공시 1건이에요')).toHaveClass('sr-only');
+  });
+
   it('칸을 누르면 시간대와 고른 유형의 건수를 보이고 바깥을 누르면 닫는다', async () => {
     serve(TODAY);
     render(<DisclosureFeed initial={TODAY} />);

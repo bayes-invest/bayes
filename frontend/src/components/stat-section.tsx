@@ -63,7 +63,7 @@ function NoStatReason({ typeName, stats }: Pick<StatSectionProps, 'typeName' | '
       return (
         <>
           <p>배정 방식을 하나로 정할 수 없는 유상증자예요.</p>
-          <p className="mt-2 text-ink-secondary">
+          <p className="mt-2 font-medium text-ink-secondary">
             통계는 배정 방식마다 따로 모으고 있어, 이 공시와 비교할 통계가 없어요.
           </p>
         </>
@@ -79,7 +79,7 @@ function SmallSample({ typeName, sampleText }: { typeName: string; sampleText: s
   return (
     <>
       <p>{`비교할 수 있는 과거 ${typeName} 공시가 ${sampleText}뿐이에요.`}</p>
-      <p className="mt-2 text-ink-secondary">통계는 30건부터 보여드려요.</p>
+      <p className="mt-2 font-medium text-ink-secondary">통계는 30건부터 보여드려요.</p>
     </>
   );
 }
@@ -136,7 +136,7 @@ const marketLine = ({ allMarketBasis }: WindowStat) => allMarketBasis && '전체
 /** 기간을 바꿔도 탭이 움직이지 않게, 보이지 않는 글자로 모든 기간의 높이를 같은 칸에 겹쳐 둔다 */
 function Basis({ windows, current }: { windows: WindowStat[]; current?: WindowStat }) {
   return (
-    <div className="mt-2 grid text-label text-ink-secondary tabular-nums *:[grid-area:1/1]">
+    <div className="mt-2 grid text-label font-medium text-ink-secondary tabular-nums *:[grid-area:1/1]">
       {windows.map((window) => (
         <div key={window.win} aria-hidden="true" className="invisible">
           {[sampleLine(window), marketLine(window)].map(
@@ -180,7 +180,7 @@ function PeriodTabs({ windows, selected, onSelect }: PeriodTabsProps) {
             />
             <label
               htmlFor={`${name}-${win}`}
-              className="flex min-h-12 cursor-pointer items-center justify-center px-0.5 text-body whitespace-nowrap text-ink-secondary transition-colors duration-150 hover:text-brand"
+              className="flex min-h-12 cursor-pointer items-center justify-center px-0.5 text-body font-medium whitespace-nowrap text-ink-secondary transition-colors duration-150 hover:text-brand"
             >
               {WINDOW_NAMES[win]}
             </label>
@@ -253,7 +253,7 @@ function ReadingHelp({ sampleText }: { sampleText: string }) {
 function PriceSource() {
   const link = 'underline underline-offset-3 hover:text-brand';
   return (
-    <p className="mt-2 text-note text-ink-secondary">
+    <p className="mt-2 text-note font-medium text-ink-secondary">
       주가 데이터: 금융위원회{' '}
       <a className={link} href="https://www.data.go.kr/data/15094808/openapi.do">
         주식시세정보

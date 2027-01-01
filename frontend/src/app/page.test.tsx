@@ -97,9 +97,7 @@ describe('REQ-WEB-29, REQ-WEB-30 주요 공시 화면', () => {
 
     render(await HomePage());
 
-    expect(
-      screen.getByText('공시 목록을 불러오지 못했어요. 잠시 뒤 다시 확인해 주세요'),
-    ).toBeInTheDocument();
+    expect(screen.getByText('공시 목록을 불러오지 못했어요')).toBeInTheDocument();
     expect(screen.queryByText('오늘 올라온 주요 공시가 아직 없어요')).not.toBeInTheDocument();
   });
 });
