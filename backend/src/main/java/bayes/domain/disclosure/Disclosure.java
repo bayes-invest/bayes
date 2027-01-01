@@ -18,6 +18,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
+import static bayes.common.error.ErrorCode.ILLEGAL_STATE_TRANSITION;
 import static bayes.common.error.ErrorCode.INVALID_INPUT;
 
 @Entity
@@ -190,6 +191,14 @@ public class Disclosure {
         this.subType = detail.subType();
         this.confidence = detail.confidence();
         this.facts = detail.facts();
+    }
+
+    /** 백필 공시의 상세만 채운다. 처리 단계와 단계 시각은 그대로다. */
+    public void fillDetail(DisclosureDetail detail) {
+        if (processingStage != ProcessingStage.BACKFILLED) {
+            throw new BayesException(ILLEGAL_STATE_TRANSITION, "fillDetail stage=" + processingStage);
+        }
+        applyDetail(detail);
     }
 
     /** 다시 시도할 수 있으면 횟수를 올리고 true, 아니면 FAILED로 바꾸고 false를 돌려준다. */

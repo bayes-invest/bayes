@@ -19,7 +19,7 @@ copy() {
 }
 
 # 계산 입력. d0는 Java가 정한 값이라 계산에 쓰지 않고 비교에만 쓴다
-copy disclosure "SELECT rcept_no, stock_code, rcept_dt, first_seen_at AT TIME ZONE 'Asia/Seoul' AS first_seen_kst, is_correction, type_code, d0 FROM disclosure WHERE stock_code IS NOT NULL ORDER BY rcept_no"
+copy disclosure "SELECT rcept_no, stock_code, rcept_dt, first_seen_at AT TIME ZONE 'Asia/Seoul' AS first_seen_kst, is_correction, type_code, d0, sub_type, confidence FROM disclosure WHERE stock_code IS NOT NULL ORDER BY rcept_no"
 copy disclosure_type "SELECT type_code, is_important FROM disclosure_type ORDER BY type_code"
 copy daily_price "SELECT stock_code, trade_date, market, close, change, volume FROM daily_price ORDER BY stock_code, trade_date"
 copy market_index "SELECT index_code, trade_date, close FROM market_index ORDER BY index_code, trade_date"

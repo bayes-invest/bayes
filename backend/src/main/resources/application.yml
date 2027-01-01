@@ -85,6 +85,11 @@ client:
 backfill:
   call-budget: 8000
 
+# 과거 공시 상세 채우기 한 번 실행에 쓸 원문 호출 수와 한 번에 읽을 공시 수. 백필 잡과 같은 날 함께 돌리지 않는다 (PLAN-89)
+detail-backfill:
+  call-budget: 8000
+  chunk-size: 500
+
 # 가격 적재 (PLAN-46). dailyPriceJob은 기준일을 끝으로 최근 평일 daily-window개를 다시 적재한다(D5).
 # write-chunk-size는 한 번에 upsert할 행 수다. 하루 유가, 코스닥 약 2,700행 (REQ-STAT-31)
 price-load:

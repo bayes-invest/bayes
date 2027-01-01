@@ -290,6 +290,101 @@ class JdbcTypeStatRepositoryIntegrationTest {
     }
 
     @Nested
+    @DisplayName("세부 유형이 있으면")
+    @Tag("REQ-STAT-15")
+    class SubTypes {
+
+        private String 상세가_있는_사건(Double car0, String subType, String confidence) {
+            String rceptNo = 사건("RIGHTS_ISSUE", "KOSDAQ", car0, null, null, true);
+            jdbc.update("UPDATE disclosure SET sub_type = ?, confidence = ? WHERE rcept_no = ?", subType, confidence,
+                    rceptNo);
+            return rceptNo;
+        }
+
+        private Map<String, Object> 세부_통계(String subType, String market) {
+            return jdbc.queryForMap(
+                    "SELECT * FROM type_stat WHERE type_code = 'RIGHTS_ISSUE' AND sub_type = ? AND market = ? AND win = 0",
+                    subType, market);
+        }
+
+        @Test
+        void 세부_유형별_행을_더하고_유형_전체_행에는_모든_사건이_들어간다() {
+            // given
+            상세가_있는_사건(0.03, "THIRD_PARTY", "CERTAIN");
+            상세가_있는_사건(0.01, "THIRD_PARTY", "CERTAIN");
+            상세가_있는_사건(-0.05, "SHAREHOLDER", "CERTAIN");
+            사건("RIGHTS_ISSUE", "KOSPI", 0.02, null, null, true);
+
+            // when
+            repository.aggregate(BASE_DATE);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(세부_통계("THIRD_PARTY", "KOSDAQ").get("sample_n")).isEqualTo(2);
+                s.assertThat((Double) 세부_통계("THIRD_PARTY", "ALL").get("median_car")).isCloseTo(0.02, within(1e-12));
+                s.assertThat((Double) 세부_통계("SHAREHOLDER", "ALL").get("mean_car")).isCloseTo(-0.05, within(1e-12));
+                s.assertThat(통계("RIGHTS_ISSUE", "ALL", 0).get("sample_n")).isEqualTo(4);
+                s.assertThat(통계("RIGHTS_ISSUE", "KOSDAQ", 0).get("sample_n")).isEqualTo(3);
+            });
+        }
+
+        @Test
+        void UNCERTAIN인_사건은_유형_전체에만_들어간다() {
+            // given
+            상세가_있는_사건(0.01, "THIRD_PARTY", "UNCERTAIN");
+            상세가_있는_사건(0.02, "MIXED", "UNCERTAIN");
+            상세가_있는_사건(0.03, null, "UNCERTAIN");
+
+            // when
+            repository.aggregate(BASE_DATE);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(jdbc.queryForList("SELECT DISTINCT sub_type FROM type_stat", String.class))
+                        .containsExactly("-");
+                s.assertThat(통계("RIGHTS_ISSUE", "ALL", 0).get("sample_n")).isEqualTo(3);
+            });
+        }
+
+        @Test
+        @Tag("REQ-STAT-21")
+        void 표본_하한은_세부_유형마다_따로_본다() {
+            // given
+            for (int i = 0; i < 29; i++) {
+                상세가_있는_사건(0.001 * i, "THIRD_PARTY", "CERTAIN");
+            }
+            for (int i = 0; i < 30; i++) {
+                상세가_있는_사건(0.001 * i, "SHAREHOLDER", "CERTAIN");
+            }
+
+            // when
+            repository.aggregate(BASE_DATE);
+
+            // then
+            assertSoftly(s -> {
+                s.assertThat(세부_통계("THIRD_PARTY", "ALL").get("visible")).isEqualTo(false);
+                s.assertThat(세부_통계("SHAREHOLDER", "ALL").get("visible")).isEqualTo(true);
+            });
+        }
+
+        @Test
+        @Tag("REQ-STAT-29")
+        void 세부_유형이_사라지면_그_행만_지운다() {
+            // given
+            String rceptNo = 상세가_있는_사건(0.01, "THIRD_PARTY", "CERTAIN");
+            repository.aggregate(BASE_DATE);
+            jdbc.update("UPDATE disclosure SET sub_type = NULL, confidence = NULL WHERE rcept_no = ?", rceptNo);
+
+            // when
+            repository.aggregate(BASE_DATE);
+
+            // then
+            assertThat(jdbc.queryForList("SELECT sub_type || market FROM type_stat ORDER BY 1", String.class))
+                    .containsExactlyInAnyOrder("-ALL", "-KOSDAQ");
+        }
+    }
+
+    @Nested
     @DisplayName("다시 집계하면")
     @Tag("REQ-STAT-29")
     class Rerun {

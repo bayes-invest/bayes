@@ -23,6 +23,7 @@ import java.util.regex.Pattern;
 import java.util.zip.ZipInputStream;
 
 import static bayes.common.error.ErrorCode.EXTERNAL_BAD_RESPONSE;
+import static bayes.common.error.ErrorCode.EXTERNAL_NOT_FOUND;
 import static bayes.common.error.ErrorCode.EXTERNAL_RATE_LIMITED;
 import static bayes.common.error.ErrorCode.EXTERNAL_UNAVAILABLE;
 
@@ -102,7 +103,7 @@ public class DartDocumentSource implements DisclosureDocumentSource {
 
     private static ExternalSourceException statusFailure(String status) {
         return NOT_READY_STATUSES.contains(status)
-                ? DartFailures.status(EXTERNAL_UNAVAILABLE, true, status)
+                ? DartFailures.status(EXTERNAL_NOT_FOUND, true, status)
                 : DartFailures.status(status);
     }
 

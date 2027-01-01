@@ -1,7 +1,7 @@
 """게이트 1 판정 근거 계산 (PLAN-56).
 
 사용: python -m gate1.run --export-dir ~/.bayes/crosscheck [--base-date 2026-11-25] [--reuse]
-입력은 stats와 같은 내보내기(export.sh)다. 사건 단위 값은 export-dir에만 쓰고(gate1_events.pkl),
+입력은 stats와 같은 내보내기(export.sh)다. 사건 단위 값은 export-dir에만 쓰고(CACHE_NAME),
 집계 값만 gate1/RESULT.md에 쓴다 (REQ-DATA-09).
 """
 
@@ -14,19 +14,20 @@ from collections import Counter, defaultdict
 import pandas as pd
 
 from gate1.gates import GATE_WINDOW, sample_gate, sign_gate
-from gate1.literature import LITERATURE, UNSIGNED
+from gate1.literature import LITERATURE, RIGHTS_ISSUE_METHODS, RIGHTS_ISSUE_METHODS_UNSIGNED, UNSIGNED
 from gate1.profile import OFFSETS, ProfileSample, event_ar, filing_day_d0, next_day_d0, profile
-from stats.aggregate import ALL, aggregate
+from stats.aggregate import ALL, aggregate, aggregate_sub_types
 from stats.calendar import event_day, index_of
 from stats.cars import compute_event, index_returns
 from stats.model import fit_market_model
 from stats.returns import daily_returns
-from stats.run import TYPES, as_bool, load
+from stats.run import TYPES, as_bool, load, with_details
 from stats.screening import screen
 from stats.types import CONTAMINATED, DUPLICATE, NO_ESTIMATION, NO_PRICE, WINDOWS, Bar, Event, Sample
 
 RESULT_PATH = os.path.join(os.path.dirname(__file__), "RESULT.md")
-CACHE_NAME = "gate1_events.pkl"
+# 저장하는 값의 모양이 바뀌면 이름도 바꾼다
+CACHE_NAME = "gate1_events_v2.pkl"
 
 # 창 후보 (PLAN-56 구현 계획 2). 값은 (D0 규칙, CAR 시작)
 CANDIDATES = {
@@ -69,7 +70,7 @@ def compute_candidates(data, base_date_arg):
     results = {}
     for name, rule in (("next", next_day_rule), ("filing", filing_day_rule)):
         events, targets = assign(data["disclosure"], data["important"], all_days, base_date, rule)
-        results[name] = compute(targets, events, data, days)
+        results[name] = with_details(compute(targets, events, data, days), data["disclosure"])
     return {"base_date": base_date, "results": results}
 
 
@@ -141,7 +142,8 @@ def limit_break(days, d0, stock_ret):
 def samples(results, start, include=()):
     """include에 있는 제외 사유는 포함으로 본다 (GATE-11 영향 비교)."""
     return [Sample(r["type_code"], r["market"], r["d0"], None if r["excluded_reason"] in include else r["excluded_reason"],
-                   r["complete"], {k: r["cars"][(start, k)] for k in WINDOWS})
+                   r["complete"], {k: r["cars"][(start, k)] for k in WINDOWS},
+                   r["sub_type"], r["confidence"])
             for r in results.values() if r["market"]]
 
 
@@ -181,6 +183,7 @@ def write_result(saved):
     lines += flag_section(results["next"])
     lines += candidate_section(stats)
     lines += sign_section(stats)
+    lines += method_section(results["filing"])
     lines += sample_section(stats)
     lines += exclusion_section(results["filing"], stats["b"])
     lines += limit_section(results["filing"])
@@ -260,6 +263,40 @@ def sign_section(stats):
         lines.append(f"- {t}: 부호 없음. {u.reason}")
         lines += [f"  - {s.citation}. 표본 {s.sample}, 창 {s.window}. {s.finding}" for s in u.studies]
     return lines
+
+
+def method_section(results):
+    """유상증자 배정 방식별 비교 (REQ-GATE-12의 조건). 채택 규칙(후보 b)만 쓰고 판정 창은 SIGN_WINDOWS다."""
+    own = aggregate_sub_types(samples(results, 0))
+    around = aggregate_sub_types(samples(results, -1))
+    lines = ["", "## GATE-12 조건: 유상증자 배정 방식별 부호 (후보 b, ALL 시장)", "",
+             "상세가 CERTAIN인 사건만 넣는다. 판정은 CAR(0,1)과 CAR(0,5)로 하고 나머지는 참고다", "",
+             "| 배정 방식 | 선행 연구 | n | CAR(0,0) | CAR(0,1) | CAR(0,5) | CAR(-1,+1) | 중앙값 CAR(0,1) | 중앙값 CAR(0,5) |",
+             "|---|---|---|---|---|---|---|---|---|"]
+    for method in (*RIGHTS_ISSUE_METHODS, *RIGHTS_ISSUE_METHODS_UNSIGNED):
+        lit = RIGHTS_ISSUE_METHODS.get(method)
+        rows = {k: own.get(("RIGHTS_ISSUE", method, ALL, k)) for k in WINDOWS}
+        cells = [mean_t(rows[0])]
+        for k in SIGN_WINDOWS:
+            cells.append(f"{mean_t(rows[k])} {sign_mark(rows[k], lit)}")
+        cells.append(mean_t(around.get(("RIGHTS_ISSUE", method, ALL, 1))))
+        cells += [pct(rows[k] and rows[k].median_car) for k in SIGN_WINDOWS]
+        lit_cell = "없음" if lit is None else ("양(+)" if lit.sign > 0 else "음(-)")
+        n = rows[1].sample_n if rows[1] else 0
+        lines.append(f"| {method} | {lit_cell} | {n:,} | " + " | ".join(cells) + " |")
+    lines += ["", "O는 부호 일치, X는 불일치, -는 선행 연구 부호가 없음. n은 1일 창", "", "### 배정 방식별 출처", ""]
+    for method, lit in RIGHTS_ISSUE_METHODS.items():
+        lines += [f"- {method}: {s.citation}. 표본 {s.sample}, 창 {s.window}. {s.finding}" for s in lit.studies]
+        if lit.note:
+            lines.append(f"  - 참고: {lit.note}")
+    lines += [f"- {method}: 부호 없음. {u.reason}" for method, u in RIGHTS_ISSUE_METHODS_UNSIGNED.items()]
+    return lines
+
+
+def sign_mark(row, lit):
+    if row is None or lit is None:
+        return "-"
+    return "O" if row.mean_car * lit.sign > 0 else "X"
 
 
 def sample_section(stats):

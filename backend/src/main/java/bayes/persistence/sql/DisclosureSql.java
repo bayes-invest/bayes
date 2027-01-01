@@ -87,6 +87,32 @@ public final class DisclosureSql {
             WHERE rcept_no = :rceptNo AND type_code IS DISTINCT FROM CAST(:typeCode AS varchar)
             """;
 
+    public static final String SELECT_WITHOUT_DETAIL_AFTER = """
+            SELECT
+                rcept_no, corp_code, stock_code, corp_name, corp_cls, report_nm, rcept_dt, first_seen_at,
+                is_correction, original_rcept_no, type_code, sub_type, confidence, facts, processing_stage,
+                stage_updated_at, retry_count, version
+            FROM disclosure
+            WHERE processing_stage = 'BACKFILLED' AND NOT is_correction AND confidence IS NULL
+                AND type_code IN (:types) AND rcept_no > :afterRceptNo
+            ORDER BY rcept_no
+            LIMIT :limit
+            """;
+
+    public static final String COUNT_WITHOUT_DETAIL = """
+            SELECT count(*)
+            FROM disclosure
+            WHERE processing_stage = 'BACKFILLED' AND NOT is_correction AND confidence IS NULL
+                AND type_code IN (:types)
+            """;
+
+    // 유형 재계산 배치는 버전을 올리지 않으므로 유형도 함께 본다
+    public static final String UPDATE_DETAIL = """
+            UPDATE disclosure
+            SET sub_type = :subType, confidence = :confidence, facts = CAST(:facts AS jsonb), version = version + 1
+            WHERE rcept_no = :rceptNo AND version = :version AND type_code = :typeCode
+            """;
+
     public static final String SELECT_LIST_BY_DATE = """
             SELECT d.rcept_no, d.corp_name, d.corp_cls, t.label_ko, d.is_correction, d.first_seen_at
             FROM disclosure d
