@@ -26,6 +26,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -41,6 +43,7 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static bayes.module.classifier.fixture.DisclosureDocumentFixture.원문;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.SoftAssertions.assertSoftly;
@@ -359,21 +362,51 @@ class DisclosureClassifyServiceIntegrationTest {
 
         @Test
         @Tag("REQ-BASE-08")
-        void 상세_파서가_없는_유형과_OTHER는_원문을_부르지_않고_확실성을_비운다() {
+        void OTHER는_원문을_부르지_않고_확실성을_비운다() {
             // given
-            saver.수집(RCEPT_NO, "주요사항보고서(무상증자결정)");
-            saver.수집("20261116900002", "기업설명회(IR)개최");
+            saver.수집(RCEPT_NO, "기업설명회(IR)개최");
 
             // when
             service.classify(RCEPT_NO);
-            service.classify("20261116900002");
 
             // then
             assertSoftly(s -> {
                 s.assertThat(documents.호출된_접수번호()).isEmpty();
-                s.assertThat(다시_읽는다(RCEPT_NO).getTypeCode()).isEqualTo(DisclosureTypeCode.BONUS_ISSUE);
+                s.assertThat(다시_읽는다(RCEPT_NO).getTypeCode()).isEqualTo(DisclosureTypeCode.OTHER);
                 s.assertThat(다시_읽는다(RCEPT_NO).getConfidence()).isNull();
-                s.assertThat(probes.events).hasSize(2);
+                s.assertThat(probes.events).hasSize(1);
+            });
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                "주식소각결정, stock-cancel.html, STOCK_CANCEL, ",
+                "주요사항보고서(무상증자결정), bonus-issue.xml, BONUS_ISSUE, ",
+                "주식등의대량보유상황보고서(일반), major-stake.xml, MAJOR_STAKE, NEW"
+        })
+        @Tag("REQ-CLS-33")
+        @Tag("REQ-DB-19")
+        void 나머지_3종도_원문을_읽어_숫자를_저장한다(
+                String reportNm,
+                String fileName,
+                DisclosureTypeCode type,
+                DisclosureSubType subType) {
+            // given
+            documents.응답(rceptNo -> 원문(fileName));
+            saver.수집(RCEPT_NO, reportNm);
+
+            // when
+            service.classify(RCEPT_NO);
+
+            // then
+            Disclosure saved = 다시_읽는다(RCEPT_NO);
+            assertSoftly(s -> {
+                s.assertThat(documents.호출된_접수번호()).containsExactly(RCEPT_NO);
+                s.assertThat(saved.getProcessingStage()).isEqualTo(ProcessingStage.CLASSIFIED);
+                s.assertThat(saved.getTypeCode()).isEqualTo(type);
+                s.assertThat(saved.getSubType()).isEqualTo(subType);
+                s.assertThat(saved.getConfidence()).isEqualTo(Confidence.CERTAIN);
+                s.assertThat(saved.getFacts()).isNotNull();
             });
         }
 

@@ -3,6 +3,7 @@ package bayes.persistence;
 import bayes.BayesIntegrationTest;
 import bayes.StoppedPollingConfig;
 import bayes.app.server.ServerApplication;
+import bayes.domain.disclosure.BonusIssueFacts;
 import bayes.domain.disclosure.BuybackFacts;
 import bayes.domain.disclosure.CbIssueFacts;
 import bayes.domain.disclosure.Confidence;
@@ -12,9 +13,11 @@ import bayes.domain.disclosure.DisclosureFacts;
 import bayes.domain.disclosure.DisclosureSubType;
 import bayes.domain.disclosure.DisclosureTitle;
 import bayes.domain.disclosure.DisclosureTypeCode;
+import bayes.domain.disclosure.MajorStakeFacts;
 import bayes.domain.disclosure.MarketCapRatio;
 import bayes.domain.disclosure.ProcessingStage;
 import bayes.domain.disclosure.RightsIssueFacts;
+import bayes.domain.disclosure.StockCancelFacts;
 import bayes.domain.disclosure.SupplyContractFacts;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -343,7 +346,15 @@ class JdbcDisclosureRepositoryIntegrationTest {
                     arguments(DisclosureTypeCode.BUYBACK, DisclosureSubType.TRUST,
                             new BuybackFacts(new BigDecimal("1700000000"), ratio)),
                     arguments(DisclosureTypeCode.SUPPLY_CONTRACT, null,
-                            new SupplyContractFacts(new BigDecimal("53250200000"), new BigDecimal("16.67"))));
+                            new SupplyContractFacts(new BigDecimal("53250200000"), new BigDecimal("16.67"))),
+                    arguments(DisclosureTypeCode.STOCK_CANCEL, null,
+                            new StockCancelFacts(new BigDecimal("22027527840"), new BigDecimal("999100"), null)),
+                    arguments(DisclosureTypeCode.BONUS_ISSUE, null,
+                            new BonusIssueFacts(new BigDecimal("0.20"), new BigDecimal("0.3"))),
+                    arguments(DisclosureTypeCode.MAJOR_STAKE, DisclosureSubType.DECREASE,
+                            MajorStakeFacts.of(new BigDecimal("14.19"), new BigDecimal("15.60"))),
+                    arguments(DisclosureTypeCode.MAJOR_STAKE, DisclosureSubType.NEW,
+                            MajorStakeFacts.of(new BigDecimal("6.98"), null)));
         }
 
         @ParameterizedTest
