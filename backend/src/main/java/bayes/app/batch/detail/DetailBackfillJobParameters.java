@@ -35,8 +35,9 @@ public final class DetailBackfillJobParameters {
             requirePresent(parameters, PARAM_TYPES);
             requirePresent(parameters, PARAM_RUN);
             try {
-                if (types(parameters).contains(DisclosureTypeCode.OTHER)) {
-                    throw new InvalidJobParametersException("OTHER에는 채울 상세가 없다");
+                Set<DisclosureTypeCode> types = types(parameters);
+                if (types.isEmpty() || types.contains(DisclosureTypeCode.OTHER)) {
+                    throw new InvalidJobParametersException("파라미터 types에는 채울 상세가 있는 유형만 하나 이상 적는다");
                 }
             } catch (IllegalArgumentException e) {
                 throw new InvalidJobParametersException("파라미터 types에 모르는 유형이 있다 (예: types=RIGHTS_ISSUE+CB_ISSUE)");

@@ -242,7 +242,7 @@ class DisclosureDetailBackfillJobIntegrationTest {
 
         @Test
         @Tag("REQ-CLS-30")
-        void 원문이_없는_공시는_UNCERTAIN으로_남기고_다시_부르지_않는다() throws Exception {
+        void 원문이_없는_공시는_UNCERTAIN으로_남기고_수를_알리며_다시_부르지_않는다() throws Exception {
             // given
             한_건만_실패한다(RIGHTS, EXTERNAL_NOT_FOUND);
 
@@ -258,6 +258,9 @@ class DisclosureDetailBackfillJobIntegrationTest {
                         .containsEntry("confidence", "UNCERTAIN")
                         .containsEntry("facts", null);
                 s.assertThat(documents.호출된_접수번호()).containsExactly(RIGHTS, BUYBACK, CB);
+                s.assertThat(probes.alerts)
+                        .singleElement()
+                        .satisfies(alert -> assertThat(alert).startsWith("WARN ").contains("noDocument=1"));
             });
         }
 
@@ -374,7 +377,7 @@ class DisclosureDetailBackfillJobIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {" ", "OTHER", "RIGHTS_ISSUE+NO_SUCH_TYPE"})
+    @ValueSource(strings = {" ", "+", "OTHER", "RIGHTS_ISSUE+NO_SUCH_TYPE"})
     void 유형이_없거나_틀리면_실행하지_않고_거절한다(String types) {
         // when & then
         assertThatThrownBy(() -> jobOperator.start(job, 파라미터(types)))

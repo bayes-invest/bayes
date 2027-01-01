@@ -88,11 +88,23 @@ public class DetailBackfillTasklet implements Tasklet, StepExecutionListener {
         log.info("detail backfill loaded={} filled={} noDocument={} skipped={}", next.size(),
                 context.getInt(FILLED_KEY), context.getInt(NO_DOCUMENT_KEY),
                 context.getInt(BatchJobAlertListener.SKIPPED_KEY));
-        return next.isEmpty() ? RepeatStatus.FINISHED : RepeatStatus.CONTINUABLE;
+        if (!next.isEmpty()) {
+            return RepeatStatus.CONTINUABLE;
+        }
+        // 원문 없음은 되돌리려면 직접 비워야 한다. 한꺼번에 늘면 DART 쪽 문제일 수 있어 알린다
+        if (context.getInt(NO_DOCUMENT_KEY) > 0) {
+            context.putString(BatchJobAlertListener.WARNING_KEY, noDocumentDetail(context));
+        }
+        return RepeatStatus.FINISHED;
+    }
+
+    private static String noDocumentDetail(ExecutionContext context) {
+        return "noDocument=" + context.getInt(NO_DOCUMENT_KEY);
     }
 
     private RepeatStatus stop(StepExecution step, Set<DisclosureTypeCode> types, String reason) {
-        String detail = "stopped=" + reason + ", remaining=" + disclosures.countWithoutDetail(types);
+        String detail = "stopped=" + reason + ", remaining=" + disclosures.countWithoutDetail(types) + ", "
+                + noDocumentDetail(step.getExecutionContext());
         step.getExecutionContext().putString(BatchJobAlertListener.WARNING_KEY, detail);
         step.setTerminateOnly();
         log.info("detail backfill {}", detail);
