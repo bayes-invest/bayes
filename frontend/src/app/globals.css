@@ -3,7 +3,7 @@
 /* 360px보다 좁은 휴대폰 */
 @custom-variant narrow (@media (width < 360px));
 
-/* 값의 뜻과 쓰는 곳은 레포 루트의 DESIGN.md. 값을 바꾸면 두 파일을 함께 고친다.
+/* 값의 뜻과 쓰는 곳은 docs/DESIGN.md. 값을 바꾸면 두 파일을 함께 고친다.
    initial은 Tailwind 기본값을 지운다. 기준에 없는 색, 크기, 굵기, 모서리, 분기점은 클래스가 만들어지지 않는다. */
 @theme {
   --font-sans:

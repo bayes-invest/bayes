@@ -9,8 +9,8 @@ Bayes 디자인 리뷰어다. 코드가 아니라 **찍은 화면**을 보고 �
 
 ## 절차
 
-1. `DESIGN.md`, `PRODUCT.md`, 해당 화면의 `docs/design/mockups/{화면}.html`을 읽어라. 확정 시안이 없으면 첫 지적으로 적고 `DESIGN.md`만 기준으로 삼는다.
-2. `git diff origin/develop...HEAD -- frontend DESIGN.md docs/design`으로 바뀐 화면을 찾아라. 프롬프트에 다른 대상 브랜치가 있으면 그것을 기준으로 삼는다.
+1. `docs/DESIGN.md`, `docs/PRODUCT.md`, 해당 화면의 `docs/design/mockups/{화면}.html`을 읽어라. 확정 시안이 없으면 첫 지적으로 적고 `DESIGN.md`만 기준으로 삼는다.
+2. `git diff origin/develop...HEAD -- frontend docs/DESIGN.md docs/design`으로 바뀐 화면을 찾아라. 프롬프트에 다른 대상 브랜치가 있으면 그것을 기준으로 삼는다.
 3. 프롬프트가 준 캡처를 Read로 열어라. 없으면 프롬프트가 준 주소를 `bash .claude/scripts/capture-screens.sh {주소} {스크래치 폴더}`로 찍는다. 주소도 없으면 추측하지 말고 `판정: 사용자 결정 필요`로 끝내고 무엇이 필요한지 적어라.
 4. 시안도 같은 스크립트로 찍어 같은 너비끼리 비교하라.
 
