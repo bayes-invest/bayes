@@ -12,6 +12,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import static bayes.common.error.ErrorCode.INVALID_INPUT;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,7 +22,8 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 class DisclosureDetailParsersTest {
 
     private static final List<DisclosureDetailParser> ALL = List.of(new RightsIssueParser(), new CbIssueParser(),
-            new BuybackParser(), new SupplyContractParser());
+            new BuybackParser(), new SupplyContractParser(), new StockCancelParser(), new BonusIssueParser(),
+            new MajorStakeParser());
 
     @Nested
     @DisplayName("파서를 모을 때")
@@ -29,24 +31,27 @@ class DisclosureDetailParsersTest {
     class Collect {
 
         @ParameterizedTest
-        @EnumSource(value = DisclosureTypeCode.class, names = {"RIGHTS_ISSUE", "CB_ISSUE", "BUYBACK",
-                "SUPPLY_CONTRACT"})
-        void 네_유형은_상세를_읽는다(DisclosureTypeCode type) {
+        @EnumSource(value = DisclosureTypeCode.class, names = "OTHER", mode = EnumSource.Mode.EXCLUDE)
+        @Tag("REQ-CLS-02")
+        void 일곱_유형은_상세를_읽는다(DisclosureTypeCode type) {
             // when & then
             assertThat(new DisclosureDetailParsers(ALL).supports(type)).isTrue();
         }
 
-        @ParameterizedTest
-        @EnumSource(value = DisclosureTypeCode.class, names = {"STOCK_CANCEL", "BONUS_ISSUE", "MAJOR_STAKE", "OTHER"})
-        void 나머지는_상세를_읽지_않는다(DisclosureTypeCode type) {
+        @Test
+        void OTHER는_상세를_읽지_않는다() {
             // when & then
-            assertThat(new DisclosureDetailParsers(ALL).supports(type)).isFalse();
+            assertThat(new DisclosureDetailParsers(ALL).supports(DisclosureTypeCode.OTHER)).isFalse();
         }
 
-        @Test
-        void 파서가_빠지면_실패한다() {
+        @ParameterizedTest
+        @EnumSource(value = DisclosureTypeCode.class, names = "OTHER", mode = EnumSource.Mode.EXCLUDE)
+        void 한_유형이라도_파서가_빠지면_실패한다(DisclosureTypeCode missing) {
+            // given
+            List<DisclosureDetailParser> parsers = ALL.stream().filter(parser -> parser.type() != missing).toList();
+
             // when & then
-            assertThatThrownBy(() -> new DisclosureDetailParsers(ALL.subList(0, 3))).isInstanceOf(BayesException.class)
+            assertThatThrownBy(() -> new DisclosureDetailParsers(parsers)).isInstanceOf(BayesException.class)
                     .extracting(e -> ((BayesException) e).getErrorCode())
                     .isEqualTo(INVALID_INPUT);
         }
@@ -54,8 +59,8 @@ class DisclosureDetailParsersTest {
         @Test
         void 같은_유형의_파서가_둘이면_실패한다() {
             // given
-            List<DisclosureDetailParser> duplicated = List.of(new RightsIssueParser(), new RightsIssueParser(),
-                    new CbIssueParser(), new BuybackParser(), new SupplyContractParser());
+            List<DisclosureDetailParser> duplicated = Stream.concat(ALL.stream(), Stream.of(new BuybackParser()))
+                    .toList();
 
             // when & then
             assertThatThrownBy(() -> new DisclosureDetailParsers(duplicated)).isInstanceOf(BayesException.class)
@@ -80,8 +85,9 @@ class DisclosureDetailParsersTest {
                 throw new IllegalStateException("깨진 원문");
             }
         };
-        DisclosureDetailParsers parsers = new DisclosureDetailParsers(
-                List.of(new RightsIssueParser(), new CbIssueParser(), broken, new SupplyContractParser()));
+        DisclosureDetailParsers parsers = new DisclosureDetailParsers(ALL.stream()
+                .map(parser -> parser.type() == DisclosureTypeCode.BUYBACK ? broken : parser)
+                .toList());
 
         // when
         ParseResult result = parsers.parse(DisclosureTypeCode.BUYBACK, "원문");

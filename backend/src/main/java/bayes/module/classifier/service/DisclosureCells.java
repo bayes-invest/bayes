@@ -79,7 +79,11 @@ final class DisclosureCells {
 
     /** 값이 적혀 있는데 숫자로 읽지 못한 칸. "-"와 빈 칸은 값이 없는 것이라 해당하지 않는다. */
     static boolean isUnreadable(String value) {
-        return value != null && !value.isEmpty() && !EMPTY_VALUE.equals(value) && number(value) == null;
+        return !isBlank(value) && number(value) == null;
+    }
+
+    static boolean isBlank(String value) {
+        return value == null || value.isEmpty() || EMPTY_VALUE.equals(value);
     }
 
     static boolean isPositive(BigDecimal value) {

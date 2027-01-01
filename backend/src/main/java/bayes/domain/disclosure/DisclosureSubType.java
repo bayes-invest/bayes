@@ -11,5 +11,10 @@ public enum DisclosureSubType {
     PRIVATE,
     // BUYBACK
     DIRECT,
-    TRUST
+    TRUST,
+    // MAJOR_STAKE
+    INCREASE,
+    DECREASE,
+    NEW,
+    UNCHANGED
 }

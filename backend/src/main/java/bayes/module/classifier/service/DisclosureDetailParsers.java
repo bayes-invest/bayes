@@ -16,9 +16,8 @@ import static bayes.common.error.ErrorCode.INVALID_INPUT;
 @Component
 public class DisclosureDetailParsers {
 
-    // 상세 파서가 아직 없는 유형. 파서를 만들면 여기서 지운다 (PLAN-87 D3, #88)
-    private static final Set<DisclosureTypeCode> WITHOUT_DETAIL = EnumSet.of(DisclosureTypeCode.OTHER,
-            DisclosureTypeCode.STOCK_CANCEL, DisclosureTypeCode.BONUS_ISSUE, DisclosureTypeCode.MAJOR_STAKE);
+    private static final Set<DisclosureTypeCode> WITH_DETAIL = EnumSet
+            .complementOf(EnumSet.of(DisclosureTypeCode.OTHER));
 
     private final Map<DisclosureTypeCode, DisclosureDetailParser> typeToParser = new EnumMap<>(
             DisclosureTypeCode.class);
@@ -29,7 +28,7 @@ public class DisclosureDetailParsers {
                 throw new BayesException(INVALID_INPUT, "duplicate detail parser of " + parser.type());
             }
         }
-        if (!typeToParser.keySet().equals(EnumSet.complementOf(EnumSet.copyOf(WITHOUT_DETAIL)))) {
+        if (!typeToParser.keySet().equals(WITH_DETAIL)) {
             throw new BayesException(INVALID_INPUT, "detail parsers of " + typeToParser.keySet());
         }
     }

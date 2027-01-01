@@ -1,10 +1,13 @@
 package bayes.persistence;
 
+import bayes.domain.disclosure.BonusIssueFacts;
 import bayes.domain.disclosure.BuybackFacts;
 import bayes.domain.disclosure.CbIssueFacts;
 import bayes.domain.disclosure.DisclosureFacts;
 import bayes.domain.disclosure.DisclosureTypeCode;
+import bayes.domain.disclosure.MajorStakeFacts;
 import bayes.domain.disclosure.RightsIssueFacts;
+import bayes.domain.disclosure.StockCancelFacts;
 import bayes.domain.disclosure.SupplyContractFacts;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -17,7 +20,9 @@ final class DisclosureFactsJson {
     private static final Map<DisclosureTypeCode, Class<? extends DisclosureFacts>> TYPE_TO_FACTS = Map.of(
             DisclosureTypeCode.RIGHTS_ISSUE, RightsIssueFacts.class, DisclosureTypeCode.CB_ISSUE, CbIssueFacts.class,
             DisclosureTypeCode.BUYBACK, BuybackFacts.class, DisclosureTypeCode.SUPPLY_CONTRACT,
-            SupplyContractFacts.class);
+            SupplyContractFacts.class, DisclosureTypeCode.STOCK_CANCEL, StockCancelFacts.class,
+            DisclosureTypeCode.BONUS_ISSUE, BonusIssueFacts.class, DisclosureTypeCode.MAJOR_STAKE,
+            MajorStakeFacts.class);
 
     private DisclosureFactsJson() {
     }

@@ -136,7 +136,7 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-BASE-05 | persistence와 client는 앱이 `@Import`로 명시해 등록하고, client 패키지는 컴포넌트 스캔하지 않는다 | 명세 §5.2 | 통합 | DONE |
 | REQ-BASE-06 | `RestClient`는 빈으로 노출하지 않고 client 설정 안에서 만들어 포트 구현에 넘긴다 | 명세 §5.2 | 수동 | TODO |
 | REQ-BASE-07 | `@EnableScheduling`은 app-server에만 둔다. app-batch에서 폴링 스케줄러가 돌지 않는다 | 명세 §5.2 | 통합 | DONE |
-| REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다. #88 전까지 STOCK_CANCEL, BONUS_ISSUE, MAJOR_STAKE는 예외로 두고, 확실성을 비운 채 1차 유형만으로 CLASSIFIED로 넘긴다 (PLAN-87 D3) | 명세 §5.3 | 단위 | WIP |
+| REQ-BASE-08 | 상세 파서가 빠진 분류 유형이 있으면 앱 기동이 실패한다. OTHER는 상세가 없어 원문을 부르지 않고 확실성을 비운다 | 명세 §5.3 | 단위 | DONE |
 | REQ-BASE-09 | `Clock` 빈은 하나, 기준 시간대는 Asia/Seoul | 명세 §5.4 | 단위 | DONE |
 | REQ-BASE-10 | 공통 예외는 `BayesException(ErrorCode)`. `ErrorCode`는 코드와 내부용 메시지만 가진다 | 명세 §6.1 | 단위 | DONE |
 | REQ-BASE-11 | 외부 오류는 client가 `ExternalSourceException(source, retryable, retryAfter)`로 바꿔 올린다. retryAfter는 상대가 알려준 경우만 | 명세 §6.1, §6.2 | 계약 | DONE |
@@ -230,14 +230,14 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | ID | 요구사항 | 출처 | 검증 방법 | 상태 |
 |---|---|---|---|---|
 | REQ-CLS-01 | 1차 유형은 `report_nm` 정규식으로 정하고, 정규식과 `is_important`의 유일한 출처는 `disclosure_type` 테이블이다. 정규식은 공백을 지운 제목에 `find`로 맞추고, 둘 이상 맞거나 아무것도 안 맞으면 OTHER | 명세 §10.1 | 저장소 | DONE |
-| REQ-CLS-02 | MVP 유형은 7종이다: RIGHTS_ISSUE, CB_ISSUE, BUYBACK, STOCK_CANCEL, BONUS_ISSUE, SUPPLY_CONTRACT, MAJOR_STAKE | 명세 §11, 충돌 결정 | 골든 | TODO |
+| REQ-CLS-02 | MVP 유형은 7종이다: RIGHTS_ISSUE, CB_ISSUE, BUYBACK, STOCK_CANCEL, BONUS_ISSUE, SUPPLY_CONTRACT, MAJOR_STAKE | 명세 §11, 충돌 결정 | 골든 | DONE |
 | REQ-CLS-03 | RIGHTS_ISSUE: `report_nm`에 "유상증자결정"(자회사, 종속회사의 주요경영사항과 유무상증자결정은 OTHER, PLAN-48 D3, D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-04 | CB_ISSUE: "전환사채권발행결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-05 | BUYBACK: "자기주식취득결정" 또는 "자기주식취득신탁계약체결결정", 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
-| REQ-CLS-06 | STOCK_CANCEL: "주식소각결정"(자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
-| REQ-CLS-07 | BONUS_ISSUE: "무상증자결정"(유무상증자결정은 OTHER, PLAN-48 D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-06 | STOCK_CANCEL: "주식소각결정"(자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
+| REQ-CLS-07 | BONUS_ISSUE: "무상증자결정"(유무상증자결정은 OTHER, PLAN-48 D4), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-08 | SUPPLY_CONTRACT: "단일판매ㆍ공급계약체결"(해지 제외, 자율공시 포함, 자회사의 주요경영사항은 OTHER, PLAN-48 D3), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
-| REQ-CLS-09 | MAJOR_STAKE: "주식등의대량보유상황보고서"(일반, 약식 모두. 중요 공시가 아니다, PLAN-48 D1), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-09 | MAJOR_STAKE: "주식등의대량보유상황보고서"(일반, 약식 모두. 중요 공시가 아니다, PLAN-48 D1), 상세는 공시 원문(`document.xml`, PLAN-84 D3) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-10 | `disclosure_type`에 OTHER 행을 둔다 | 명세 §11 | 저장소 | DONE |
 | REQ-CLS-11 | 잠정실적 공시는 2단계로 미룬다 | 명세 §11, 충돌 결정 | 수동 | TODO |
 | REQ-CLS-12 | 유상증자: 증자방식에 "제3자배정"만 있으면 THIRD_PARTY | 명세 §11 | 단위 | DONE |
@@ -246,17 +246,17 @@ description: Bayes 요구사항 추적표(SSOT). 요구사항마다 ID, 출처, 
 | REQ-CLS-15 | 유상증자: 두 방식 이상 혼합이거나 빈 값이거나 "주주우선공모"이면(PLAN-84 D4) MIXED, 통계 미표시 | 명세 §11 | 단위 | DONE |
 | REQ-CLS-16 | CB_ISSUE 세부 유형은 PRIVATE, PUBLIC | 명세 §11 | 골든 | DONE |
 | REQ-CLS-17 | BUYBACK 세부 유형은 DIRECT, TRUST | 명세 §11 | 골든 | DONE |
-| REQ-CLS-18 | MAJOR_STAKE 세부 유형은 INCREASE, DECREASE, NEW, UNCHANGED(보유비율이 직전 보고와 같음, PLAN-84 D5) | 명세 §11 | 골든 | TODO |
+| REQ-CLS-18 | MAJOR_STAKE 세부 유형은 INCREASE, DECREASE, NEW, UNCHANGED(보유비율이 직전 보고와 같음, PLAN-84 D5) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-19 | RIGHTS_ISSUE 핵심 숫자: 조달금액, 시총 대비 비율, 자금 목적 | 명세 §11 | 골든 | DONE |
 | REQ-CLS-20 | CB_ISSUE 핵심 숫자: 권면총액, 시총 대비 비율, 전환가액 | 명세 §11 | 골든 | DONE |
 | REQ-CLS-21 | BUYBACK 핵심 숫자: 취득 예정 금액, 시총 대비 비율 | 명세 §11 | 골든 | DONE |
-| REQ-CLS-22 | STOCK_CANCEL 핵심 숫자: 소각 금액, 주식수 | 명세 §11 | 골든 | TODO |
-| REQ-CLS-23 | BONUS_ISSUE 핵심 숫자: 1주당 배정 주식수 | 명세 §11 | 골든 | TODO |
+| REQ-CLS-22 | STOCK_CANCEL 핵심 숫자: 소각 금액, 주식수(보통주와 종류주를 따로, PLAN-88 D1) | 명세 §11 | 골든 | DONE |
+| REQ-CLS-23 | BONUS_ISSUE 핵심 숫자: 1주당 배정 주식수 | 명세 §11 | 골든 | DONE |
 | REQ-CLS-24 | SUPPLY_CONTRACT 핵심 숫자: 계약금액, 최근 매출액 대비 비율 | 명세 §11 | 골든 | DONE |
-| REQ-CLS-25 | MAJOR_STAKE 핵심 숫자: 보유비율, 증감 비율 | 명세 §11 | 골든 | TODO |
+| REQ-CLS-25 | MAJOR_STAKE 핵심 숫자: 보유비율, 증감 비율(직전 비율이 없는 신규 보고는 비운다, PLAN-88 D2) | 명세 §11 | 골든 | DONE |
 | REQ-CLS-26 | 시총 대비 비율 = 금액 / (접수일 전 가장 최근 종가 × 현재 상장주식수). 종가의 기준일을 함께 저장한다. 직전 거래일 종가는 다음 영업일 저녁에야 들어와(REQ-STAT-26) 적재된 것 중 최신 값을 쓴다 (PLAN-87 D4) | 명세 §11 | 단위 | DONE |
 | REQ-CLS-27 | 쓸 종가가 없거나(신규 상장 등) 접수일보다 10일 넘게 오래됐으면 비율 없이 금액만 둔다 (PLAN-87 D4) | 명세 §11 | 단위 | DONE |
-| REQ-CLS-28 | 원문 파싱은 `document.xml` ZIP의 표에서 값을 찾는다. 주요사항보고서와 지분공시(XML)는 칸의 `ACODE`, `AUNIT` 코드로, 거래소 공시(HTML)는 라벨 텍스트의 오른쪽 셀로 찾는다 (PRE-04, PLAN-84 D3) | 명세 §11 | 단위 | WIP |
+| REQ-CLS-28 | 원문 파싱은 `document.xml` ZIP의 표에서 값을 찾는다. 주요사항보고서와 지분공시(XML)는 칸의 `ACODE`, `AUNIT` 코드로, 거래소 공시(HTML)는 라벨 텍스트의 오른쪽 셀로 찾는다 (PRE-04, PLAN-84 D3) | 명세 §11 | 단위 | DONE |
 | REQ-CLS-29 | 원문 숫자는 쉼표와 단위(원, %)를 지워 `BigDecimal`로 바꾼다 | 명세 §11 | 단위 | DONE |
 | REQ-CLS-30 | 파싱 실패, 필수 숫자 누락, MIXED는 `confidence = UNCERTAIN` | 명세 §11 | 단위 | DONE |
 | REQ-CLS-31 | UNCERTAIN 공시의 발송 메시지는 통계 블록을 생략하고 요약만 담는다 | 명세 §11 | 단위 | TODO |
