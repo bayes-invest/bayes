@@ -11,6 +11,7 @@ import bayes.domain.disclosure.DisclosureTypeCode;
 import bayes.domain.disclosure.ProcessingStage;
 import bayes.domain.disclosure.RawDisclosure;
 import bayes.domain.disclosure.port.DisclosureClassificationRepository;
+import bayes.domain.disclosure.port.DisclosureDetailBackfillRepository;
 import bayes.domain.disclosure.port.DisclosureListQuery;
 import bayes.domain.disclosure.port.DisclosureRecoveryRepository;
 import bayes.domain.disclosure.port.DisclosureRepository;
@@ -32,6 +33,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 @RequiredArgsConstructor
@@ -41,6 +43,7 @@ public class JdbcDisclosureRepository
             DisclosureClassificationRepository,
             DisclosureRecoveryRepository,
             DisclosureTypeAssignmentRepository,
+            DisclosureDetailBackfillRepository,
             DisclosureListQuery {
 
     private static final String BEFORE_FIRST_RCEPT_NO = "";
@@ -173,6 +176,35 @@ public class JdbcDisclosureRepository
                         .addValue("typeCode", entry.getValue().name()))
                 .toArray(SqlParameterSource[]::new);
         return Arrays.stream(jdbc.batchUpdate(DisclosureSql.ASSIGN_TYPE, batch)).sum();
+    }
+
+    @Override
+    public List<Disclosure> findWithoutDetail(Set<DisclosureTypeCode> types, String afterRceptNo, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("types", namesOf(types))
+                .addValue("afterRceptNo", afterRceptNo == null ? BEFORE_FIRST_RCEPT_NO : afterRceptNo)
+                .addValue("limit", limit);
+        return jdbc.query(DisclosureSql.SELECT_WITHOUT_DETAIL_AFTER, params, (rs, rowNum) -> restore(rs));
+    }
+
+    private static List<String> namesOf(Set<DisclosureTypeCode> types) {
+        return types.stream().map(Enum::name).toList();
+    }
+
+    @Override
+    public int countWithoutDetail(Set<DisclosureTypeCode> types) {
+        return jdbc.queryForObject(DisclosureSql.COUNT_WITHOUT_DETAIL,
+                new MapSqlParameterSource("types", namesOf(types)), Integer.class);
+    }
+
+    @Override
+    public boolean updateDetail(Disclosure disclosure) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("rceptNo", disclosure.getRceptNo())
+                .addValue("typeCode", disclosure.getTypeCode().name())
+                .addValue("subType", nameOf(disclosure.getSubType()))
+                .addValue("confidence", nameOf(disclosure.getConfidence()))
+                .addValue("facts", DisclosureFactsJson.write(disclosure.getFacts()))
+                .addValue("version", disclosure.getVersion());
+        return jdbc.update(DisclosureSql.UPDATE_DETAIL, params) == 1;
     }
 
     @Override

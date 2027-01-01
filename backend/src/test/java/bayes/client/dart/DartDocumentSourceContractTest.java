@@ -23,6 +23,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static bayes.common.error.ErrorCode.EXTERNAL_BAD_RESPONSE;
+import static bayes.common.error.ErrorCode.EXTERNAL_NOT_FOUND;
 import static bayes.common.error.ErrorCode.EXTERNAL_RATE_LIMITED;
 import static bayes.common.error.ErrorCode.EXTERNAL_UNAVAILABLE;
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
@@ -151,7 +152,7 @@ class DartDocumentSourceContractTest {
     class ErrorStatus {
 
         @Test
-        void 원문이_없다는_013은_일시_장애로_던지고_바로_다시_부르지_않는다() throws IOException {
+        void 원문이_없다는_013은_원문_없음으로_던지고_바로_다시_부르지_않는다() throws IOException {
             // given
             본문을_응답한다(녹화("error-013.xml"));
 
@@ -160,7 +161,7 @@ class DartDocumentSourceContractTest {
 
             // then
             assertSoftly(s -> {
-                s.assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_UNAVAILABLE);
+                s.assertThat(e.getErrorCode()).isEqualTo(EXTERNAL_NOT_FOUND);
                 s.assertThat(e.isRetryable()).isTrue();
                 s.assertThat(e.getExternalStatus()).contains("013");
             });
@@ -168,7 +169,7 @@ class DartDocumentSourceContractTest {
         }
 
         @ParameterizedTest
-        @CsvSource({"010, EXTERNAL_AUTH_FAILED, false", "014, EXTERNAL_UNAVAILABLE, true",
+        @CsvSource({"010, EXTERNAL_AUTH_FAILED, false", "014, EXTERNAL_NOT_FOUND, true",
                 "020, EXTERNAL_RATE_LIMITED, false", "800, EXTERNAL_UNAVAILABLE, true",
                 "100, EXTERNAL_BAD_RESPONSE, false"})
         void 상태_코드마다_정해진_오류로_던진다(String status, ErrorCode errorCode, boolean retryable) {

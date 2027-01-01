@@ -21,6 +21,7 @@ public enum ErrorCode {
     EXTERNAL_UNAVAILABLE("EXT-003", "외부 API 일시 사용 불가"),
     EXTERNAL_BAD_RESPONSE("EXT-004", "외부 API 응답 해석 실패"),
     RECIPIENT_BLOCKED("EXT-005", "수신자가 봇을 차단"),
+    EXTERNAL_NOT_FOUND("EXT-006", "외부 API에 아직 없는 자료"),
     // Bot
     WATCHLIST_LIMIT_EXCEEDED("BOT-001", "관심종목 한도 초과"),
     UNKNOWN_STOCK_QUERY("BOT-002", "종목 검색 결과 없음");
