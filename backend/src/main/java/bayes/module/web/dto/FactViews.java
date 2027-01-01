@@ -32,7 +32,7 @@ final class FactViews {
             case RightsIssueFacts f -> Stream.of(key("조달 금액", positive(f.totalAmount()), StatNumberFormat::amount),
                     marketCap(f.marketCapRatio()), purposes(f));
             case CbIssueFacts f -> Stream.of(key("발행 금액", positive(f.faceAmount()), StatNumberFormat::amount),
-                    marketCap(f.marketCapRatio()),
+                    positive(f.faceAmount()) == null ? null : marketCap(f.marketCapRatio()),
                     fact("전환가액", positive(f.conversionPrice()), StatNumberFormat::price));
             case BuybackFacts f -> Stream.of(key("취득 예정 금액", positive(f.plannedAmount()), StatNumberFormat::amount),
                     marketCap(f.marketCapRatio()));
@@ -44,7 +44,9 @@ final class FactViews {
                     fact("1주당 배정 주식 수(종류주)", positive(f.otherPerShare()), StatNumberFormat::shares));
             case SupplyContractFacts f ->
                 Stream.of(key("계약 금액", positive(f.contractAmount()), StatNumberFormat::amount),
-                        fact("최근 매출액 대비", f.salesPercent(), StatNumberFormat::percent));
+                        fact("최근 매출액 대비",
+                                positive(f.contractAmount()) == null ? positive(f.salesPercent()) : f.salesPercent(),
+                                StatNumberFormat::percent));
             case MajorStakeFacts f -> Stream.of(key("보유 비율", f.holdingPercent(), StatNumberFormat::percent),
                     fact("증감 비율", f.changePoint(), StatNumberFormat::changePoint));
         };

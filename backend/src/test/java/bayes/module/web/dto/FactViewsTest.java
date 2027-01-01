@@ -75,10 +75,17 @@ class FactViewsTest {
     @Test
     void 금액과_가격과_주식_수가_0이면_뺀다() {
         // when & then
-        assertThat(FactViews.of(new CbIssueFacts(BigDecimal.ZERO, 수("0.00"), RATIO))).extracting(FactView::label)
-                .containsExactly("시가총액 대비");
+        assertThat(FactViews.of(new CbIssueFacts(BigDecimal.ZERO, 수("0.00"), RATIO))).isEmpty();
         assertThat(FactViews.of(new StockCancelFacts(수("0"), 수("100"), 수("0")))).extracting(FactView::label)
                 .containsExactly("소각 주식 수(보통주)");
+    }
+
+    @Test
+    void 금액이_0이면_그_금액으로_계산한_비율도_뺀다() {
+        // when & then
+        assertThat(FactViews.of(new CbIssueFacts(수("0"), 수("4120"), RATIO))).extracting(FactView::label)
+                .containsExactly("전환가액");
+        assertThat(FactViews.of(new SupplyContractFacts(수("0"), 수("0")))).isEmpty();
     }
 
     @Test
