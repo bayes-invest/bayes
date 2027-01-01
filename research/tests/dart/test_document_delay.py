@@ -1,3 +1,5 @@
+import http.client
+
 import pytest
 
 from dart import document_delay as dd
@@ -124,3 +126,27 @@ def test_다시_켜면_받은_공시는_빼고_이어서_기다린다():
 @pytest.mark.parametrize("elapsed, expected", [(599, 30), (600, 60), (3599, 60), (3600, 300)])
 def test_오래_걸릴수록_드물게_확인한다(elapsed, expected):
     assert dd.retry_wait(elapsed) == expected
+
+
+@pytest.mark.parametrize("error", [http.client.IncompleteRead(b""), http.client.BadStatusLine(""), TimeoutError()])
+def test_응답이_끊겨도_멈추지_않고_받지_못한_것으로_본다(monkeypatch, error):
+    def broken(*args, **kwargs):
+        raise error
+
+    monkeypatch.setenv("DART_API_KEY", "TESTKEY")
+    monkeypatch.setattr(dd.urllib.request, "urlopen", broken)
+    monkeypatch.setattr(dd, "PAUSE_SECONDS", 0)
+    dart = dd.Dart()
+    assert dart.page("20270104", 1) is None
+    assert dart.document("1") == "connection"
+
+
+def test_잘린_줄과_빈_줄은_건너뛰고_읽는다():
+    lines = ['{"event": "calls", "total": 3}\n', '{"event": "lis', "\n", '{"event": "calls", "total": 5}\n']
+    assert dd.used_calls(dd.parse_events(lines)) == 5
+
+
+def test_다시_켜면_그날_쓴_호출_수부터_센다(monkeypatch):
+    monkeypatch.setenv("DART_API_KEY", "TESTKEY")
+    with pytest.raises(dd.Stop):
+        dd.Dart(dd.CALL_LIMIT).get("list.json", {})

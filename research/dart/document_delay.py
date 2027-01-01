@@ -11,6 +11,7 @@
 
 import collections
 import datetime as dt
+import http.client
 import json
 import os
 import re
@@ -33,6 +34,7 @@ LISTED = ("Y", "K")
 POLL_SECONDS = 30
 FULL_SCAN_SECONDS = 600
 PAUSE_SECONDS = 0.15
+# 하루 기준. 다시 켜도 기록 파일에 남긴 수부터 이어서 센다
 CALL_LIMIT = 12_000
 PAGE_COUNT = 100
 
@@ -77,11 +79,11 @@ def document_result(body):
 
 
 class Dart:
-    def __init__(self):
+    def __init__(self, calls=0):
         self.key = os.environ.get("DART_API_KEY", "")
         if not self.key:
             sys.exit("DART_API_KEY 환경변수가 없다")
-        self.calls = 0
+        self.calls = calls
 
     def get(self, endpoint, params):
         """응답 본문. 연결 실패는 None이다. 예외에는 URL이 들어갈 수 있어 남기지 않는다."""
@@ -92,7 +94,7 @@ class Dart:
         try:
             with urllib.request.urlopen(url, timeout=30) as response:
                 return response.read()
-        except (urllib.error.URLError, OSError):
+        except (urllib.error.URLError, OSError, http.client.HTTPException):
             return None
         finally:
             time.sleep(PAUSE_SECONDS)
@@ -225,11 +227,25 @@ def log_path(day):
     return cache_path("document_delay_" + day + ".jsonl")
 
 
+def parse_events(lines):
+    events = []
+    for line in lines:
+        try:
+            events.append(json.loads(line))
+        except ValueError:
+            pass  # 쓰다가 꺼져 잘린 줄이나 빈 줄
+    return events
+
+
+def used_calls(events):
+    return max((e["total"] for e in events if e["event"] == "calls"), default=0)
+
+
 def read_events(day):
     if not os.path.exists(log_path(day)):
         return []
     with open(log_path(day), encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.endswith("\n")]
+        return parse_events(f)
 
 
 def watch(until):
@@ -239,8 +255,11 @@ def watch(until):
     day = start.strftime("%Y%m%d")
     with open(TYPE_SQL, encoding="utf-8") as f:
         patterns = type_patterns(f.read())
-    dart, past = Dart(), read_events(day)
+    past = read_events(day)
+    dart = Dart(used_calls(past))
     with open(log_path(day), "a", encoding="utf-8") as log:
+        log.write("\n")  # 잘린 줄 뒤에 이어 붙지 않게 새 줄에서 시작한다
+
         def record(event):
             log.write(json.dumps(event) + "\n")
             log.flush()
@@ -251,8 +270,11 @@ def watch(until):
         try:
             while time.time() < end:
                 began = time.time()
-                state.poll(began)
-                state.check_documents(time.time)
+                try:
+                    state.poll(began)
+                    state.check_documents(time.time)
+                finally:
+                    record({"event": "calls", "at": time.time(), "total": dart.calls})
                 if began >= next_note:
                     print("%s 목록 %d건, 원문 기다림 %d건, 호출 %d회" % (
                         dt.datetime.now(KST).strftime("%H:%M"), len(state.seen), len(state.waiting), dart.calls), flush=True)
