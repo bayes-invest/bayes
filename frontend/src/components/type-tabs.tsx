@@ -1,5 +1,7 @@
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { countByType } from '@/lib/count-by-type';
 import type { DisclosureItem } from '@/lib/disclosures';
+import { distanceToReveal } from '@/lib/strip-scroll';
 
 type Props = {
   items: DisclosureItem[];
@@ -10,19 +12,42 @@ type Props = {
 
 export function TypeTabs({ items, order, selectedType, onSelect }: Props) {
   const counts = new Map(countByType(items).map(({ typeLabel, count }) => [typeLabel, count]));
+  const stripRef = useRef<HTMLDivElement>(null);
+
+  // 휴대폰에서 끝에 걸친 유형을 고르면 이름과 건수가 다 보이게 탭 줄만 옮긴다.
+  // scrollIntoView는 목록의 세로 위치까지 움직일 수 있어 쓰지 않는다
+  const revealSelected = useCallback(() => {
+    const strip = stripRef.current;
+    const tab = strip?.querySelector('[aria-pressed="true"]');
+    if (!strip || !tab) return;
+    const inset = parseFloat(getComputedStyle(strip).paddingLeft) || 0;
+    const distance = distanceToReveal(
+      tab.getBoundingClientRect(),
+      strip.getBoundingClientRect(),
+      inset,
+    );
+    if (distance !== 0) strip.scrollLeft += distance;
+  }, []);
+  useLayoutEffect(revealSelected, [selectedType, revealSelected]);
+
+  const select = (type: string | null) => {
+    onSelect(type);
+    if (type === selectedType) revealSelected();
+  };
 
   return (
     <div className="sticky top-0 z-10 bg-page pc:static pc:mt-8 pc:bg-transparent">
       <div
+        ref={stripRef}
         role="group"
         aria-label="공시 유형"
-        className="flex gap-2 overflow-x-auto border-b border-line px-[calc(var(--spacing-gutter)-6px)] [scrollbar-width:none] pc:-mx-3 pc:flex-col pc:gap-0 pc:overflow-visible pc:border-b-0 pc:px-0"
+        className="flex gap-2 overflow-x-auto border-b border-line px-[calc(var(--spacing-gutter)-6px)] [scrollbar-width:none] motion-safe:scroll-smooth pc:-mx-3 pc:flex-col pc:gap-0 pc:overflow-visible pc:border-b-0 pc:px-0"
       >
         <Tab
           label="전체"
           count={items.length}
           selected={selectedType === null}
-          onClick={() => onSelect(null)}
+          onClick={() => select(null)}
         />
         {order.map((label) => (
           <Tab
@@ -30,7 +55,7 @@ export function TypeTabs({ items, order, selectedType, onSelect }: Props) {
             label={label}
             count={counts.get(label) ?? 0}
             selected={selectedType === label}
-            onClick={() => onSelect(label)}
+            onClick={() => select(label)}
           />
         ))}
       </div>
