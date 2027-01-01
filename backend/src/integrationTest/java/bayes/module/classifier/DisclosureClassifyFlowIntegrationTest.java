@@ -2,6 +2,7 @@ package bayes.module.classifier;
 
 import bayes.BayesIntegrationTest;
 import bayes.StoppedPollingConfig;
+import bayes.StubDocumentConfig;
 import bayes.app.server.ServerApplication;
 import bayes.domain.disclosure.DisclosureTypeCode;
 import bayes.domain.disclosure.ProcessingStage;
@@ -33,7 +34,8 @@ import static org.assertj.core.api.SoftAssertions.assertSoftly;
 
 @BayesIntegrationTest
 @ContextConfiguration(classes = ServerApplication.class)
-@Import({StoppedPollingConfig.class, DisclosureFixtureSaver.class, DisclosureClassifyFlowIntegrationTest.Probes.class})
+@Import({StoppedPollingConfig.class, StubDocumentConfig.class, DisclosureFixtureSaver.class,
+        DisclosureClassifyFlowIntegrationTest.Probes.class})
 class DisclosureClassifyFlowIntegrationTest {
 
     private static final String RCEPT_NO = "20261116800001";

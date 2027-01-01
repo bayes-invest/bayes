@@ -1,14 +1,18 @@
 package bayes.persistence;
 
+import bayes.domain.disclosure.Confidence;
 import bayes.domain.disclosure.Disclosure;
+import bayes.domain.disclosure.DisclosureDetail;
 import bayes.domain.disclosure.DisclosureListItem;
 import bayes.domain.disclosure.DisclosureState;
+import bayes.domain.disclosure.DisclosureSubType;
 import bayes.domain.disclosure.DisclosureTitle;
 import bayes.domain.disclosure.DisclosureTypeCode;
 import bayes.domain.disclosure.ProcessingStage;
 import bayes.domain.disclosure.RawDisclosure;
 import bayes.domain.disclosure.port.DisclosureClassificationRepository;
 import bayes.domain.disclosure.port.DisclosureListQuery;
+import bayes.domain.disclosure.port.DisclosureRecoveryRepository;
 import bayes.domain.disclosure.port.DisclosureRepository;
 import bayes.domain.disclosure.port.DisclosureTypeAssignmentRepository;
 import bayes.persistence.sql.DisclosureSql;
@@ -35,6 +39,7 @@ public class JdbcDisclosureRepository
         implements
             DisclosureRepository,
             DisclosureClassificationRepository,
+            DisclosureRecoveryRepository,
             DisclosureTypeAssignmentRepository,
             DisclosureListQuery {
 
@@ -76,12 +81,19 @@ public class JdbcDisclosureRepository
         RawDisclosure row = new RawDisclosure(rs.getString("rcept_no"), rs.getString("corp_code"),
                 rs.getString("corp_name"), rs.getString("stock_code"), rs.getString("corp_cls"),
                 rs.getString("report_nm"), null, rs.getObject("rcept_dt", LocalDate.class), null);
-        String typeCode = rs.getString("type_code");
+        DisclosureTypeCode typeCode = enumOf(DisclosureTypeCode.class, rs.getString("type_code"));
+        DisclosureDetail detail = new DisclosureDetail(enumOf(DisclosureSubType.class, rs.getString("sub_type")),
+                enumOf(Confidence.class, rs.getString("confidence")),
+                DisclosureFactsJson.read(typeCode, rs.getString("facts")));
         DisclosureState state = new DisclosureState(instant(rs, "first_seen_at"), rs.getBoolean("is_correction"),
-                rs.getString("original_rcept_no"), typeCode == null ? null : DisclosureTypeCode.valueOf(typeCode),
+                rs.getString("original_rcept_no"), typeCode, detail,
                 ProcessingStage.valueOf(rs.getString("processing_stage")), instant(rs, "stage_updated_at"),
                 rs.getInt("retry_count"), rs.getLong("version"));
         return Disclosure.restore(row, state);
+    }
+
+    private static <E extends Enum<E>> E enumOf(Class<E> type, String name) {
+        return name == null ? null : Enum.valueOf(type, name);
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {
@@ -90,14 +102,47 @@ public class JdbcDisclosureRepository
     }
 
     @Override
+    public boolean updateType(Disclosure disclosure) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("rceptNo", disclosure.getRceptNo())
+                .addValue("typeCode", disclosure.getTypeCode().name())
+                .addValue("version", disclosure.getVersion());
+        return jdbc.update(DisclosureSql.UPDATE_TYPE, params) == 1;
+    }
+
+    @Override
     public boolean updateClassified(Disclosure disclosure) {
         MapSqlParameterSource params = new MapSqlParameterSource().addValue("rceptNo", disclosure.getRceptNo())
                 .addValue("typeCode", disclosure.getTypeCode().name())
                 .addValue("originalRceptNo", disclosure.getOriginalRceptNo())
+                .addValue("subType", nameOf(disclosure.getSubType()))
+                .addValue("confidence", nameOf(disclosure.getConfidence()))
+                .addValue("facts", DisclosureFactsJson.write(disclosure.getFacts()))
                 .addValue("processingStage", disclosure.getProcessingStage().name())
                 .addValue("stageUpdatedAt", timestamptz(disclosure.getStageUpdatedAt()))
                 .addValue("version", disclosure.getVersion());
         return jdbc.update(DisclosureSql.UPDATE_CLASSIFIED, params) == 1;
+    }
+
+    private static String nameOf(Enum<?> value) {
+        return value == null ? null : value.name();
+    }
+
+    @Override
+    public List<Disclosure> findStuck(ProcessingStage stage, Instant updatedBefore, int limit) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("processingStage", stage.name())
+                .addValue("updatedBefore", timestamptz(updatedBefore))
+                .addValue("limit", limit);
+        return jdbc.query(DisclosureSql.SELECT_STUCK, params, (rs, rowNum) -> restore(rs));
+    }
+
+    @Override
+    public boolean updateStage(Disclosure disclosure) {
+        MapSqlParameterSource params = new MapSqlParameterSource().addValue("rceptNo", disclosure.getRceptNo())
+                .addValue("processingStage", disclosure.getProcessingStage().name())
+                .addValue("stageUpdatedAt", timestamptz(disclosure.getStageUpdatedAt()))
+                .addValue("retryCount", disclosure.getRetryCount())
+                .addValue("version", disclosure.getVersion());
+        return jdbc.update(DisclosureSql.UPDATE_STAGE, params) == 1;
     }
 
     @Override

@@ -9,6 +9,9 @@ public interface DisclosureClassificationRepository {
 
     Optional<Disclosure> findByRceptNo(String rceptNo);
 
+    /** 1차 유형만 저장한다. 읽은 뒤 버전이 바뀌었으면 저장하지 않고 false를 돌려준다. */
+    boolean updateType(Disclosure disclosure);
+
     /** 읽은 뒤 버전이 바뀌었으면 저장하지 않고 false를 돌려준다. */
     boolean updateClassified(Disclosure disclosure);
 

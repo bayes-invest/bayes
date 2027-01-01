@@ -26,6 +26,7 @@ import static bayes.common.error.ErrorCode.INVALID_INPUT;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Disclosure {
 
+    private static final int MAX_RETRIES = 3;
     private static final List<String> CORRECTION_PREFIXES = List.of("[기재정정]", "[첨부정정]", "[첨부추가]", "[변경등록]",
             "[연장결정]", "[발행조건확정]", "[정정명령부과]", "[정정제출요구]");
 
@@ -65,6 +66,17 @@ public class Disclosure {
     private DisclosureTypeCode typeCode;
 
     @Enumerated(EnumType.STRING)
+    @Column(name = "sub_type", length = 32)
+    private DisclosureSubType subType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "confidence", length = 16)
+    private Confidence confidence;
+
+    @Column(name = "facts", columnDefinition = "jsonb")
+    private DisclosureFacts facts;
+
+    @Enumerated(EnumType.STRING)
     @Column(name = "processing_stage", nullable = false, length = 16)
     private ProcessingStage processingStage;
 
@@ -91,6 +103,7 @@ public class Disclosure {
             boolean correction,
             String originalRceptNo,
             DisclosureTypeCode typeCode,
+            DisclosureDetail detail,
             ProcessingStage processingStage,
             Instant stageUpdatedAt,
             int retryCount,
@@ -106,6 +119,7 @@ public class Disclosure {
         this.correction = correction;
         this.originalRceptNo = originalRceptNo;
         this.typeCode = typeCode;
+        applyDetail(detail);
         this.processingStage = processingStage;
         this.stageUpdatedAt = stageUpdatedAt;
         this.retryCount = retryCount;
@@ -136,6 +150,7 @@ public class Disclosure {
                 .correction(state.correction())
                 .originalRceptNo(state.originalRceptNo())
                 .typeCode(state.typeCode())
+                .detail(state.detail())
                 .processingStage(state.processingStage())
                 .stageUpdatedAt(state.stageUpdatedAt())
                 .retryCount(state.retryCount())
@@ -144,13 +159,51 @@ public class Disclosure {
     }
 
     public void classify(DisclosureTypeCode type, String originalRceptNo, Clock clock) {
+        DisclosureTypeCode required = requireType(type);
+        this.processingStage = processingStage.transitionTo(ProcessingStage.CLASSIFIED);
+        this.typeCode = required;
+        this.originalRceptNo = originalRceptNo;
+        this.stageUpdatedAt = clock.instant();
+    }
+
+    private static DisclosureTypeCode requireType(DisclosureTypeCode type) {
         if (type == null) {
             throw new BayesException(INVALID_INPUT, "type_code");
         }
-        this.processingStage = processingStage.transitionTo(ProcessingStage.CLASSIFIED);
-        this.typeCode = type;
-        this.originalRceptNo = originalRceptNo;
+        return type;
+    }
+
+    /** 원문을 받기 전에 1차 유형만 정한다. 처리 단계는 그대로다. */
+    public void assignType(DisclosureTypeCode type) {
+        this.typeCode = requireType(type);
+    }
+
+    public void classify(DisclosureTypeCode type, String originalRceptNo, DisclosureDetail detail, Clock clock) {
+        classify(type, originalRceptNo, clock);
+        applyDetail(detail);
+    }
+
+    private void applyDetail(DisclosureDetail detail) {
+        if (detail == null) {
+            return;
+        }
+        this.subType = detail.subType();
+        this.confidence = detail.confidence();
+        this.facts = detail.facts();
+    }
+
+    /** 다시 시도할 수 있으면 횟수를 올리고 true, 아니면 FAILED로 바꾸고 false를 돌려준다. */
+    public boolean retryOrFail(Clock clock) {
+        ProcessingStage failed = processingStage.transitionTo(ProcessingStage.FAILED);
+        boolean retryable = retryCount < MAX_RETRIES && !rceptDt.isBefore(LocalDate.now(clock));
+
+        if (retryable) {
+            this.retryCount++;
+        } else {
+            this.processingStage = failed;
+        }
         this.stageUpdatedAt = clock.instant();
+        return retryable;
     }
 
     private static Disclosure from(RawDisclosure row, Instant firstSeenAt, ProcessingStage stage, Instant now) {

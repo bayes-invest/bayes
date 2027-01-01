@@ -15,7 +15,8 @@ public final class DisclosureSql {
     public static final String SELECT_BY_RCEPT_NO = """
             SELECT
                 rcept_no, corp_code, stock_code, corp_name, corp_cls, report_nm, rcept_dt, first_seen_at,
-                is_correction, original_rcept_no, type_code, processing_stage, stage_updated_at, retry_count, version
+                is_correction, original_rcept_no, type_code, sub_type, confidence, facts, processing_stage,
+                stage_updated_at, retry_count, version
             FROM disclosure
             WHERE rcept_no = :rceptNo
             """;
@@ -23,9 +24,44 @@ public final class DisclosureSql {
     public static final String UPDATE_CLASSIFIED = """
             UPDATE disclosure
             SET
-                type_code = :typeCode, original_rcept_no = :originalRceptNo, processing_stage = :processingStage,
+                type_code = :typeCode, original_rcept_no = :originalRceptNo, sub_type = :subType,
+                confidence = :confidence, facts = CAST(:facts AS jsonb), processing_stage = :processingStage,
                 stage_updated_at = :stageUpdatedAt, version = version + 1
             WHERE rcept_no = :rceptNo AND version = :version
+            """;
+
+    public static final String UPDATE_TYPE = """
+            UPDATE disclosure
+            SET type_code = :typeCode, version = version + 1
+            WHERE rcept_no = :rceptNo AND version = :version
+            """;
+
+    public static final String SELECT_STUCK = """
+            SELECT
+                rcept_no, corp_code, stock_code, corp_name, corp_cls, report_nm, rcept_dt, first_seen_at,
+                is_correction, original_rcept_no, type_code, sub_type, confidence, facts, processing_stage,
+                stage_updated_at, retry_count, version
+            FROM disclosure
+            WHERE processing_stage = :processingStage AND stage_updated_at < :updatedBefore
+            ORDER BY stage_updated_at, rcept_no
+            LIMIT :limit
+            """;
+
+    public static final String UPDATE_STAGE = """
+            UPDATE disclosure
+            SET
+                processing_stage = :processingStage, stage_updated_at = :stageUpdatedAt, retry_count = :retryCount,
+                version = version + 1
+            WHERE rcept_no = :rceptNo AND version = :version
+            """;
+
+    public static final String SELECT_MARKET_CAP_BASIS = """
+            SELECT p.trade_date, p.close, m.listed_shares
+            FROM daily_price p
+            LEFT JOIN stock_master m ON m.stock_code = p.stock_code
+            WHERE p.stock_code = :stockCode AND p.trade_date < :date
+            ORDER BY p.trade_date DESC
+            LIMIT 1
             """;
 
     public static final String SELECT_ORIGINAL_RCEPT_NO = """
