@@ -22,7 +22,7 @@ public record DisclosureListItemView(
                 marketText(item.corpCls()), item.correction(), seenAtText(item.firstSeenAt()));
     }
 
-    private static String marketText(String corpCls) {
+    static String marketText(String corpCls) {
         return switch (corpCls) {
             case "Y" -> "코스피";
             case "K" -> "코스닥";

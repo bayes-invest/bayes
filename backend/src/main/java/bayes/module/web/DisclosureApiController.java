@@ -1,13 +1,16 @@
 package bayes.module.web;
 
 import bayes.module.web.dto.ApiResponse;
+import bayes.module.web.dto.DisclosureDetailView;
 import bayes.module.web.dto.DisclosureListView;
+import bayes.module.web.service.DisclosureDetailQueryService;
 import bayes.module.web.service.DisclosureQueryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,8 +23,10 @@ import java.time.LocalDate;
 public class DisclosureApiController {
 
     private static final Duration LIST_MAX_AGE = Duration.ofSeconds(30);
+    private static final Duration DETAIL_MAX_AGE = Duration.ofMinutes(5);
 
     private final DisclosureQueryService disclosures;
+    private final DisclosureDetailQueryService details;
 
     private final Clock clock;
 
@@ -34,5 +39,12 @@ public class DisclosureApiController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(LIST_MAX_AGE).cachePublic())
                 .body(ApiResponse.of(disclosures.findByDate(target, important), clock));
+    }
+
+    @GetMapping("/api/disclosures/{rceptNo:[0-9]{14}}")
+    public ResponseEntity<ApiResponse<DisclosureDetailView>> detail(@PathVariable String rceptNo) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.maxAge(DETAIL_MAX_AGE).cachePublic())
+                .body(ApiResponse.of(details.find(rceptNo), clock));
     }
 }

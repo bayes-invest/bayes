@@ -34,7 +34,7 @@
 범위 밖: `/stats`, `/disclaimer` 화면, 요약 문장, 텔레그램 메시지
 
 ## 결정 필요
-> 2027-01-01 사용자 결정: D1~D6 모두 추천안(A)
+> 2027-01-01 사용자 결정: D1~D9 모두 추천안(A). D7~D9는 먼저 쓴 테스트를 확인할 때 정했다
 
 - [x] D1. 작업 나누기 - A. 통계 계산을 새 이슈로 떼어 먼저 머지하고, #97은 API와 화면만 한다 / B. #97에서 모두 한다. 추천 A: 통계 값을 먼저 교차검증해 확정하고, PR도 리뷰할 만한 크기가 된다
 - [x] D2. 숫자 표시 자릿수(OQ-15) - A. 금액은 억 원, 비율과 수익률은 소수 첫째 자리 / B. 유형별로 따로. 추천 A: 시안도 이 기준이다. 억 원의 소수 첫째 자리가 0이면 쓰지 않고(300억 원), 1조 원 이상은 "3조 6,012억 원"으로 쓴다. 양(+)인 비율만 정수로 보인다
@@ -42,6 +42,9 @@
 - [x] D4. 요약이 아직 없을 때 - A. 요약 자리를 비우고 핵심 숫자를 바로 보인다 / B. 요약 기능이 생길 때까지 상세 화면을 미룬다. 추천 A
 - [x] D5. 텔레그램 통계와 `/stats` 화면의 지표 - A. 같은 숫자로 읽히게 둘 다 실제 주가 변화를 기본으로 바꾼다. 요구사항(REQ-SND-25, REQ-WEB-31, REQ-WEB-33)만 지금 고치고 구현은 각 이슈에서 한다 / B. 그대로 둔다. 추천 A: 같은 공시의 평균이 텔레그램과 웹에서 다르면 어느 쪽이 맞는지 알 수 없다
 - [x] D6. 세부 유형 이름과 유형 도움말 - A. 아래 표대로 / B. 사용자가 고친 문구. 추천 A
+- [x] D7. 배정 방식을 하나로 정할 수 없을 때의 문구 - A. 첫 문장을 "배정 방식을 하나로 정할 수 없는 유상증자예요."로 바꾼다 / B. 경우마다 문구를 나눈다. 결정 A: MIXED에는 주주우선공모와 빈 값도 들어가 "여러 배정 방식을 함께 쓰는"이 사실과 다를 수 있다
+- [x] D8. 1억 원 미만 금액 - A. 만 원 단위로 쓴다 / B. 억 원을 유지하고 500만 원 미만만 따로 쓴다. 결정 A: 실제 공시 2,547,191원이 "0억 원"으로 보인다
+- [x] D9. 7종이 아닌 공시(OTHER)와 분류 전 공시의 상세 주소 - A. 404 / B. 회사명과 원문 버튼만 보인다. 결정 A
 
 | 상세 화면의 이름 | 도움말 |
 |---|---|
@@ -59,7 +62,7 @@
 
 ## 검증
 
-> 먼저 테스트 확인: 아직
+> 먼저 테스트 확인: 완료 (2027-01-01)
 
 | REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
 |---|---|---|---|---|
@@ -68,6 +71,16 @@
 | REQ-WEB-22, REQ-WEB-12 | 통합 | 나중 | `backend/src/integrationTest/java/bayes/module/web/DisclosureDetailApiIntegrationTest.java` | 정상, 없는 번호 404, 13자리와 문자 404, 통계 고지 포함, 캐시 5분 |
 | REQ-WEB-39, REQ-DIS-13 | 단위 | 먼저 | `frontend/src/components/stat-section.test.tsx` | 처음은 주가 변화와 5일 뒤. 기간을 바꾸면 표본 수까지 바뀐다. 시장 대비를 켜면 제목과 단위가 바뀐다. 통계가 없는 이유별 문구 |
 | REQ-DIS-15, REQ-DIS-07 | 단위 | 먼저 | `frontend/src/components/stat-section.test.tsx` | 통계 고지가 비면 통계 구역을 그리지 않는다 |
-| REQ-WEB-04 | 단위 | 나중 | `frontend/src/app/d/[rceptNo]/page.test.tsx` | 핵심 숫자가 빈 항목을 뺀다, 정정 표시, 원문 링크 |
+| REQ-WEB-04, REQ-WEB-34 | 단위 | 나중 | `backend/src/test/java/bayes/module/web/dto/FactViewsTest.java` | 유형별 핵심 숫자와 차례, 읽지 못한 값은 뺀다 |
+| REQ-WEB-39 | 단위 | 나중 | `backend/src/test/java/bayes/module/web/DetailTypeNameTest.java` | 세부 유형 이름, 확실하지 않으면 유형 이름만 |
+| REQ-WEB-04, REQ-WEB-12, REQ-WEB-19 | 단위 | 나중 | `frontend/src/app/d/[rceptNo]/page.test.tsx` | 핵심 숫자가 빈 항목을 뺀다, 정정 표시, 원문 링크 |
 
 ## Deviation Log
+- 뼈대: `backend/src/main/java/bayes/module/web/StatNumberFormat.java`, `service/DetailStatChooser.java`(결과는 `dto/DetailStats`, `WindowStat`, `NoStatReason`), `frontend/src/components/stat-section.tsx`, `frontend/src/lib/disclosure-detail.ts`
+- `DisclosureDetailQueryService`: 조회에 트랜잭션을 두지 않고 통계 실패는 null로 돌려준다 - 이유: 통계를 불러오지 못해도 공시는 보여야 하고, 한 트랜잭션이면 통계 쿼리 실패가 전체를 되돌린다
+- `TypeStatLookup`: 시장이 null이면 ALL 통계를 고른다 - 이유: 상장이 바뀐 회사(corp_cls E)의 과거 공시도 주소로 열 수 있다
+- 세부 유형이 확실하지 않으면 전환사채와 자기주식 취득도 유형 이름만 쓴다 - 이유: 유상증자에 정한 기준(D6)과 같게 했다
+- 핵심 숫자의 항목 이름: 시안에 없는 것(취득 예정 금액, 소각 금액, 소각 주식 수, 1주당 배정 주식 수, 계약 금액, 최근 매출액 대비, 보유 비율, 증감 비율)은 REQ-CLS-21~25의 이름을 썼다. 자금 목적은 DART 항목 이름이다
+- 모든 기간의 표본이 모자라면 5일 뒤의 건수를 쓴다 - 이유: 처음에 보이는 기간이다
+- `disclosure-row.tsx`: 미리 불러오기를 껐다 - 이유: 많은 날에는 목록의 줄마다 요청이 나간다
+- 남은 것: 404와 상세를 불러오지 못했을 때의 화면 문구가 정해지지 않아 Next.js 기본 화면이 나온다

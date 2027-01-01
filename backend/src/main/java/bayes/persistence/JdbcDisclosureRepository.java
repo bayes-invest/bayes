@@ -12,6 +12,7 @@ import bayes.domain.disclosure.ProcessingStage;
 import bayes.domain.disclosure.RawDisclosure;
 import bayes.domain.disclosure.port.DisclosureClassificationRepository;
 import bayes.domain.disclosure.port.DisclosureDetailBackfillRepository;
+import bayes.domain.disclosure.port.DisclosureDetailQuery;
 import bayes.domain.disclosure.port.DisclosureListQuery;
 import bayes.domain.disclosure.port.DisclosureRecoveryRepository;
 import bayes.domain.disclosure.port.DisclosureRepository;
@@ -44,7 +45,8 @@ public class JdbcDisclosureRepository
             DisclosureRecoveryRepository,
             DisclosureTypeAssignmentRepository,
             DisclosureDetailBackfillRepository,
-            DisclosureListQuery {
+            DisclosureListQuery,
+            DisclosureDetailQuery {
 
     private static final String BEFORE_FIRST_RCEPT_NO = "";
 

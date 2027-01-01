@@ -25,7 +25,11 @@ public final class TypeStatFixture {
     }
 
     public static TypeStat 통계(DisclosureTypeCode type, StatMarket market, int win, int sampleN) {
-        return new TypeStat(type, TypeStatRule.ALL_SUB_TYPES, market, win, MEAN_CAR, MEDIAN_CAR, WIN_RATE, STD_CAR,
+        return 통계(type, TypeStatRule.ALL_SUB_TYPES, market, win, sampleN);
+    }
+
+    public static TypeStat 통계(DisclosureTypeCode type, String subType, StatMarket market, int win, int sampleN) {
+        return new TypeStat(type, subType, market, win, MEAN_CAR, MEDIAN_CAR, WIN_RATE, STD_CAR,
                 T_STAT, MEAN_RET, MEDIAN_RET, RET_WIN_RATE, 한_구간에_모두(sampleN), 한_구간에_모두(sampleN), sampleN, PERIOD_FROM,
                 PERIOD_TO, sampleN >= TypeStatRule.MIN_VISIBLE_SAMPLE);
     }
