@@ -1,7 +1,6 @@
 package bayes.client.dart;
 
 import bayes.client.dart.dto.DartListResponse;
-import bayes.common.error.ErrorCode;
 import bayes.common.error.ExternalSource;
 import bayes.common.error.ExternalSourceException;
 import bayes.domain.disclosure.DisclosureCategory;
@@ -15,20 +14,14 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
-import tools.jackson.core.exc.JacksonIOException;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
-import java.util.regex.Pattern;
 
-import static bayes.common.error.ErrorCode.EXTERNAL_AUTH_FAILED;
 import static bayes.common.error.ErrorCode.EXTERNAL_BAD_RESPONSE;
-import static bayes.common.error.ErrorCode.EXTERNAL_RATE_LIMITED;
 import static bayes.common.error.ErrorCode.EXTERNAL_UNAVAILABLE;
 
 @RequiredArgsConstructor
@@ -62,25 +55,13 @@ public class DartDisclosureSource implements DisclosureSource, DisclosureArchive
 
     private static final String STATUS_NO_DATA = "013";
 
-    private static final String STATUS_MAINTENANCE = "800";
-
-    private static final String STATUS_RATE_LIMITED = "020";
-
-    private static final Set<String> AUTH_FAILED_STATUSES = Set.of("010", "011", "012", "901");
-
     private static final DateTimeFormatter DART_DATE = DateTimeFormatter.BASIC_ISO_DATE;
-
-    private static final Pattern STATUS_FORMAT = Pattern.compile("[0-9]{3}");
-
-    private static final String STATUS_INVALID = "invalid";
 
     private static final String DETAIL_EMPTY_BODY = "empty body";
 
     private static final String DETAIL_MISSING_FIELD = "missing field";
 
     private static final String DETAIL_INVALID_RECEIPT_DATE = "rcept_dt";
-
-    private static final String DETAIL_HTTP_PREFIX = "http=";
 
     private final RestClient restClient;
     private final Retry retry;
@@ -102,11 +83,11 @@ public class DartDisclosureSource implements DisclosureSource, DisclosureArchive
         try {
             return requireBody(retrieveList(date.format(DART_DATE), category, pageNo));
         } catch (RestClientResponseException e) {
-            throw httpFailure(e);
+            throw DartFailures.http(e);
         } catch (ResourceAccessException e) {
-            throw transportFailure(EXTERNAL_UNAVAILABLE, true, e.getClass().getSimpleName());
+            throw DartFailures.transport(EXTERNAL_UNAVAILABLE, true, e.getClass().getSimpleName());
         } catch (RestClientException e) {
-            throw bodyFailure(e);
+            throw DartFailures.body(e);
         }
     }
 
@@ -138,34 +119,9 @@ public class DartDisclosureSource implements DisclosureSource, DisclosureArchive
 
     private static DartListResponse requireBody(DartListResponse response) {
         if (response == null || response.status() == null) {
-            throw transportFailure(EXTERNAL_BAD_RESPONSE, false, DETAIL_EMPTY_BODY);
+            throw DartFailures.transport(EXTERNAL_BAD_RESPONSE, false, DETAIL_EMPTY_BODY);
         }
         return response;
-    }
-
-    private static ExternalSourceException httpFailure(RestClientResponseException e) {
-        boolean serverError = e.getStatusCode().is5xxServerError();
-        return transportFailure(serverError ? EXTERNAL_UNAVAILABLE : EXTERNAL_BAD_RESPONSE, serverError,
-                DETAIL_HTTP_PREFIX + e.getStatusCode().value());
-    }
-
-    private static ExternalSourceException bodyFailure(RestClientException e) {
-        boolean connectionLost = hasIoFailure(e);
-        return transportFailure(connectionLost ? EXTERNAL_UNAVAILABLE : EXTERNAL_BAD_RESPONSE, connectionLost,
-                e.getClass().getSimpleName());
-    }
-
-    private static boolean hasIoFailure(Throwable error) {
-        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause instanceof IOException || cause instanceof JacksonIOException) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private static ExternalSourceException transportFailure(ErrorCode errorCode, boolean retryable, String detail) {
-        return new ExternalSourceException(errorCode, ExternalSource.DART, retryable, null, null, detail);
     }
 
     private DisclosurePage toPage(DartListResponse response, int pageNo) {
@@ -174,31 +130,9 @@ public class DartDisclosureSource implements DisclosureSource, DisclosureArchive
             return new DisclosurePage(pageNo, 0, List.of());
         }
         if (!STATUS_OK.equals(status)) {
-            throw statusFailure(status);
+            throw DartFailures.status(status);
         }
         return readPage(response, pageNo);
-    }
-
-    private static ExternalSourceException statusFailure(String status) {
-        if (AUTH_FAILED_STATUSES.contains(status)) {
-            return statusFailure(EXTERNAL_AUTH_FAILED, false, status);
-        }
-        if (STATUS_RATE_LIMITED.equals(status)) {
-            return statusFailure(EXTERNAL_RATE_LIMITED, false, status);
-        }
-        if (STATUS_MAINTENANCE.equals(status)) {
-            return statusFailure(EXTERNAL_UNAVAILABLE, true, status);
-        }
-        return statusFailure(EXTERNAL_BAD_RESPONSE, false, status);
-    }
-
-    private static ExternalSourceException statusFailure(ErrorCode errorCode, boolean retryable, String status) {
-        return new ExternalSourceException(errorCode, ExternalSource.DART, retryable, null, safeStatus(status));
-    }
-
-    // 외부 상태는 예외 메시지를 거쳐 관리자 알림과 로그에 남는다. 형식이 다른 원문은 담지 않는다 (#37)
-    private static String safeStatus(String status) {
-        return STATUS_FORMAT.matcher(status).matches() ? status : STATUS_INVALID;
     }
 
     private static DisclosurePage readPage(DartListResponse response, int pageNo) {
