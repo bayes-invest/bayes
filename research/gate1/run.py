@@ -1,7 +1,7 @@
 """게이트 1 판정 근거 계산 (PLAN-56).
 
 사용: python -m gate1.run --export-dir ~/.bayes/crosscheck [--base-date 2026-11-25] [--reuse]
-입력은 stats와 같은 내보내기(export.sh)다. 사건 단위 값은 export-dir에만 쓰고(gate1_events.pkl),
+입력은 stats와 같은 내보내기(export.sh)다. 사건 단위 값은 export-dir에만 쓰고(CACHE_NAME),
 집계 값만 gate1/RESULT.md에 쓴다 (REQ-DATA-09).
 """
 
@@ -26,7 +26,8 @@ from stats.screening import screen
 from stats.types import CONTAMINATED, DUPLICATE, NO_ESTIMATION, NO_PRICE, WINDOWS, Bar, Event, Sample
 
 RESULT_PATH = os.path.join(os.path.dirname(__file__), "RESULT.md")
-CACHE_NAME = "gate1_events.pkl"
+# 저장하는 값의 모양이 바뀌면 이름도 바꾼다
+CACHE_NAME = "gate1_events_v2.pkl"
 
 # 창 후보 (PLAN-56 구현 계획 2). 값은 (D0 규칙, CAR 시작)
 CANDIDATES = {
