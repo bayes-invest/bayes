@@ -117,7 +117,7 @@ components:
 # Design System: Bayes
 
 모든 화면이 따르는 기준이다. **색, 글자, 간격 값은 이 문서에서만 정한다.** 코드(`frontend/src/app/globals.css`)와 Figma는 이 값을 옮긴 것이고, 다르면 이 문서가 맞다.
-화면의 배치는 `docs/design/mockups/`의 확정 시안을 따른다. 기준이 맞지 않으면 화면에서 예외를 두지 말고 이 문서를 먼저 고친다. 제품 맥락은 `PRODUCT.md`에 있다.
+화면의 배치는 `docs/design/mockups/`의 확정 시안을 따른다. 기준이 맞지 않으면 화면에서 예외를 두지 말고 이 문서를 먼저 고친다. 제품 맥락은 `PRODUCT.md`, 다른 공식 디자인 시스템에서 추린 참고 기준은 `docs/design/design-systems.md`에 있다.
 
 ## Overview
 
