@@ -31,7 +31,7 @@ export function DayGraph({ items, selectedType }: Props) {
   const activeColumn = active === null ? undefined : columns[active];
   return (
     <figure
-      className="relative"
+      className="relative mt-1 pc:mt-0"
       style={{ '--columns': columns.length, '--most': most } as CSSProperties}
     >
       <div
@@ -88,7 +88,7 @@ export function DayGraph({ items, selectedType }: Props) {
         <p
           aria-hidden="true"
           style={{ '--at': (active + 0.5) / columns.length } as CSSProperties}
-          className="pointer-events-none absolute -top-3.5 left-[clamp(min(4.75rem,50%),calc(var(--at)*100%),calc(100%-min(4.75rem,50%)))] z-10 w-38 max-w-full -translate-x-1/2 rounded-sm bg-ink py-1 text-center text-note text-page tabular-nums"
+          className="pointer-events-none absolute bottom-full left-[clamp(min(4.75rem,50%),calc(var(--at)*100%),calc(100%-min(4.75rem,50%)))] z-10 w-38 max-w-full -translate-x-1/2 rounded-sm bg-ink py-1 text-center text-note text-page tabular-nums"
         >
           {activeColumn.startText} - {activeColumn.endText}{' '}
           <b className="ml-0.5 font-heavy">{activeColumn.items.filter(shown).length}건</b>

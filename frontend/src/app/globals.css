@@ -70,8 +70,6 @@
   /* 목록에 새 공시가 들어올 때: 자리가 열리고 옅은 바탕이 사라진다 */
   --animate-open: open 0.24s cubic-bezier(0.16, 1, 0.3, 1);
   --animate-tint: tint 1.6s ease-out;
-  /* 유형을 골라 목록이 바뀔 때 */
-  --animate-appear: appear 0.2s ease-out;
 
   @keyframes open {
     from {
@@ -79,12 +77,6 @@
     }
     to {
       grid-template-rows: 1fr;
-    }
-  }
-
-  @keyframes appear {
-    from {
-      opacity: 0;
     }
   }
 
@@ -134,6 +126,8 @@
 @layer base {
   html {
     color-scheme: light;
+    /* 내용이 짧아져도 스크롤 막대 자리를 남겨 화면이 좌우로 밀리지 않게 한다 */
+    overflow-y: scroll;
   }
 
   body {

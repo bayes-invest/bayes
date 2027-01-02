@@ -18,7 +18,6 @@ type Props = { initial: DisclosureListView; initialClosures?: Closures | null };
 
 export function DisclosureFeed({ initial, initialClosures = null }: Props) {
   const [feed, setFeed] = useState(() => openFeed(initial));
-  const [picks, setPicks] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
   const readingRef = useRef<{ row: Element; top: number } | null>(null);
   const caughtUpRef = useRef(false);
@@ -65,7 +64,6 @@ export function DisclosureFeed({ initial, initialClosures = null }: Props) {
       if (hidden < 0) window.scrollBy(0, hidden);
     }
     if (type === feed.selectedType) return;
-    setPicks((count) => count + 1);
     setFeed((current) => selectType(current, type));
   };
 
@@ -96,18 +94,15 @@ export function DisclosureFeed({ initial, initialClosures = null }: Props) {
         ref={listRef}
         className="flex-1 scroll-mt-[calc(3.25rem+1px)] pt-3 pr-[calc(var(--spacing-gutter)-12px)] pb-8 pl-gutter pc:scroll-mt-0 pc:pt-4.5 pc:pr-15 pc:pb-16 pinned:scroll-mt-19"
       >
-        {/* 유형을 고를 때만 새로 그려 나타나게 한다. 새 공시가 들어올 때는 그대로 둔다 */}
-        <div key={picks} className={picks > 0 ? 'motion-safe:animate-appear' : ''}>
-          <DisclosureTimeline
-            items={
-              selectedType
-                ? list.items.filter(({ typeLabel }) => typeLabel === selectedType)
-                : list.items
-            }
-            latestSeenAtText={list.items[0].seenAtText}
-            freshRceptNos={freshRceptNos}
-          />
-        </div>
+        <DisclosureTimeline
+          items={
+            selectedType
+              ? list.items.filter(({ typeLabel }) => typeLabel === selectedType)
+              : list.items
+          }
+          latestSeenAtText={list.items[0].seenAtText}
+          freshRceptNos={freshRceptNos}
+        />
       </div>
     </ListLayout>
   );

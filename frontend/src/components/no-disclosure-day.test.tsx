@@ -117,6 +117,17 @@ describe('REQ-WEB-38 공시가 없는 날', () => {
     expect(closureCalls()).toHaveLength(0);
   });
 
+  it.each([
+    ['2026-02-16', '2026년 2월', 4],
+    ['2026-09-24', '2026년 9월', 5],
+    ['2026-08-17', '2026년 8월', 6],
+  ])('%s: %s(%i주)에도 6주 자리를 둔다', async (date, monthText) => {
+    await open(date);
+
+    expect(screen.getByText(monthText)).toBeInTheDocument();
+    expect(screen.getByRole('table').querySelectorAll('tbody tr')).toHaveLength(6);
+  });
+
   it('올해 1월과 다음 해 12월에서 멈춘다', async () => {
     await open('2026-09-24');
 
