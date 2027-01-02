@@ -1,0 +1,17 @@
+.market input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.market input:checked + label {
+  color: var(--color-ink);
+  font-weight: var(--font-weight-heavy);
+  text-decoration: underline 3px var(--color-brand);
+  text-underline-offset: 8px;
+}
+
+.market input:focus-visible + label {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}

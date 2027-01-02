@@ -1,0 +1,235 @@
+/* 0%에서 막대 끝까지. 내린 쪽은 음수다. 숫자로 등록해야 브라우저가 중간 값을 잇는다 */
+@property --reach {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
+.bars {
+  /* 기간, 막대 이름, 숫자가 차지하는 너비. 막대는 남은 자리를 나눠 쓴다 */
+  --period: 4rem;
+  --name: 3.125rem;
+  --value: 4rem;
+  --row: 5.25rem;
+  /* 흰 바탕과 막대가 함께 움직인다. 동작 줄이기를 켠 기기에서도 움직인다 (docs/DESIGN.md Motion) */
+  --move: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  container-type: inline-size;
+}
+
+@media (min-width: 60rem) {
+  .bars {
+    --period: 4.75rem;
+  }
+}
+
+.zero {
+  position: relative;
+  height: 2rem;
+  margin-right: 12px;
+  margin-left: calc(var(--period) + 24px);
+}
+
+.zero span {
+  position: absolute;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.zero span,
+.axis,
+.bar {
+  --track: calc(100% - var(--name) - var(--value));
+  left: calc(var(--name) + var(--track) * var(--zero));
+}
+
+.rows {
+  position: relative;
+  isolation: isolate;
+}
+
+/* 고른 기간의 흰 바탕. 네 줄의 높이가 같아 줄 수만큼만 옮긴다 */
+.band {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 25%;
+  transition: transform var(--move);
+}
+
+/* 키보드로 고를 때는 바로 옮긴다 */
+:root:has(:focus-visible) :is(.band, .bar) {
+  transition: none;
+}
+
+.rows table {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.rows tr {
+  position: relative;
+  height: var(--row);
+}
+
+.rows th {
+  box-sizing: content-box;
+  width: var(--period);
+  padding: 0 12px;
+  vertical-align: middle;
+}
+
+.rows td {
+  position: relative;
+  padding: 0;
+}
+
+.rows tr + tr > * {
+  border-top: 1px solid var(--color-line);
+}
+
+.plot {
+  position: absolute;
+  inset: 0 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.axis {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+}
+
+.line {
+  position: relative;
+  height: 1.375rem;
+  line-height: 1.375rem;
+  white-space: nowrap;
+}
+
+.line > span:first-child {
+  position: absolute;
+  left: 0;
+  line-height: inherit;
+}
+
+/* 0이 아니면 아무리 작아도 2px로 그린다. 1000000px은 0인지, 음수인지만 가른다 */
+.bar {
+  --length: max(var(--reach), -1 * var(--reach));
+  --size: min(max(2px, var(--track) * var(--length)), var(--length) * 1000000px);
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: var(--size);
+  /* 내린 막대는 길이만큼 왼쪽에서 시작해 0%에서 끝난다 */
+  margin-left: calc(-1 * clamp(0px, var(--reach) * -1000000px, var(--size)));
+  transition: --reach var(--move);
+}
+
+.value {
+  position: absolute;
+  right: 0;
+  font-size: 0.9375rem;
+}
+
+/* 막대와 숫자 위에 얹어야 줄 어디를 눌러도 눌린다 */
+.pick::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: var(--radius-sm);
+}
+
+.pick:hover {
+  color: var(--color-brand);
+}
+
+.pick:focus-visible {
+  outline: none;
+}
+
+.pick:focus-visible::after {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+
+/* 글자를 키워 좁아지면 막대를 기간 아래 줄로 내린다 */
+@container (max-width: 15.5rem) {
+  .zero {
+    margin-left: 12px;
+  }
+
+  .rows table,
+  .rows tbody {
+    display: block;
+  }
+
+  .rows tr {
+    display: block;
+    height: 7.5rem;
+  }
+
+  .rows th {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-end;
+    column-gap: 8px;
+    box-sizing: border-box;
+    width: auto;
+    height: 3.25rem;
+  }
+
+  .rows td {
+    display: block;
+    height: 4.25rem;
+  }
+
+  .rows tr + tr > td {
+    border-top: 0;
+  }
+
+  .plot {
+    inset-inline: 12px;
+  }
+}
+
+.table {
+  border-collapse: collapse;
+}
+
+.table tr {
+  position: relative;
+  isolation: isolate;
+  height: 2.8125rem;
+}
+
+.table :is(th, td) {
+  padding: 10px 0;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.table thead th {
+  padding-bottom: 8px;
+}
+
+.table tbody :is(th, td) {
+  border-top: 1px solid var(--color-line);
+}
+
+.table :is(th, td):first-child {
+  padding-left: 12px;
+  text-align: left;
+  white-space: normal;
+}
+
+.table :is(th, td):last-child {
+  padding-right: 12px;
+}

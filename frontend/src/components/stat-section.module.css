@@ -1,37 +1,3 @@
-.period {
-  container-type: inline-size;
-}
-
-.period input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.period label {
-  flex: 1 0 auto;
-  margin-bottom: -1px;
-  border-bottom: 3px solid transparent;
-}
-
-.period input:checked + label {
-  border-color: var(--color-brand);
-  color: var(--color-ink);
-  font-weight: var(--font-weight-heavy);
-}
-
-.period input:focus-visible + label {
-  outline: 2px solid var(--color-brand);
-  outline-offset: 2px;
-}
-
-/* 글자를 키워 좁아지면 두 줄로 나눈다 */
-@container (max-width: 16rem) {
-  .period label {
-    flex: 1 0 50%;
-  }
-}
-
 .switch {
   position: relative;
   flex: none;

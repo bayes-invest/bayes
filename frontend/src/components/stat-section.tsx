@@ -1,19 +1,19 @@
 'use client';
 
-import { type ReactNode, useId, useState } from 'react';
-import type { DetailStats, StatMeasure, StatWindow, WindowStat } from '@/lib/disclosure-detail';
+import { type ReactNode, useState } from 'react';
+import {
+  DEFAULT_WINDOW,
+  type DetailStats,
+  type StatMeasure,
+  type StatWindow,
+  type WindowStat,
+} from '@/lib/disclosure-detail';
 import { FitText } from './fit-text';
 import { Help } from './help';
+import { PeriodTabs } from './period-tabs';
+import { PriceSource } from './price-source';
 import { StatDistribution } from './stat-distribution';
 import styles from './stat-section.module.css';
-
-const DEFAULT_WINDOW: StatWindow = 5;
-const WINDOW_NAMES: Record<StatWindow, string> = {
-  0: '당일',
-  1: '1일 뒤',
-  5: '5일 뒤',
-  20: '20일 뒤',
-};
 
 export type StatSectionProps = {
   /** 상세 화면의 유형 이름 */
@@ -99,7 +99,7 @@ function Stats({ typeName, windows, notice }: StatsProps) {
         <br />그 뒤 주가는 어땠나요?
       </Title>
       <Basis windows={windows} current={current} />
-      <PeriodTabs windows={windows} selected={win} onSelect={setWin} />
+      <PeriodTabs wins={windows.map((window) => window.win)} selected={win} onSelect={setWin} />
       <div className="mt-6 text-body" aria-live="polite">
         {measure ? (
           <Figures measure={measure} marketRelative={marketRelative} />
@@ -128,7 +128,7 @@ function Stats({ typeName, windows, notice }: StatsProps) {
         </>
       )}
       <p className="mt-8 text-label font-heavy text-balance pc:mt-10">{notice}</p>
-      <PriceSource />
+      <PriceSource className="mt-2" />
     </>
   );
 }
@@ -166,40 +166,6 @@ function Basis({ windows, current }: { windows: WindowStat[]; current?: WindowSt
         </div>
       )}
     </div>
-  );
-}
-
-type PeriodTabsProps = {
-  windows: WindowStat[];
-  selected: StatWindow;
-  onSelect: (win: StatWindow) => void;
-};
-
-function PeriodTabs({ windows, selected, onSelect }: PeriodTabsProps) {
-  const name = useId();
-  return (
-    <fieldset className={`relative mt-6 min-w-0 ${styles.period}`}>
-      <legend className="sr-only">기간</legend>
-      <div className="flex flex-wrap border-b border-line">
-        {windows.map(({ win }) => (
-          <div key={win} className="contents">
-            <input
-              type="radio"
-              name={name}
-              id={`${name}-${win}`}
-              checked={win === selected}
-              onChange={() => onSelect(win)}
-            />
-            <label
-              htmlFor={`${name}-${win}`}
-              className="flex min-h-12 cursor-pointer items-center justify-center px-0.5 text-body font-medium whitespace-nowrap text-ink-secondary transition-colors duration-150 hover:text-brand active:rounded-t-sm active:bg-panel-strong active:text-ink active:duration-0"
-            >
-              {WINDOW_NAMES[win]}
-            </label>
-          </div>
-        ))}
-      </div>
-    </fieldset>
   );
 }
 
@@ -259,22 +225,5 @@ function ReadingHelp({ sampleText }: { sampleText: string }) {
         ))}
       </dl>
     </Help>
-  );
-}
-
-function PriceSource() {
-  const link = 'underline underline-offset-3 hover:text-brand';
-  return (
-    <p className="mt-2 text-note font-medium text-ink-secondary">
-      주가 데이터: 금융위원회{' '}
-      <a className={link} href="https://www.data.go.kr/data/15094808/openapi.do">
-        주식시세정보
-      </a>
-      ,{' '}
-      <a className={link} href="https://www.data.go.kr/data/15094807/openapi.do">
-        지수시세정보
-      </a>{' '}
-      (공공데이터포털, 공공누리 제1유형)
-    </p>
   );
 }

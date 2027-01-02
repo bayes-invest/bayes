@@ -1,0 +1,256 @@
+<!doctype html>
+<!--
+통계 화면 확정 시안 (2027-01-02, 누르기와 움직임은 2027-01-03, #116). 숫자는 모두 지어낸 예시다.
+/stats: 이 파일을 그대로 연다. PC는 유형을 누르면 오른쪽이 바뀌고, 휴대폰은 유형 화면으로 넘어간다
+/stats/{type}: 주소 뒤에 #screen=type&type=0&market=ALL&win=2 를 붙인다(유형 0~9, 기간 0~3)
+기간마다 기준이 달라 표만 보이는 경우: #screen=type&type=2&market=KOSPI&win=3
+아직 정하지 않은 것: 없음
+값의 원본은 DESIGN.md다
+-->
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>통계 - Bayes</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"><style>
+:root{--wine:#6D1A2C;--ink:#241719;--ink-2:#54464A;--soft:#F7EFF0;--soft-press:#EFE1E4;--chip:#EBDCDF;--chip-press:#E3D0D4;--rule:#DCC9CD;--med:#8C7479;
+--t-name:2.375rem;--t-sub:1.375rem;--t-label:.9375rem;--t-note:.875rem;--gutter:24px;--sec:48px;--grp:32px}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{display:flex;flex-direction:column;min-height:100vh;background:#fff;color:var(--ink);font-family:"Wanted Sans Variable","Wanted Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:1rem;line-height:1.6;word-break:keep-all;overflow-wrap:break-word;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:var(--wine);color:#fff}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+main{flex:1}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:60px;padding-inline:var(--gutter)}
+.top a{display:inline-flex;align-items:center;min-height:44px}
+.logo{display:block;height:32px;width:auto}
+.top nav{display:flex;gap:16px;font-size:var(--t-label);font-weight:500;color:var(--ink-2)}
+.top nav a{min-width:44px;justify-content:center}
+.top nav a:hover{color:var(--wine)}
+.top nav [aria-current]{color:var(--ink);font-weight:800}
+h1{font-size:var(--t-name);font-weight:800;line-height:1.15;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:var(--t-sub);font-weight:800;line-height:1.35;letter-spacing:-.02em;text-wrap:balance}
+h3{font-size:1rem;font-weight:800}
+.basis{margin-top:8px;color:var(--ink-2);font-size:var(--t-label);font-weight:500;line-height:1.5}
+.tabs{display:flex;border-bottom:1px solid var(--rule)}
+.tabs button{flex:1;min-height:48px;margin-bottom:-1px;border-bottom:3px solid transparent;text-align:center;white-space:nowrap;color:var(--ink-2);font-weight:500}
+.tabs button:hover{color:var(--wine)}
+.tabs [aria-pressed=true]{color:var(--ink);font-weight:800;border-color:var(--wine)}
+.seg{display:flex;gap:8px;margin:16px 0 0 -8px}
+.seg button{min-height:44px;min-width:44px;padding:0 8px;color:var(--ink-2);font-size:var(--t-label);font-weight:500}
+.seg button:hover{color:var(--wine)}
+.seg [aria-pressed=true]{color:var(--ink);font-weight:800;text-decoration:underline;text-decoration-color:var(--wine);text-decoration-thickness:3px;text-underline-offset:8px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;font-weight:500;padding:0;white-space:nowrap}
+th:first-child{text-align:left;white-space:normal}
+thead th{color:var(--ink-2);font-size:var(--t-note);padding:12px 0 8px}
+tbody td{font-weight:800}
+tbody :is(th,td){border-top:1px solid var(--rule)}
+.sg{position:relative;top:-.0875em}
+.n{display:block;color:var(--ink-2);font-size:var(--t-note);font-weight:500;line-height:1.5}
+.nm{font-weight:800;line-height:1.4}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ov tbody th{padding:12px 12px 12px 0}
+.ov tbody td{padding-left:12px}
+.ov tbody tr{position:relative;cursor:pointer}
+.ov tbody tr:hover{background:var(--soft)}
+.ov a::after{content:"";position:absolute;inset:0}
+.nochart{margin-top:24px;font-weight:500}
+details{margin-top:16px}
+summary{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 20px;border-radius:14px;background:var(--soft);color:var(--wine);font-size:var(--t-label);font-weight:700;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover{background:var(--soft-press)}
+summary svg{width:16px;height:16px}
+details[open] summary svg{transform:rotate(180deg)}
+details p{margin-top:8px;padding:16px 20px;border-radius:18px;background:var(--soft);font-size:var(--t-label);line-height:1.5}
+.panel details summary{background:var(--chip)}
+.panel details p{background:#fff}
+.method{margin-top:var(--grp)}
+.method ul{margin-top:8px;padding:0;list-style:none;font-size:var(--t-label);line-height:1.6}
+.method li,.basis,.nochart{text-wrap:pretty}
+.method li+li{margin-top:8px}
+.caveat{margin-top:var(--grp);font-size:var(--t-label);font-weight:800}
+.origin{margin-top:8px;color:var(--ink-2);font-size:var(--t-note);font-weight:500}
+.origin a{text-decoration:underline;text-underline-offset:3px}
+.foot{padding:24px var(--gutter) 48px;background:var(--soft);border-top:1px solid var(--rule);color:var(--ink-2);font-size:var(--t-note);font-weight:500}
+.foot a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.pad{padding:24px var(--gutter) var(--sec)}
+.panel{background:var(--soft);padding:var(--sec) var(--gutter);border-radius:28px 28px 0 0}
+.back{display:inline-flex;align-items:center;min-height:44px;margin-bottom:8px;color:var(--ink-2);font-size:var(--t-label);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.pc{display:none}
+.ctl{margin-top:24px}
+@media (max-width:359px){:root{--gutter:20px;--t-name:2.125rem}
+.top nav{gap:10px}
+.ov .nm{font-size:.9375rem}}
+@media (min-width:600px) and (width<60rem){:root{--gutter:max(40px,calc((100vw - 520px)/2))}}
+@media (min-width:60rem){:root{--gutter:max(56px,calc((100vw - 1200px)/2 + 56px));--t-name:3rem;--t-sub:1.625rem;--t-label:1rem;--sec:64px;--grp:40px}
+.top{min-height:76px}
+.logo{height:38px}
+.top nav{gap:32px}
+.foot{display:flex;align-items:center;justify-content:space-between;padding-block:16px}
+.pad{padding-top:64px}
+.pc{display:block}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.two .pad{padding-right:72px}
+.two .panel{padding-left:72px;border-radius:36px 0 0 0}
+.pick tbody tr{height:64px}
+.pick tbody th{padding-left:12px}
+.pick tbody td:last-child,.pick thead th:last-child{padding-right:12px}
+.pick thead th:first-child{padding-left:12px}
+.pick tbody tr.on .nm{color:var(--wine)}
+.pick tbody tr.on{background:var(--soft)}}
+.g{margin-top:20px}
+.exp{margin-top:20px;font-size:var(--t-label);line-height:1.5;text-wrap:pretty}
+.exp b{margin-right:4px}
+.hit{min-height:0;font-weight:inherit}
+.hit::after{content:"";position:absolute;inset:0;border-radius:14px}
+.g1 table{margin-top:12px;font-size:var(--t-label)}
+.g1 thead th:first-child,.g1 tbody th{padding-left:12px}
+.g1 thead th:last-child,.g1 tbody td:last-child{padding-right:12px;font-weight:500;color:var(--ink-2)}
+.g1 tbody tr{position:relative}
+.g1 tbody :is(th,td){padding-block:10px}
+.g1 .sel{background:#fff}
+.g1 .sel th{font-weight:800}
+.rowsw{position:relative;margin-top:16px}
+.zero{position:relative;height:2rem;margin:0 12px 0 88px;font-size:var(--t-note);font-weight:500;color:var(--ink-2)}
+.zero span{position:absolute;white-space:nowrap}
+.band{position:absolute;left:0;right:0;height:84px;border-radius:14px;background:#fff}
+.rw{position:relative;display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:12px;align-items:center;height:84px;padding:0 12px}
+.rw+.rw{border-top:1px solid var(--rule)}
+.rw>div:first-child{line-height:1.35;font-size:var(--t-label);font-weight:500}
+.rw.sel>div:first-child{font-weight:800}
+.rw .n{line-height:1.35}
+.pl{position:relative;align-self:stretch;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.ax{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink)}
+.ln{position:relative;display:block;height:22px}
+.b{position:absolute;top:3px;height:16px}
+.b.m{background:var(--wine)}
+.b.d{background:#fff;border:2px solid var(--ink)}
+.v{position:absolute;top:0;line-height:22px;font-size:.9375rem;font-weight:800;white-space:nowrap}
+.cap{margin-top:16px;color:var(--ink-2);font-size:var(--t-label);font-weight:500}
+@media (min-width:60rem){.zero{margin-left:100px}
+.rw{grid-template-columns:76px minmax(0,1fr)}}
+.b.d{background:#8C7479;border:0}
+.who{font-weight:500}
+.side{position:absolute;left:0;top:0;font-size:14px!important;color:var(--ink-2);line-height:22px;font-size:var(--t-label);white-space:nowrap}
+.ov.pick{table-layout:fixed;width:100%}
+.ov.pick thead th:not(:first-child){width:88px}
+@media(max-width:359px){.ov.pick thead th:not(:first-child){width:70px}
+.ov.pick tbody td{font-size:.875rem;padding-left:0;letter-spacing:-.02em}}
+@media(min-width:75rem){.ov.pick thead th:not(:first-child){width:120px}}
+@media(max-width:389px){.ov.pick thead th:not(:first-child){width:76px}
+.ov.pick tbody th{padding-right:4px}
+.ov.pick tbody td{padding-left:4px}}
+@media(max-width:359px){.ov.pick thead th:not(:first-child){width:66px}
+.ov.pick .nm{font-size:.875rem;letter-spacing:-.02em}}
+@media(min-width:60rem){.stick{position:sticky;top:24px}
+.two .panel:has(.stick){padding-bottom:24px}
+.method+.origin{margin-top:24px}}
+
+@property --v{syntax:'<number>';inherits:true;initial-value:0}
+.g2{margin-top:0}.g2 .rowsw{margin-top:0}
+.cap{display:flex;align-items:flex-end;height:28px;margin:0;padding-bottom:6px;line-height:1}
+/* 막대는 늘 0%에서 시작해 --v까지다. 움직이는 동안에도 0%에서 떨어지지 않는다 */
+.b{--w:calc(100% - 114px);--abs:max(var(--v),-1*var(--v));--len:min(max(2px,var(--w)*var(--abs)),var(--abs)*1000000px);width:var(--len);left:calc(50px + var(--w)*var(--z) - clamp(0px,var(--v)*-1000000px,var(--len)))}
+.rw{cursor:pointer}.rw .hit::after{z-index:1}
+.rw:hover .hit{color:var(--wine)}
+</style></head>
+<body><header class="top"><a href="#" aria-label="Bayes 홈"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2483 1196" aria-hidden="true"><path fill="#6D1A2C" d="M164.27 329.35 169.67 259.85H378.92Q458.12 259.85 506.87 280.6Q555.57 301.35 577.97 337.35Q600.37 373.35 600.37 419.25Q600.37 482.75 557.67 525.25Q515.02 567.75 440.27 574.35L441.52 566.5Q534.57 571.5 587.62 619.2Q640.72 666.9 640.72 740.8Q640.72 797.45 613.77 841.7Q586.82 885.9 529.32 910.95Q471.82 936 379.17 936H170.07L163.62 866.5H328.62Q373.07 866.5 404.37 852.9Q435.67 839.3 452.17 810.2Q468.62 781.05 468.62 734.8Q468.62 698.15 454.47 670.4Q440.27 642.65 410.27 627.15Q380.32 611.6 332.62 611.6H163.07L164.32 544.2H328.42Q378.32 544.2 406.87 516.65Q435.37 489.1 435.37 432.75Q435.37 401.45 422.92 378.2Q410.47 355 384.57 342.15Q358.62 329.35 318.32 329.35ZM0.02 936V907.4L74.97 879.05V316.75L0.02 288.5V259.85H239.17V936ZM958.61 655.75 959.56 704.65Q915.71 713.6 888.41 723.7Q861.11 733.75 846.46 745Q831.76 756.3 826.46 769.5Q821.16 782.7 821.16 798.55Q821.16 830.5 835.06 844.95Q849.01 859.45 873.76 859.45Q891.01 859.45 904.81 851.05Q918.61 842.65 926.61 828.5Q934.61 814.3 934.61 797.3V607.5Q934.61 575.15 917.66 556.95Q900.71 538.75 862.81 538.75Q845.96 538.75 829.81 541.5Q813.61 544.2 800.41 549.35L819.91 514.1Q816.26 541.25 812.41 559.35Q808.51 577.4 804.31 588.75Q800.11 600.05 794.26 607.55Q786.16 619 771.01 625Q755.86 631 736.51 631Q712.36 631 699.56 622.05Q686.76 613.1 686.76 597.4Q686.76 576.5 706.06 555.2Q725.36 533.95 758.66 516.35Q791.91 498.7 834.21 488Q876.51 477.25 922.66 477.25Q983.56 477.25 1018.26 495.35Q1052.96 513.4 1067.16 545.8Q1081.36 578.25 1081.36 621.6V838.3Q1081.36 851.45 1085.11 859.95Q1088.86 868.45 1096.16 872.55Q1103.41 876.6 1114.51 876.6Q1123.91 876.6 1135.01 873.6Q1146.06 870.65 1158.06 864V900.7Q1131.41 922.35 1100.61 935.55Q1069.81 948.8 1041.86 948.8Q1006.81 948.8 984.61 935.35Q962.36 921.9 951.66 896.85Q940.96 871.75 939.61 837.3L944.76 834.95Q934.86 873.65 915.51 899.05Q896.16 924.4 869.26 936.85Q842.31 949.25 808.61 949.25Q750.61 949.25 715.16 919.45Q679.71 889.65 679.71 829.55Q679.71 800.45 691.41 776.6Q703.06 752.75 733.26 732.05Q763.41 711.3 818.11 692.7Q872.76 674.1 958.61 655.75ZM1463.83 843.3 1387.18 997.25 1158.88 541.95 1098.18 516.8V489.2H1376.83V517.5L1320.13 536.15ZM1234.38 1195.6Q1197.03 1195.6 1174.63 1177.15Q1152.23 1158.7 1152.23 1126.1Q1152.23 1108.8 1159.18 1096Q1166.18 1083.15 1176.08 1075.95Q1185.98 1068.8 1194.48 1068.8Q1203.78 1068.8 1214.38 1072.55Q1224.98 1076.35 1238.73 1080.3Q1252.48 1084.25 1270.63 1084.25Q1289.13 1084.25 1303.13 1078.45Q1317.13 1072.7 1329.48 1057.55Q1341.83 1042.45 1355.13 1014.95L1407.38 902.35L1431.83 847.5L1544.68 534.65L1491.88 517.5V489.2H1667.13V517.5L1617.68 535.5L1413.23 1029.15Q1385.73 1095.55 1359.73 1131.6Q1333.68 1167.7 1303.88 1181.65Q1274.08 1195.6 1234.38 1195.6ZM1882.59 475.95Q1945.14 475.95 1987.94 501.15Q2030.74 526.35 2054.49 574.85Q2078.24 623.4 2083.19 693.55H1753.49L1753.59 645.7L2005.79 634.1L1944.74 661.55Q1943.34 617 1934.99 588.4Q1926.64 559.8 1910.89 545.95Q1895.14 532.15 1871.19 532.15Q1846.99 532.15 1828.49 545.6Q1809.99 559 1799.49 591.1Q1789.04 623.15 1789.04 679.55Q1789.04 734.95 1807.74 772.15Q1826.44 809.4 1861.54 828.25Q1896.64 847.15 1945.44 847.15Q1968.64 847.15 1989.04 843.55Q2009.39 840 2028.94 832.15Q2048.44 824.3 2068.29 811.95L2082.74 843.1Q2051.84 875 2019.64 898.95Q1987.49 922.9 1953.04 936.1Q1918.64 949.25 1880.64 949.25Q1810.84 949.25 1759.49 919.75Q1708.19 890.25 1680.14 838.5Q1652.09 786.8 1652.09 719.8Q1652.09 651.8 1678.79 596.5Q1705.54 541.15 1757.04 508.55Q1808.59 475.95 1882.59 475.95ZM2317.24 475.95Q2358.34 475.95 2388.44 481.75Q2418.59 487.55 2451.99 500.5L2458.49 623.15H2418.84L2356.59 503.1L2402.74 548.4Q2381.94 536.9 2361.24 531.15Q2340.54 525.4 2321.79 525.4Q2282.59 525.4 2262.49 538.4Q2242.34 551.45 2242.34 575.75Q2242.34 593.9 2252.09 606.3Q2261.84 618.75 2285.64 629.3Q2309.49 639.85 2351.49 651.9Q2383.24 660.85 2407.54 673.45Q2431.84 686.1 2448.44 703.35Q2465.04 720.6 2473.69 743.55Q2482.34 766.55 2482.34 796.3Q2482.34 846.8 2456.74 880.75Q2431.14 914.65 2385.49 931.9Q2339.84 949.1 2278.94 949.1Q2240.09 949.1 2204.29 943.35Q2168.54 937.6 2140.09 926.4L2124.14 795.7H2161.24L2235.64 926.05L2164.64 881.65Q2182.19 888.15 2198.59 891.85Q2214.99 895.5 2230.84 897.05Q2246.74 898.6 2261.44 898.6Q2308.54 898.6 2334.54 883.2Q2360.49 867.75 2360.49 836Q2360.49 820.45 2353.54 809.4Q2346.59 798.4 2332.09 790.05Q2317.64 781.65 2295.44 773.8Q2273.29 765.95 2242.79 756.95Q2202.29 744.9 2177.14 725.95Q2151.99 707 2140.39 680.4Q2128.79 653.75 2128.79 619.5Q2128.79 572.75 2153.84 540.85Q2178.84 508.9 2221.69 492.45Q2264.59 475.95 2317.24 475.95Z"/></svg></a><nav aria-label="메뉴"><a href="#">오늘의 공시</a><a href="#" aria-current="true">통계</a></nav></header><main></main><footer class="foot"><p>[DISCLAIMER_SHORT]</p><a href="#">면책 안내</a></footer><script>
+const WINDOWS=['당일','1일 뒤','5일 뒤','20일 뒤'],MARKETS={ALL:'전체',KOSPI:'코스피',KOSDAQ:'코스닥'};
+// 유형, 도움말 이름, 기간별 평균, 중앙값, 건수. 모두 지어낸 숫자다
+const TYPES=[['제3자배정 유상증자','유상증자가',[2.4,3.3,2.6,.9],[.3,.4,-.7,-3.4],[615,614,612,603]],
+['주주배정 유상증자','유상증자가',[-1.1,-13.8,-13.2,-14.6],[-.9,-15.2,-14.4,-16.1],[142,142,141,139]],
+['일반공모 유상증자','유상증자가',[.7,-4.6,-5,-7.1],[-.4,-5.3,-6.2,-9.3],[46,46,45,44]],
+['사모 전환사채','전환사채가',[.9,.7,-.1,-2.3],[-.2,-.6,-1.9,-5.2],[824,822,818,806]],
+['자기주식 직접 취득','자기주식 취득이',[2.1,4.4,5.6,6.3],[1.3,3.2,3.9,4.1],[540,540,538,531]],
+['자기주식 신탁 취득','자기주식 취득이',[1.9,3.9,5.2,5.9],[1.2,2.9,3.6,3.8],[903,902,899,889]],
+['주식 소각','주식 소각이',[.8,1.4,.3,0],[.4,.7,-.2,-1],[561,560,557,548]],
+['무상증자','무상증자가',[5.1,7,7.6,9.9],[2.6,4.8,5.3,4.6],[177,177,176,173]],
+['공급계약','공급계약이',[1.1,1.2,.7,-.2],[.4,.5,-.3,-1.8],[2974,2970,2958,2915]],
+['대량보유','대량보유가',[0,-.1,-.4,-1.2],[-.1,-.2,-.9,-2.5],[28740,28702,28611,28304]]];
+const round=x=>Math.round(x*10)/10;
+/** allMarket은 시장 표본이 모자라 전체 시장 통계로 대신한 기간 */
+const statOf=(type,market)=>{
+  const [,,mean,median,count]=TYPES[type];
+  if(market==='ALL')return{mean,median,count,allMarket:[0,0,0,0]};
+  if(type===2&&market==='KOSPI')return{mean:[.5,-4.1,-5,-7.1],median:[-.3,-4.7,-6.2,-9.3],count:[31,30,45,44],allMarket:[0,0,1,1]};
+  const scale=market==='KOSPI'?.72:1.11,share=market==='KOSPI'?.3:.7;
+  return{mean:mean.map(x=>round(x*scale)),median:median.map(x=>round(x*scale)),count:count.map(x=>Math.round(x*share)),allMarket:[0,0,0,0]};
+};
+const percent=x=>x===0?'0.0%':'<span class="sg">'+(x>0?'+':'−')+'</span>'+Math.abs(x).toFixed(1)+'%';
+const count=x=>x.toLocaleString('ko-KR')+'건';
+
+// 막대는 모든 유형과 시장을 통틀어 한 눈금을 쓴다
+const every=[0,...TYPES.flatMap((_,type)=>Object.keys(MARKETS).flatMap(market=>{const s=statOf(type,market);return[...s.mean,...s.median]}))];
+const low=Math.min(...every),span=Math.max(...every)-low,NAME=50,VALUE=64;
+const at=v=>'calc('+NAME+'px + (100% - '+(NAME+VALUE)+'px)*'+((v-low)/span).toFixed(4)+')';
+const length=v=>v?'max(2px,calc((100% - '+(NAME+VALUE)+'px)*'+(Math.abs(v)/span).toFixed(4)+'))':'0';
+
+const query=Object.fromEntries(new URLSearchParams(location.hash.slice(1)));
+const state={screen:query.screen??'list',type:+(query.type??0),market:query.market??'ALL',win:+(query.win??2)};
+const $=s=>document.querySelector(s);
+const button=(key,value,label)=>'<button type="button" data-key="'+key+'" data-value="'+value+'" aria-pressed="'+(String(state[key])===String(value))+'">'+label+'</button>';
+const markets=()=>'<div class="seg" role="group" aria-label="시장">'+Object.entries(MARKETS).map(([k,l])=>button('market',k,l)).join('')+'</div>';
+const periods=()=>'<div class="tabs" role="group" aria-label="기간">'+WINDOWS.map((l,i)=>button('win',i,l)).join('')+'</div>';
+const help=type=>'<details><summary>'+TYPES[type][1]+' 뭐예요?<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></summary><p>[확정한 유형 도움말]</p></details>';
+const basis='<p class="basis">2021년~2025년 공시를 모았어요. 공시 전 마지막 종가와 비교했어요.</p>';
+const method='<section class="method"><h3>계산 방법과 한계</h3><ul><li>같은 기간에 다른 주요 공시가 겹친 공시와 거래가 멈춘 날이 낀 공시는 뺐어요.</li><li>평균은 가장 크고 작은 1%를 경계값으로 바꿔 계산했어요.</li><li>1일, 5일, 20일은 주식시장이 열린 날만 세요.</li></ul></section>';
+const notice='<p class="caveat">[STAT_NOTICE]</p>';
+const source='<p class="origin">주가 데이터: 금융위원회 <a href="#">주식시세정보</a>, <a href="#">지수시세정보</a> (공공데이터포털, 공공누리 제1유형)<br>(예시 숫자)</p>';
+
+/** 유형 표. 고른 시장과 기간의 평균과 중앙값 */
+const typeTable=()=>'<table class="ov pick"><caption class="sr">공시 유형별 평균과 중앙값</caption><thead><tr><th scope="col">공시 유형</th><th scope="col">평균</th><th scope="col">중앙값</th></tr></thead><tbody>'+TYPES.map(([name],type)=>{
+  const s=statOf(type,state.market),w=state.win;
+  return'<tr data-type="'+type+'" class="'+(state.type===type?'on':'')+'"><th scope="row"><a class="nm" href="#">'+name+'</a><span class="n">'+count(s.count[w])+(s.allMarket[w]?', 전체 시장 기준':'')+'</span></th><td>'+percent(s.mean[w])+'</td><td>'+percent(s.median[w])+'</td></tr>'}).join('')+'</tbody></table>';
+
+/** 네 기간의 평균과 중앙값 막대. 기간마다 기준이 다르면 표만 보인다 */
+function periodBars(type){
+  const s=statOf(type,state.market),mixed=new Set(s.allMarket).size>1;
+  const meaning='<p class="exp"><b>중앙값</b> '+count(s.count[state.win])+'을 크기 순서로 세웠을 때 한가운데 값이에요.</p>';
+  const pick=k=>'<button class="hit" data-key="win" data-value="'+k+'" aria-pressed="'+(k===state.win)+'">'+WINDOWS[k]+'</button>';
+  if(mixed)return'<div class="g g1"><p class="nochart">기간마다 기준이 달라 표로만 보여드려요.</p><table><caption class="sr">기간별 평균, 중앙값, 공시 건수</caption><thead><tr><th scope="col">기간</th><th scope="col">평균</th><th scope="col">중앙값</th><th scope="col">공시</th></tr></thead><tbody>'+WINDOWS.map((_,k)=>'<tr class="'+(k===state.win?'sel':'')+'"><th scope="row">'+pick(k)+(s.allMarket[k]?'<span class="n">전체 시장 기준</span>':'')+'</th><td>'+percent(s.mean[k])+'</td><td>'+percent(s.median[k])+'</td><td>'+count(s.count[k])+'</td></tr>').join('')+'</tbody></table>'+meaning+'</div>';
+  const bar=(name,v,kind)=>'<span class="ln"><span class="who side">'+name+'</span><i class="b '+kind+'" data-v="'+v/span+'" style="--z:'+(-low/span)+';--v:'+v/span+'"></i><b class="v" style="right:0">'+percent(v)+'</b></span>';
+  return'<div class="g g2">'+'<p class="cap">'+(s.allMarket[0]?'전체 시장 기준':'')+'</p>'+'<div class="rowsw"><p class="zero"><span style="left:'+at(0)+';transform:translateX(-50%)">공시 전 주가 0%</span></p><i class="band" style="top:calc(2rem + '+state.win*84+'px)"></i>'+WINDOWS.map((_,k)=>'<div class="rw'+(k===state.win?' sel':'')+'"><div>'+pick(k)+'<span class="n">'+count(s.count[k])+'</span></div><div class="pl"><i class="ax" style="left:'+at(0)+'"></i>'+bar('평균',s.mean[k],'m')+bar('중앙값',s.median[k],'d')+'</div></div>').join('')+'</div>'+meaning+'</div>';
+}
+
+const isPc=()=>matchMedia('(min-width:60rem)').matches;
+function draw(){
+  const main=$('main'),pc=isPc(),[name]=TYPES[state.type];
+  if(state.screen==='type'){
+    main.className='two';
+    main.innerHTML='<div class="pad"><a class="back" href="#">통계</a><h1>'+name+'</h1>'+basis+help(state.type)+(pc?method:'')+'</div><section class="panel"><h2>그 뒤 주가는 어땠나요?</h2>'+markets()+periodBars(state.type)+(pc?'':method)+notice+source+'</section>';
+    return;
+  }
+  // PC는 왼쪽 목록을 내려도 오른쪽 판이 따라온다. 모든 유형에 해당하는 설명은 왼쪽 아래에 둔다
+  main.className=pc?'two':'';
+  main.innerHTML='<div class="pad"><h1>통계</h1>'+basis+markets()+'<div class="ctl">'+periods()+'</div>'+typeTable()+(pc?method:notice)+source+'</div>'+(pc?'<section class="panel"><div class="stick"><h2>'+name+'</h2>'+periodBars(state.type)+help(state.type)+notice+'</div></section>':'');
+}
+
+/** 흰 바탕과 막대가 같은 빠르기로 함께 움직인다. 숫자는 바로 바뀐다. 동작 줄이기를 켠 기기에서도 움직인다 */
+const MOVE={duration:280,easing:'cubic-bezier(.4,0,.2,1)'};
+function change(next,byKeyboard){
+  const top=e=>e?e.getBoundingClientRect().top-e.parentElement.getBoundingClientRect().top:null;
+  const before=top($('.band')),bars=[...document.querySelectorAll('.b')].map(b=>+getComputedStyle(b).getPropertyValue('--v'));
+  Object.assign(state,next);draw();
+  const band=$('.band');
+  if(before===null||!band||byKeyboard)return;
+  const moved=before-band.offsetTop;
+  if(Math.abs(moved)>.5)band.animate([{transform:'translateY('+moved+'px)'},{transform:'none'}],MOVE);
+  document.querySelectorAll('.b').forEach((b,i)=>{
+    const from=bars[i],to=+b.dataset.v;if(from===undefined||from===to)return;
+    b.animate([{'--v':from},{'--v':to}],MOVE);
+  });
+}
+document.addEventListener('click',e=>{
+  const picked=e.target.closest('[data-key]');
+  if(picked){
+    const{key,value}=picked.dataset;
+    change({[key]:key==='win'?+value:value},e.detail===0);
+    $('[data-key="'+key+'"][data-value="'+value+'"]').focus({preventScroll:true});
+    return;
+  }
+  if(e.target.closest('a'))e.preventDefault();
+  const row=e.target.closest('[data-type]');
+  if(row){change({type:+row.dataset.type,screen:isPc()?'list':'type'},e.detail===0);if(!isPc())scrollTo(0,0)}
+  if(e.target.closest('.back,nav'))change({screen:'list'});
+});
+addEventListener('resize',draw);
+draw();
+</script></body></html>

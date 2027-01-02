@@ -1,6 +1,7 @@
 'use client';
 
 import { type ElementType, useLayoutEffect, useRef } from 'react';
+import { SignedText } from './signed-text';
 
 type Props = {
   as: 'h1' | 'dd';
@@ -41,11 +42,9 @@ export function FitText({ as, text, minRem, wrap = false, className }: Props) {
     };
   }, [text, minRem, wrap]);
 
-  const signed = /^[+−]/.test(text);
   return (
     <Tag ref={ref} className={className}>
-      {signed && <span className="relative -top-[0.0875em]">{text[0]}</span>}
-      {signed ? text.slice(1) : text}
+      <SignedText text={text} />
     </Tag>
   );
 }

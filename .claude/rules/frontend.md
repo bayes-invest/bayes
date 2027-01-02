@@ -10,7 +10,7 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 
 ## 구조와 도구
 - 화면 코드와 문구 파일은 `frontend/src` 아래에 둔다. 문구 센서가 이 범위만 본다 (REQ-DIS-16)
-- `src/app/` 라우트, `src/components/` 화면 조각, `src/lib/` API 호출과 순수 로직, `src/mocks/` 목업 API 서버(`npm run mock`, 많은 날, 빈 날, 실패는 `MOCK_CASE=busy`, `empty`, `error`. 빈 날의 종류는 `MOCK_DAY=holiday`, `weekend`, `weekday`, `yearend`, `marketonly`, `unknown`), `config/` 빌드 설정이 쓰는 코드(화면 코드에서 import하지 않는다). 그 밖의 폴더는 필요해질 때 만든다
+- `src/app/` 라우트, `src/components/` 화면 조각, `src/lib/` API 호출과 순수 로직, `src/mocks/` 목업 API 서버(`npm run mock`, 많은 날, 빈 날, 실패는 `MOCK_CASE=busy`, `empty`, `error`. 빈 날의 종류는 `MOCK_DAY=holiday`, `weekend`, `weekday`, `yearend`, `marketonly`, `unknown`. 통계 화면은 `MOCK_STATS=error`, `empty`, `nonotice`, `mixed`), `config/` 빌드 설정이 쓰는 코드(화면 코드에서 import하지 않는다). 그 밖의 폴더는 필요해질 때 만든다
 - 명령은 `frontend/`에서: `npm run dev`, `lint`, `typecheck`, `format`, `npm test`, `npm run build`. 운영 빌드에는 `BACKEND_URL`이 필요하다 (`.env.example`)
 - 경고도 린트 실패다. 규칙을 끄는 주석(`eslint-disable`)은 이유를 함께 적고, `react/no-danger`는 끄지 않는다 (REQ-WEB-32)
 - TypeScript는 6.0, ESLint는 9에 묶여 있다. `eslint-config-next`와 `eslint-plugin-react`가 다음 버전을 지원할 때 올린다
@@ -46,8 +46,8 @@ ADR-0009. 프론트 코드의 REQ 대비 동작은 frontend-reviewer, 화면 문
 
 ## 차트
 - 차트로 보여주는 숫자는 표로도 제공한다 (REQ-WEB-16)
-- `/stats/{type}` 곡선은 D0, D+1, D+5, D+20 네 점을 직선과 점 표시로 잇는다. 곡선 보간, D+20 뒤 연장, 추세선을 쓰지 않는다 (REQ-WEB-31)
-- 곡선은 네 창이 모두 노출되고 같은 기준(모두 시장별이거나 모두 ALL)일 때만 그린다. 아니면 표만 보인다. ALL로 대체한 창은 곡선과 표에서 창마다 "전체 시장 기준"을 함께 보인다(REQ-STAT-24). x축은 거래일에 비례하고 눈금은 D0, D+1, D+5, D+20만 둔다 (REQ-WEB-31)
+- `/stats`와 `/stats/{type}`는 네 기간의 평균과 중앙값을 0%에서 좌우로 뻗는 막대로 그린다. 눈금은 모든 유형, 시장, 기간을 통틀어 하나다. 기간을 선으로 잇거나 D+20 뒤를 그리지 않는다 (REQ-WEB-41)
+- 막대는 네 창이 모두 노출되고 같은 기준(모두 시장별이거나 모두 ALL)일 때만 그린다. 아니면 표만 보인다. ALL로 대체한 창은 "전체 시장 기준"을 함께 보인다 (REQ-STAT-24, REQ-WEB-41)
 - 통계와 함께 표본 수와 표본 기간을 보인다
 
 ## 라우트와 데이터
