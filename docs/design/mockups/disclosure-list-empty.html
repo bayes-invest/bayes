@@ -3,6 +3,7 @@
 공시가 없는 날 확정 시안 (2027-01-01, #109). 회사, 공시, 날짜는 모두 예시로 넣은 값이다.
 처음 확정은 2026-12-24(#72, #81). #109에서 배치만 목록과 같게 바꿨다: PC는 왼쪽에 이유와 휴장일, 오른쪽 옅은 판에 달력. 휴대폰은 위쪽 띠에 달력
 달력은 올해 1월부터 다음 해 12월까지 넘긴다
+2027-01-02 #117: 5주인 달에도 6주 자리를 비워 두어, 달을 넘겨도 아래 내용이 움직이지 않는다
 상태 보기: ?c=holiday 공휴일, ?c=weekend 주말, ?c=morning 평일인데 아직 없을 때, ?c=yearend 연말. 다른 달은 &m=2026-10
 값의 원본은 DESIGN.md다
 -->
@@ -174,4 +175,11 @@ const hs=[];for(let s=f;s.slice(0,7)===M;s=add(s,1)){if(H[s]&&s!==T)hs.push(s);g
 const k1=el('span','k1',el('i'),'오늘');key.replaceChildren();
 if(T.slice(0,7)===M)key.append(k1);for(const s of hs)key.append(el('span','',el('i'),(+s.slice(8))+'일 '+H[s]));if(!key.childNodes.length)key.append(el('span','','휴장일이 없는 달이에요'))}
 draw();
-</script><script>{const y=+new URLSearchParams(location.search).get('y');if(y)addEventListener('load',()=>scrollTo(0,y))}</script><script>addEventListener('scroll',()=>document.body.classList.toggle('down',scrollY>0),{passive:true})</script></body></html>
+</script><script>{const y=+new URLSearchParams(location.search).get('y');if(y)addEventListener('load',()=>scrollTo(0,y))}</script><script>addEventListener('scroll',()=>document.body.classList.toggle('down',scrollY>0),{passive:true})</script><style>html{overflow-y:scroll}.help summary{transition:background-color .15s}.help summary:hover{background:#EFE1E4}.past .help summary:hover{background:#E3D0D4}
+:is(.f,.ar,.bk,.help summary,.tabs label):active{transition-duration:0s!important}
+.help summary:active{background:#E3D0D4!important}.past .help summary:active{background:#CDB4BA!important}
+.ar:not([aria-disabled=true]):active,.bk:active{background:#E3D0D4}
+fieldset .tabs label:active{background:#EBDCDF;color:var(--ink);border-radius:14px 14px 0 0}
+.f{z-index:0}.f:not([aria-pressed=true]):active{color:var(--ink)}
+@media (width<60rem){.f:not([aria-pressed=true]):active::after{content:"";position:absolute;inset:6px -8px;z-index:-1;border-radius:14px;background:#EFE1E4}}
+@media (min-width:60rem){.f:active{background:#E3D0D4!important}}.cal .g{align-content:start;min-height:calc(31px + 38px*6)}@media (min-width:60rem){.cal .g{min-height:calc(31px + 54px*6)}}</style></body></html>
