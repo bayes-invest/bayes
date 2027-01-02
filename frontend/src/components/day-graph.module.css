@@ -44,6 +44,7 @@
   width: var(--dot);
   height: var(--dot);
   border-radius: 50%;
+  transition: background-color var(--move);
 }
 
 .axisFrame {
