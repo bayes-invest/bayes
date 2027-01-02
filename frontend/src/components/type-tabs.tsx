@@ -2,6 +2,7 @@ import { useCallback, useLayoutEffect, useRef } from 'react';
 import { countByType } from '@/lib/count-by-type';
 import type { DisclosureItem } from '@/lib/disclosures';
 import { distanceToReveal } from '@/lib/strip-scroll';
+import styles from './type-tabs.module.css';
 
 type Props = {
   items: DisclosureItem[];
@@ -71,7 +72,7 @@ function Tab({ label, count, selected, onClick }: TabProps) {
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className="relative flex min-h-13 flex-none cursor-pointer items-center gap-1.5 px-1.5 text-body font-medium text-ink-secondary hover:text-ink focus-visible:-outline-offset-2 aria-pressed:font-heavy aria-pressed:text-ink aria-pressed:after:absolute aria-pressed:after:inset-x-1.5 aria-pressed:after:bottom-0 aria-pressed:after:h-0.75 aria-pressed:after:bg-brand narrow:text-label pc:min-h-12 pc:justify-between pc:rounded-sm pc:px-3 pc:transition-colors pc:duration-150 pc:not-first:before:absolute pc:not-first:before:inset-x-3 pc:not-first:before:top-0 pc:not-first:before:h-px pc:not-first:before:bg-line pc:hover:bg-panel-pressed pc:aria-pressed:text-brand pc:aria-pressed:after:hidden"
+      className={`${styles.tab} relative isolate flex min-h-13 flex-none cursor-pointer items-center gap-1.5 px-1.5 text-body font-medium text-ink-secondary hover:text-ink active:text-ink focus-visible:-outline-offset-2 aria-pressed:font-heavy aria-pressed:text-ink aria-pressed:after:absolute aria-pressed:after:inset-x-1.5 aria-pressed:after:bottom-0 aria-pressed:after:h-0.75 aria-pressed:after:bg-brand narrow:text-label pc:min-h-12 pc:justify-between pc:rounded-sm pc:px-3 pc:transition-colors pc:duration-150 pc:not-first:before:absolute pc:not-first:before:inset-x-3 pc:not-first:before:top-0 pc:not-first:before:h-px pc:not-first:before:bg-line pc:hover:bg-panel-pressed pc:active:bg-panel-strong-pressed pc:active:duration-0 pc:aria-pressed:text-brand pc:aria-pressed:after:hidden`}
     >
       {label} <span className="tabular-nums">{count}</span>
     </button>

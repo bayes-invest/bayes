@@ -187,6 +187,51 @@ describe('REQ-DIS-13 분포', () => {
   });
 });
 
+describe('REQ-WEB-39 분포 막대의 길이', () => {
+  const barOf = (name: string, index = 0) =>
+    screen.getAllByRole('rowheader', { name })[index].nextElementSibling?.firstElementChild;
+  const lengthOf = (name: string, index = 0) =>
+    parseFloat((barOf(name, index) as HTMLElement).style.width);
+
+  it('네 기간과 시장 대비를 통틀어 가장 많은 건수만 막대가 가득 찬다', () => {
+    open();
+    expect(lengthOf('0~5%')).toBeCloseTo((131 / 141) * 100);
+
+    toggleMarket();
+    expect(lengthOf('0~5%p')).toBe(100);
+
+    pick('20일 뒤');
+    expect(lengthOf('15%p 넘게')).toBeCloseTo((92 / 141) * 100);
+  });
+
+  it('기간과 시장 대비가 달라도 같은 건수는 같은 길이다', () => {
+    open();
+    pick('20일 뒤');
+    const seventyOne = lengthOf('10~15%');
+
+    toggleMarket();
+    pick('5일 뒤');
+
+    expect(lengthOf('5~10%p', 1)).toBe(seventyOne);
+  });
+
+  it('표본이 모자란 기간이 있어도 나머지 기간의 최댓값에 맞춘다', () => {
+    open({ reason: null, windows: [small(0, '29건'), FIVE, TWENTY] });
+    pick('20일 뒤');
+
+    expect(lengthOf('15% 넘게')).toBeCloseTo((109 / 141) * 100);
+  });
+
+  it('0건이면 막대를 그리지 않고 1건이면 그린다', () => {
+    const priceChange = measure(['+1.5%', '−0.8%', '45%'], [0, 1, 97, 131, 112, 72, 39, 57]);
+    open({ reason: null, windows: [{ ...FIVE, priceChange }, TWENTY] });
+
+    expect(rows()[1]).toBe('15% 넘게0건');
+    expect(barOf('15% 넘게') ?? null).toBeNull();
+    expect(lengthOf('10~15%')).toBeGreaterThan(0);
+  });
+});
+
 describe('REQ-WEB-39 통계를 보일 수 없을 때', () => {
   function expectNoStats() {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();

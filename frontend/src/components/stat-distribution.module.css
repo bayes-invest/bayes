@@ -45,6 +45,14 @@
   white-space: nowrap;
 }
 
+.rows [data-hold]::after {
+  content: attr(data-hold);
+  display: block;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
 .bar {
   display: block;
   min-width: 2px;
@@ -54,6 +62,10 @@
 
 /* 글자를 키워 좁아지면 막대를 이름 아래 줄로 내린다 */
 @container (max-width: 15rem) {
+  .rows [data-hold]::after {
+    content: none;
+  }
+
   .row {
     display: grid;
     grid-template-columns: 1fr auto;

@@ -3,7 +3,8 @@ import type { ClosureMonth } from '@/lib/closures';
 import styles from './month-calendar.module.css';
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
-const MIN_WEEKS = 5;
+/** 달을 넘겨도 아래 내용이 움직이지 않게 가장 긴 달에 맞춘다 */
+const WEEKS = 6;
 
 type Props = { today: string; months: ClosureMonth[] };
 
@@ -29,7 +30,7 @@ export function MonthCalendar({ today, months }: Props) {
               setShown(thisMonth);
               previous.current?.focus();
             }}
-            className="min-h-11 shrink-0 cursor-pointer rounded-sm px-3 text-label font-bold whitespace-nowrap text-brand transition-colors duration-150 hover:bg-panel-pressed"
+            className="min-h-11 shrink-0 cursor-pointer rounded-sm px-3 text-label font-bold whitespace-nowrap text-brand transition-colors duration-150 hover:bg-panel-pressed active:bg-panel-strong-pressed active:duration-0"
           >
             오늘
           </button>
@@ -71,7 +72,7 @@ function Arrow({ ref, label, path, disabled, onClick }: ArrowProps) {
       aria-label={label}
       aria-disabled={disabled}
       onClick={disabled ? undefined : onClick}
-      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm transition-colors duration-150 last:-mr-2 hover:bg-panel-pressed aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-dot-muted"
+      className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-sm transition-colors duration-150 last:-mr-2 hover:bg-panel-pressed active:bg-panel-strong-pressed active:duration-0 aria-disabled:cursor-default aria-disabled:bg-transparent aria-disabled:text-dot-muted"
     >
       <svg
         viewBox="0 0 20 20"
@@ -194,8 +195,7 @@ function LegendItem({ dot, children }: { dot: string; children: React.ReactNode 
 
 function weeksOf({ leadingBlanks, dayTexts }: ClosureMonth): (string | null)[][] {
   const cells = [...Array<null>(leadingBlanks).fill(null), ...dayTexts];
-  const weeks = Math.max(MIN_WEEKS, Math.ceil(cells.length / WEEKDAYS.length));
-  return Array.from({ length: weeks }, (_, week) =>
+  return Array.from({ length: WEEKS }, (_, week) =>
     Array.from(WEEKDAYS, (_, weekday) => cells[week * WEEKDAYS.length + weekday] ?? null),
   );
 }

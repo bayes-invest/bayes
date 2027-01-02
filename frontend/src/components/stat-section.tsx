@@ -120,13 +120,25 @@ function Stats({ typeName, windows, notice }: StatsProps) {
             />
           </label>
           <ReadingHelp sampleText={current.sampleText} />
-          <StatDistribution bins={measure.bins} marketRelative={marketRelative} />
+          <StatDistribution
+            bins={measure.bins}
+            fullest={fullestBin(windows)}
+            marketRelative={marketRelative}
+          />
         </>
       )}
       <p className="mt-8 text-label font-heavy text-balance pc:mt-10">{notice}</p>
       <PriceSource />
     </>
   );
+}
+
+/** 모든 기간과 시장 대비를 통틀어 가장 많은 구간. 무엇을 골라도 같은 길이의 막대가 같은 건수를 뜻한다 */
+function fullestBin(windows: WindowStat[]) {
+  return windows
+    .flatMap(({ priceChange, marketRelative }) => [priceChange, marketRelative])
+    .flatMap((measure) => measure?.bins ?? [])
+    .reduce((most, bin) => (bin.count > most.count ? bin : most));
 }
 
 const sampleLine = ({ periodText, sampleText }: WindowStat) =>
@@ -180,7 +192,7 @@ function PeriodTabs({ windows, selected, onSelect }: PeriodTabsProps) {
             />
             <label
               htmlFor={`${name}-${win}`}
-              className="flex min-h-12 cursor-pointer items-center justify-center px-0.5 text-body font-medium whitespace-nowrap text-ink-secondary transition-colors duration-150 hover:text-brand"
+              className="flex min-h-12 cursor-pointer items-center justify-center px-0.5 text-body font-medium whitespace-nowrap text-ink-secondary transition-colors duration-150 hover:text-brand active:rounded-t-sm active:bg-panel-strong active:text-ink active:duration-0"
             >
               {WINDOW_NAMES[win]}
             </label>
