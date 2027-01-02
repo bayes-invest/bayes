@@ -84,11 +84,15 @@ function SmallSample({ typeName, sampleText }: { typeName: string; sampleText: s
   );
 }
 
+type Choice = { win: StatWindow; marketRelative: boolean };
+const FIRST_CHOICE: Choice = { win: DEFAULT_WINDOW, marketRelative: false };
+
 type StatsProps = { typeName: string; windows: WindowStat[]; notice: string };
 
 function Stats({ typeName, windows, notice }: StatsProps) {
-  const [win, setWin] = useState<StatWindow>(DEFAULT_WINDOW);
-  const [marketRelative, setMarketRelative] = useState(false);
+  const [choice, setChoice] = useState(FIRST_CHOICE);
+  const { win, marketRelative } = choice;
+  const choose = (change: Partial<Choice>) => setChoice({ ...choice, ...change });
   const current = windows.find((window) => window.win === win);
   const measure = marketRelative ? current?.marketRelative : current?.priceChange;
 
@@ -99,7 +103,11 @@ function Stats({ typeName, windows, notice }: StatsProps) {
         <br />그 뒤 주가는 어땠나요?
       </Title>
       <Basis windows={windows} current={current} />
-      <PeriodTabs wins={windows.map((window) => window.win)} selected={win} onSelect={setWin} />
+      <PeriodTabs
+        wins={windows.map((window) => window.win)}
+        selected={win}
+        onSelect={(next) => choose({ win: next })}
+      />
       <div className="mt-6 text-body" aria-live="polite">
         {measure ? (
           <Figures measure={measure} marketRelative={marketRelative} />
@@ -115,7 +123,7 @@ function Stats({ typeName, windows, notice }: StatsProps) {
               type="checkbox"
               role="switch"
               checked={marketRelative}
-              onChange={(event) => setMarketRelative(event.target.checked)}
+              onChange={(event) => choose({ marketRelative: event.target.checked })}
               className={styles.switch}
             />
           </label>
@@ -124,6 +132,7 @@ function Stats({ typeName, windows, notice }: StatsProps) {
             bins={measure.bins}
             fullest={fullestBin(windows)}
             marketRelative={marketRelative}
+            changed={choice !== FIRST_CHOICE}
           />
         </>
       )}

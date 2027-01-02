@@ -58,7 +58,7 @@ export function DayGraph({ items, selectedType }: Props) {
               <i
                 key={item.rceptNo}
                 data-shown={shown(item)}
-                className={`${styles.dot} transition-colors duration-200 ${shown(item) ? 'bg-brand' : 'bg-dot-muted'}`}
+                className={`${styles.dot} ${shown(item) ? 'bg-brand' : 'bg-dot-muted'}`}
               />
             ))}
           </div>

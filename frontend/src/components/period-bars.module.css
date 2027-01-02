@@ -11,8 +11,6 @@
   --name: 3.125rem;
   --value: 4rem;
   --row: 5.25rem;
-  /* 흰 바탕과 막대가 함께 움직인다. 동작 줄이기를 켠 기기에서도 움직인다 (docs/DESIGN.md Motion) */
-  --move: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   container-type: inline-size;
 }
 
@@ -54,11 +52,6 @@
   z-index: -1;
   height: 25%;
   transition: transform var(--move);
-}
-
-/* 키보드로 고를 때는 바로 옮긴다 */
-:root:has(:focus-visible) :is(.band, .bar) {
-  transition: none;
 }
 
 .rows table {
