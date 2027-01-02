@@ -24,7 +24,21 @@ export function FitText({ as, text, minRem, wrap = false, className }: Props) {
     refit();
     document.fonts?.ready.then(refit);
     window.addEventListener('resize', refit);
-    return () => window.removeEventListener('resize', refit);
+    // 창 크기는 그대로인데 글자만 키우면 resize가 오지 않는다
+    let frame = 0;
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? null
+        : new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(refit);
+          });
+    observer?.observe(element);
+    return () => {
+      window.removeEventListener('resize', refit);
+      observer?.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [text, minRem, wrap]);
 
   const signed = /^[+−]/.test(text);
@@ -46,11 +60,13 @@ function fit(element: HTMLElement, minRem: number, wrap: boolean) {
   // 1px보다 작은 넘침도 잘리므로 소수점까지 잰다
   const overflows = () =>
     range.getBoundingClientRect().width > element.getBoundingClientRect().width + 0.01;
-  const floor = minRem * parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  const floor = minRem * rem;
   let size = parseFloat(getComputedStyle(element).fontSize);
   while (overflows() && size > floor) {
     size = Math.max(size - 1, floor);
-    element.style.fontSize = `${size}px`;
+    // px로 두면 글자를 다시 줄여도 칸 크기가 그대로라 알아채지 못한다
+    element.style.fontSize = `${size / rem}rem`;
   }
   if (wrap && overflows()) element.style.whiteSpace = 'normal';
 }
