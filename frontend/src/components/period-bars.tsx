@@ -17,10 +17,6 @@ export type PeriodBarsProps = {
 
 const ALL_MARKET = '전체 시장 기준';
 
-/** 눈금 위의 자리와 길이를 period-bars.module.css에 넘긴다 */
-const place = (start: number, length = 0) =>
-  ({ '--at': start, '--length': length }) as CSSProperties;
-
 /** 네 기간의 기준이 같으면 막대, 섞이면 표만 보인다 (REQ-WEB-41) */
 export function PeriodBars(props: PeriodBarsProps): ReactNode {
   const { windows, win } = props;
@@ -52,13 +48,13 @@ export function PeriodBars(props: PeriodBarsProps): ReactNode {
 
 /** 이름과 숫자는 막대 길이와 상관없이 제자리에 둔다. 표를 겸하므로 숫자를 따로 적은 표를 두지 않는다 (REQ-WEB-16) */
 function Bars({ windows, scale, win, onSelect }: PeriodBarsProps) {
-  const zero = place(barOf(0, scale).start);
+  const zero = { '--zero': barOf(0, scale).start } as CSSProperties;
   const selectedIndex = windows.findIndex((window) => window.win === win);
 
   return (
-    <div className={styles.bars}>
+    <div className={styles.bars} style={zero}>
       <p aria-hidden="true" className={`text-note font-medium text-ink-secondary ${styles.zero}`}>
-        <span style={zero}>공시 전 주가 0%</span>
+        <span>공시 전 주가 0%</span>
       </p>
       <div className={styles.rows}>
         <span
@@ -82,19 +78,19 @@ function Bars({ windows, scale, win, onSelect }: PeriodBarsProps) {
                 </th>
                 <td>
                   <div className={styles.plot}>
-                    <span aria-hidden="true" className={`bg-ink ${styles.axis}`} style={zero} />
+                    <span aria-hidden="true" className={`bg-ink ${styles.axis}`} />
                     <Bar
                       name="평균"
                       text={window.meanText}
-                      position={barOf(window.mean, scale)}
-                      fell={window.mean < 0}
+                      value={window.mean}
+                      scale={scale}
                       color="bg-brand"
                     />
                     <Bar
                       name="중앙값"
                       text={window.medianText}
-                      position={barOf(window.median, scale)}
-                      fell={window.median < 0}
+                      value={window.median}
+                      scale={scale}
                       color="bg-median"
                     />
                   </div>
@@ -131,22 +127,21 @@ function PeriodButton({ window, selected, onSelect }: PeriodButtonProps) {
 type BarProps = {
   name: string;
   text: string;
-  position: { start: number; length: number };
-  fell: boolean;
+  value: number;
+  scale: BarScale;
   color: string;
 };
 
-function Bar({ name, text, position, fell, color }: BarProps) {
+function Bar({ name, text, value, scale, color }: BarProps) {
+  const reach = Math.sign(value) * barOf(value, scale).length;
   return (
     <div className={styles.line}>
       <span className="text-note font-medium text-ink-secondary">{name}</span>{' '}
-      {position.length > 0 && (
-        <span
-          aria-hidden="true"
-          className={`${color} ${styles.bar} ${fell ? styles.fall : ''}`}
-          style={place(position.start, position.length)}
-        />
-      )}
+      <span
+        aria-hidden="true"
+        className={`${color} ${styles.bar}`}
+        style={{ '--reach': reach } as CSSProperties}
+      />
       <b className={`font-heavy ${styles.value}`}>
         <SignedText text={text} />
       </b>{' '}

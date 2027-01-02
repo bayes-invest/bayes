@@ -64,8 +64,7 @@
 - 뼈대: `backend/src/main/java/bayes/module/web/service/StatListChooser.java`(결과는 `dto/TypeStats`, `dto/MarketStats`), `frontend/src/lib/stat-list.ts`, `frontend/src/lib/bar-scale.ts`, `frontend/src/components/period-bars.tsx`, `frontend/src/components/stat-board.tsx`
 - `backend/src/main/java/bayes/module/web/service/StatQueryService.java`: 계획에 없던 조회 서비스를 둠 - 이유: 다른 web API처럼 컨트롤러가 `service`의 조회 서비스 하나만 부르게 맞춤
 - `frontend/src/components/`의 `period-tabs.tsx`, `price-source.tsx`, `signed-text.tsx`, `type-help.tsx`, `failure-notice.tsx`: 상세와 목록 화면에서 떼어 함께 씀 - 이유: 같은 모양과 문구를 두 벌 두지 않음
-- `frontend/src/components/period-bars.tsx`: "전체 시장 기준" 줄을 막대 위에 늘 비워 둔 28px 안에 둠 - 이유: 시안은 줄이 생길 때 막대가 아래로 밀렸다. 그래서 막대가 시안보다 8px 아래에 있다
-- `frontend/src/components/period-bars.module.css`: 내린 막대를 0%의 왼쪽에만 그림 - 이유: 시안의 계산식은 −0.1%처럼 작은 하락을 2px로 늘리면서 0% 오른쪽에 걸쳤다 (리뷰)
+- `docs/design/mockups/stats.html`, `docs/DESIGN.md`, `frontend/src/components/`의 `period-bars.tsx`, `period-bars.module.css`, `market-tabs.tsx`, `period-tabs.tsx`: 확정 뒤 사용자가 시안을 다시 정함(2027-01-03) - 이유: 탭을 누를 때 시안에 없던 직사각형이 보였고, 막대가 움직임 없이 바뀌었고, 오른쪽 줄은 막대와 숫자 자리가 눌리지 않았다. 흰 바탕과 막대는 기기의 동작 줄이기 설정과 상관없이 움직인다. 기간 탭은 상세 화면도 함께 바뀐다
 - `frontend/src/components/stat-board.tsx`: 기간 탭의 칸 너비가 시안(똑같이 나눔)과 달리 글자 길이를 따름 - 이유: 상세 화면의 탭을 그대로 쓰고, 글자를 200%로 키워도 넘치지 않는다
 - `frontend/src/components/site-footer.tsx`: 시안의 "면책 안내" 링크를 두지 않음 - 이유: `/disclaimer` 화면이 아직 없다
 - `frontend/src/lib/stat-list.test.ts`: 나중 테스트 하나를 더함 - 이유: 주소에서 시장과 기간을 읽고 적는 규칙(당일 0 포함)을 지킨다

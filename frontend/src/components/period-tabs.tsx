@@ -25,7 +25,7 @@ export function PeriodTabs({ wins, selected, onSelect }: PeriodTabsProps) {
             />
             <label
               htmlFor={`${name}-${win}`}
-              className="flex min-h-12 cursor-pointer items-center justify-center px-0.5 text-body font-medium whitespace-nowrap text-ink-secondary transition-colors duration-150 hover:text-brand active:rounded-t-sm active:bg-panel-strong active:text-ink active:duration-0"
+              className="flex min-h-12 cursor-pointer items-center justify-center px-0.5 text-body font-medium whitespace-nowrap text-ink-secondary hover:text-brand"
             >
               {WINDOW_NAMES[win]}
             </label>

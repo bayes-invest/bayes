@@ -51,7 +51,7 @@ export function StatTable({ types, choice, selected, onPick }: Props) {
                     prefetch={false}
                     aria-current={current || undefined}
                     onClick={(event) => pick(event, type)}
-                    className={`leading-[1.4] font-heavy after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand ${current ? 'text-brand' : ''} ${styles.name}`}
+                    className={`leading-[1.4] font-heavy after:absolute after:inset-0 after:z-1 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-brand ${current ? 'text-brand' : ''} ${styles.name}`}
                   >
                     {type.name}
                   </Link>

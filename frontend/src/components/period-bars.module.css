@@ -1,9 +1,18 @@
+/* 0%에서 막대 끝까지. 내린 쪽은 음수다. 숫자로 등록해야 브라우저가 중간 값을 잇는다 */
+@property --reach {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+
 .bars {
   /* 기간, 막대 이름, 숫자가 차지하는 너비. 막대는 남은 자리를 나눠 쓴다 */
   --period: 4rem;
   --name: 3.125rem;
   --value: 4rem;
   --row: 5.25rem;
+  /* 흰 바탕과 막대가 함께 움직인다. 동작 줄이기를 켠 기기에서도 움직인다 (docs/DESIGN.md Motion) */
+  --move: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
   container-type: inline-size;
 }
 
@@ -29,7 +38,8 @@
 .zero span,
 .axis,
 .bar {
-  left: calc(var(--name) + (100% - var(--name) - var(--value)) * var(--at));
+  --track: calc(100% - var(--name) - var(--value));
+  left: calc(var(--name) + var(--track) * var(--zero));
 }
 
 .rows {
@@ -43,18 +53,12 @@
   inset: 0 0 auto;
   z-index: -1;
   height: 25%;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--move);
 }
 
 /* 키보드로 고를 때는 바로 옮긴다 */
-:root:has(:focus-visible) .band {
+:root:has(:focus-visible) :is(.band, .bar) {
   transition: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .band {
-    transition: none;
-  }
 }
 
 .rows table {
@@ -115,18 +119,17 @@
   line-height: inherit;
 }
 
-/* 아주 작은 변화도 보이게 2px보다 짧게 그리지 않는다 */
+/* 0이 아니면 아무리 작아도 2px로 그린다. 1000000px은 0인지, 음수인지만 가른다 */
 .bar {
-  --size: calc((100% - var(--name) - var(--value)) * var(--length));
+  --length: max(var(--reach), -1 * var(--reach));
+  --size: min(max(2px, var(--track) * var(--length)), var(--length) * 1000000px);
   position: absolute;
   top: 3px;
   bottom: 3px;
-  width: max(2px, var(--size));
-}
-
-/* 내린 막대는 늘린 만큼 왼쪽으로 옮겨 0%를 넘지 않게 한다 */
-.fall {
-  margin-left: min(0px, var(--size) - 2px);
+  width: var(--size);
+  /* 내린 막대는 길이만큼 왼쪽에서 시작해 0%에서 끝난다 */
+  margin-left: calc(-1 * clamp(0px, var(--reach) * -1000000px, var(--size)));
+  transition: --reach var(--move);
 }
 
 .value {
@@ -135,27 +138,17 @@
   font-size: 0.9375rem;
 }
 
+/* 막대와 숫자 위에 얹어야 줄 어디를 눌러도 눌린다 */
 .pick::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-sm);
-}
-
-.pick::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
+  z-index: 1;
   border-radius: var(--radius-sm);
 }
 
 .pick:hover {
   color: var(--color-brand);
-}
-
-.pick[aria-pressed='false']:active::before {
-  background-color: var(--color-panel-strong);
 }
 
 .pick:focus-visible {

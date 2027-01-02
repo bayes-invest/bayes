@@ -21,7 +21,7 @@ export function MarketTabs({ selected, onSelect }: Props) {
             />
             <label
               htmlFor={`${name}-${market}`}
-              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm px-2 text-label font-medium text-ink-secondary transition-colors duration-150 hover:text-brand active:bg-panel-strong active:text-ink active:duration-0"
+              className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm px-2 text-label font-medium text-ink-secondary hover:text-brand"
             >
               {MARKET_NAMES[market]}
             </label>
