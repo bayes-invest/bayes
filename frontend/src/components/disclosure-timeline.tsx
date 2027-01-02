@@ -21,7 +21,7 @@ export function DisclosureTimeline({ items, latestSeenAtText, freshRceptNos }: P
           // 새 공시는 묶음 앞에 붙으므로 맨 끝 공시가 묶음의 변하지 않는 이름이다
           <li
             key={group[group.length - 1].rceptNo}
-            className={`group/slot grid ${freshGroup ? 'motion-safe:animate-open' : ''}`}
+            className={`group/slot grid ${freshGroup ? 'animate-open' : ''}`}
           >
             <div className="relative grid min-h-0 grid-cols-[var(--time)_minmax(0,1fr)] overflow-clip [overflow-clip-margin:16px]">
               <Rail latest={latest} />
@@ -36,7 +36,7 @@ export function DisclosureTimeline({ items, latestSeenAtText, freshRceptNos }: P
                   return (
                     <li
                       key={item.rceptNo}
-                      className={`grid ${fresh && !freshGroup ? 'motion-safe:animate-open' : ''}`}
+                      className={`grid ${fresh && !freshGroup ? 'animate-open' : ''}`}
                     >
                       <div className="min-h-0 overflow-clip [overflow-clip-margin:4px]">
                         <DisclosureRow item={item} fresh={fresh} />

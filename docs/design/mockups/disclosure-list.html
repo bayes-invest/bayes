@@ -5,6 +5,7 @@
 휴대폰은 위쪽만 옅은 띠. 불러오기 실패는 PC에서 한 상자, 휴대폰에서 띠에 종이 그림. 보조 글씨는 굵기 500, 그래프 설명 문구는 두지 않는다
 로고는 2027-01-01 #110에서 바꿨다. 세로 720px보다 낮은 PC 창에서는 고정하지 않는다
 2027-01-02 #117: 유형을 고르면 목록이 바로 바뀐다. 스크롤 막대 자리를 늘 둔다. 말풍선은 그래프 위에 둔다. 누르는 동안 색이 진해진다
+2027-01-03 #120: 고른 유형(PC)은 흰 바탕이고 0.28초에 옮겨 간다. 점의 색도 같은 빠르기로 바뀐다. 휴대폰 탭은 누를 때 바탕을 깔지 않고, 가려진 탭을 고르면 줄이 같은 빠르기로 밀린다(시안에는 없음). 동작 줄이기를 켠 기기에서도 움직인다
 상태 보기: ?n=101 많은 날, ?s=error 실패, ?f=1 첫 유형 고르기, ?add=1 새 공시
 값의 원본은 DESIGN.md다
 -->
@@ -41,7 +42,6 @@ h1{font-size:var(--t-name);font-weight:800;line-height:1.15;letter-spacing:-.035
 @media (max-width:359px){:root{--gutter:20px;--t-name:2.125rem}}
 @media (min-width:600px) and (width<60rem){:root{--gutter:max(40px,calc((100vw - 520px)/2))}}
 @media (min-width:60rem){:root{--gutter:max(56px,calc((100vw - 1200px)/2 + 56px));--t-name:3rem;--t-sub:1.625rem;--t-lead:1.25rem;--t-label:1rem}.top{min-height:76px}.logo{height:28px}.foot{padding-block:24px}}
-@media (prefers-reduced-motion:reduce){.new{animation:none}*{transition:none!important}}
 
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .name{font-size:1.125rem;line-height:1.4}.kind{font-weight:500}.fix{font-weight:400;color:var(--ink-2)}.market{font-size:var(--t-note)}
@@ -133,11 +133,15 @@ const $1=s=>document.querySelector(s),el=(t,c,...k)=>{const e=document.createEle
 const svg=(d,c)=>{const t=document.createElement('template');t.innerHTML='<svg class="'+c+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';return t.content.firstChild};
 function row(i){const k=el('span','kind');if(i[3]==='1')k.append(el('span','fix','[정정] '));k.append(L[i[1]]);const a=el('a','row',el('span','name',i[0]),el('span','sub',k,el('span','market',M[i[2]])),el('span','t',i[4]),svg('<path d="m9.500 6 6 6-6 6"/>','go'));a.href='#';a.onclick=e=>e.preventDefault();return el('div','item',a)}
 const wrap=(x,isNew)=>isNew?el('li','new',el('div','',x)):el('li','',x);
+const MOVE={duration:280,easing:'cubic-bezier(.4,0,.2,1)'};
 function filters(){const box=$1('.filters');if(!box)return;const c={};items.forEach(i=>c[i[1]]=(c[i[1]]||0)+1);const keys=['',...Object.keys(c).sort((a,b)=>c[b]-c[a])],max=Math.max(...Object.values(c));
- const x=box.scrollLeft;box.replaceChildren(...keys.map(k=>{const num=k?c[k]:items.length,b=el('button','f',el('span','fl',k?L[k]:'전체'),el('span','fn',String(num)));b.type='button';b.setAttribute('aria-pressed',String(type===k));b.style.setProperty('--w',num/(k?max:items.length));b.onclick=()=>{type=k;draw(false);[...box.children][keys.indexOf(k)].focus({preventScroll:true})};return b}));box.scrollLeft=x}
+ const x=box.scrollLeft;box.replaceChildren(...keys.map(k=>{const num=k?c[k]:items.length,b=el('button','f',el('span','fl',k?L[k]:'전체'),el('span','fn',String(num)));b.type='button';b.setAttribute('aria-pressed',String(type===k));b.style.setProperty('--w',num/(k?max:items.length));b.onclick=()=>{type=k;draw(false);[...box.children][keys.indexOf(k)].focus({preventScroll:true})};return b}));box.scrollLeft=x;
+ const at=keys.indexOf(type)<0?0:keys.indexOf(type),to='translateY('+at*100+'%)',b=el('i','fb');b.style.height=100/keys.length+'%';b.style.transform=to;box.append(b);if(box.at&&box.at!==to)b.animate([{transform:box.at},{transform:to}],MOVE);box.at=to}
 function plot(){const p=$1('.plot');if(!p)return;const cols=Array.from({length:22},()=>[]);items.slice().reverse().forEach(i=>{const [h,m]=i[4].split(':').map(Number);cols[Math.min(21,Math.max(0,(h-8)*2+(m>=30?1:0)))].push(i)});
  const mx=Math.max(...cols.map(c=>c.length)),room=p.clientHeight-8,w=p.clientWidth/22-2,pitch=Math.max(4,Math.floor(Math.min(17,w+2,room/mx))),d=Math.max(3,Math.floor(Math.min(w,pitch*.8)));p.style.setProperty('--d',d+'px');p.style.setProperty('--g',(pitch-d)+'px');
- p.replaceChildren(...cols.map((c,x)=>{const e=el('div','col'+([2,8,14,20].includes(x)?' tick':''),...c.map(i=>el('i',type&&i[1]!==type?'off':'')));e.n=c.filter(i=>!type||i[1]===type).length;return e}))}
+ const was=[...p.querySelectorAll('i')].map(e=>getComputedStyle(e).backgroundColor);
+ p.replaceChildren(...cols.map((c,x)=>{const e=el('div','col'+([2,8,14,20].includes(x)?' tick':''),...c.map(i=>el('i',type&&i[1]!==type?'off':'')));e.n=c.filter(i=>!type||i[1]===type).length;return e}));
+ const now=[...p.querySelectorAll('i')];if(was.length===now.length)now.forEach((e,i)=>{const c=getComputedStyle(e).backgroundColor;if(c!==was[i])e.animate([{backgroundColor:was[i]},{backgroundColor:c}],MOVE)})}
 {const p=$1('.plot'),ch=$1('.chart');if(p){const hm=x=>String(8+(x>>1)).padStart(2,'0')+(x%2?':30':':00');const off=()=>{$1('.tip')?.remove();document.querySelectorAll('.col.on').forEach(e=>e.classList.remove('on'))};
  const on=e=>{const r=p.getBoundingClientRect(),x=Math.max(0,Math.min(21,Math.floor((e.clientX-r.left)/r.width*22)));off();const c=p.children[x];c.classList.add('on');const t=el('div','tip',hm(x)+' - '+hm(x+1),el('b','',c.n+'건'));ch.append(t);const half=t.offsetWidth/2;t.style.left=p.offsetLeft+Math.max(half,Math.min(r.width-half,(x+.5)*r.width/22))+'px'};
  p.addEventListener('pointermove',on);p.addEventListener('pointerdown',on);p.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')off()});document.addEventListener('pointerdown',e=>{if(!p.contains(e.target))off()});addEventListener('resize',plot)}}
@@ -148,10 +152,10 @@ draw(false);
 function add(){if(q.get('s'))return;const read=$1('.list').getBoundingClientRect().top<0,h=document.documentElement.scrollHeight,y=scrollY,it=pool[n++%pool.length].slice();items.unshift(it);const vis=!type||it[1]===type;draw(vis);if(read&&vis){$1('.new').style.animation='none';scrollTo(0,y+document.documentElement.scrollHeight-h)}}
 addEventListener('message',e=>{if(e.data==='add')add()});if(q.get('add'))add();if(q.get('f'))document.querySelectorAll('.f')[+q.get('f')].click();
 }</script><script>{const y=+new URLSearchParams(location.search).get('y');if(y)addEventListener('load',()=>scrollTo(0,y))}</script><script>addEventListener('scroll',()=>document.body.classList.toggle('down',scrollY>0),{passive:true})</script><style>html{overflow-y:scroll}.help summary{transition:background-color .15s}.help summary:hover{background:#EFE1E4}.past .help summary:hover{background:#E3D0D4}
-:is(.f,.ar,.bk,.help summary,.tabs label):active{transition-duration:0s!important}
+:is(.ar,.bk,.help summary,.tabs label):active{transition-duration:0s!important}
 .help summary:active{background:#E3D0D4!important}.past .help summary:active{background:#CDB4BA!important}
 .ar:not([aria-disabled=true]):active,.bk:active{background:#E3D0D4}
-fieldset .tabs label:active{background:#EBDCDF;color:var(--ink);border-radius:14px 14px 0 0}
-.f{z-index:0}.f:not([aria-pressed=true]):active{color:var(--ink)}
-@media (width<60rem){.f:not([aria-pressed=true]):active::after{content:"";position:absolute;inset:6px -8px;z-index:-1;border-radius:14px;background:#EFE1E4}}
-@media (min-width:60rem){.f:active{background:#E3D0D4!important}}@media (width<60rem){.chart{padding-top:32px}.tip{top:2px}}@media (min-width:60rem){.tip{top:-32px}}</style></body></html>
+.f:not([aria-pressed=true]):active{color:var(--ink)}
+.fb{display:none}
+@media (min-width:60rem){.filters{position:relative;isolation:isolate}.f,.f:hover,.f:active{background:none!important}.f:not([aria-pressed=true]):hover{color:var(--wine)}.f[aria-pressed=true]{color:var(--ink)}
+.fb{display:block;position:absolute;inset:0 0 auto;z-index:-1;border-radius:14px;background:#fff}}@media (width<60rem){.chart{padding-top:32px}.tip{top:2px}}@media (min-width:60rem){.tip{top:-32px}}</style></body></html>

@@ -58,6 +58,15 @@
   min-width: 2px;
   height: 18px;
   border-radius: 0 3px 3px 0;
+  transition: width var(--move);
+}
+
+/* 너비를 style 속성에 적으므로 !important라야 시작 값이 된다 */
+@starting-style {
+  .grow {
+    min-width: 0;
+    width: 0 !important;
+  }
 }
 
 /* 글자를 키워 좁아지면 막대를 이름 아래 줄로 내린다 */
