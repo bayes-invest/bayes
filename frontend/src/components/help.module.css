@@ -7,7 +7,7 @@
 }
 
 .help summary svg {
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--move);
 }
 
 .help[open] summary svg {
@@ -18,17 +18,10 @@
   height: 0;
   overflow: clip;
   transition:
-    height 0.24s cubic-bezier(0.16, 1, 0.3, 1),
-    content-visibility 0.24s allow-discrete;
+    height var(--move),
+    content-visibility var(--move) allow-discrete;
 }
 
 .help[open]::details-content {
   height: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .help summary svg,
-  .help::details-content {
-    transition: none;
-  }
 }

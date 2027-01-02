@@ -3,6 +3,7 @@
 공시 상세 화면 확정 시안 (2027-01-01, #97. 배치와 색은 2026-12-23, #73). 회사와 숫자는 모두 지어낸 예시다.
 기간 탭과 "시장 대비" 스위치를 눌러 볼 수 있다. 통계를 보일 수 없을 때는 disclosure-detail-no-stat.html
 2027-01-02 #117: 분포 막대는 기간과 시장 대비를 바꿔도 같은 눈금이고 시작 위치가 그대로다. 0건이면 막대가 없다(?zero=1로 본다)
+2027-01-03 #120: 분포 막대, 스위치, 도움말이 모두 0.28초에 같은 빠르기로 움직인다. 숫자는 바로 바뀐다. 기간 탭은 누를 때 바탕을 깔지 않는다. 동작 줄이기를 켠 기기에서도 움직인다
 아직 정하지 않은 것: 제3자배정 유상증자 밖의 유형 이름과 도움말(PLAN-97)
 값의 원본은 DESIGN.md다
 -->
@@ -121,7 +122,6 @@ tbody tr:nth-child(5) :is(th,td){border-top:2px solid var(--ink)}
   .plot{column-gap:14px}
   .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 var(--s4);padding-block:var(--s3)}
 }
-@media (prefers-reduced-motion:reduce){*,::details-content{transition:none!important}.source:active{transform:none}}
 
 .mean{margin-top:var(--s2);font-size:1rem;line-height:1.6;max-width:34em}
 .bars .col i{display:block;margin-top:var(--s2);background:var(--wine);border-radius:3px 3px 0 0;min-height:2px}
@@ -182,7 +182,6 @@ fieldset.sp{margin-top:var(--s4)}fieldset.sp+fieldset.sp{margin-top:var(--s3)}
 .pt label:hover{background:var(--soft-press)}
 .pt input:checked+label{background:#fff}.pt input:checked+label span:first-child{font-weight:800;color:var(--wine)}
 body.only .top,body.only .now,body.only .foot{display:none}
-@media(prefers-reduced-motion:reduce){.sw input,.sw input::after{transition:none}}
 .tabs{margin-top:0;flex-wrap:wrap}.tabs label{flex:1 0 auto}.def{min-height:0}.grp td{white-space:normal!important}.past>fieldset{container-type:inline-size}
 @container (max-width:16rem){.tabs label{flex:1 0 50%}}
 .logo{height:32px}@media (min-width:60rem){.logo{height:38px}}</style></head><body><header class="top">
@@ -219,7 +218,9 @@ const R=['15'+u+' 넘게','10~15'+u,'5~10'+u,'0~5'+u,'0~5'+u,'5~10'+u,'10~15'+u,
 const G=b=='raw'?['하락','상승']:['시장 대비 하락','시장 대비 상승'];
 const tr=(c,i)=>'<tr><th scope="row" data-hold="15%p 넘게">'+R[i]+'</th><td><span class="bar" style="width:'+(c/M*100).toFixed(1)+'%"></span></td><td data-hold="'+M+'건">'+c.toLocaleString('ko-KR')+'건</td></tr>';
 const g=t=>'<tr class="grp"><td colspan="3">'+t+'</td></tr>';
+const was=[...document.querySelectorAll('#ch .bar')].map(e=>e.getBoundingClientRect().width);
 $('ch').innerHTML='<div class="rows r2"><table><tbody>'+g(G[0])+q[3].slice(0,4).map(tr).join('')+'</tbody><tbody>'+g(G[1])+q[3].slice(4).map((c,i)=>tr(c,i+4)).join('')+'</tbody></table></div>';
+document.querySelectorAll('#ch .bar').forEach((e,i)=>{const w=e.getBoundingClientRect().width;if(was.length&&Math.abs(w-was[i])>.5)e.animate([{width:was[i]+'px'},{width:w+'px'}],{duration:280,easing:'cubic-bezier(.4,0,.2,1)'})});
 fitAll()}
 const h=location.hash.match(/w(\d+)/);if(h)document.getElementById('w'+h[1]).checked=true;if(location.hash.includes('mkt')){const s=document.getElementById('bm');s?s.checked=true:document.getElementById('bmkt').checked=true}
 document.querySelectorAll('input').forEach(i=>i.addEventListener('change',draw));draw();document.fonts.ready.then(draw);
@@ -227,7 +228,6 @@ document.querySelectorAll('input').forEach(i=>i.addEventListener('change',draw))
 :is(.f,.ar,.bk,.help summary,.tabs label):active{transition-duration:0s!important}
 .help summary:active{background:#E3D0D4!important}.past .help summary:active{background:#CDB4BA!important}
 .ar:not([aria-disabled=true]):active,.bk:active{background:#E3D0D4}
-fieldset .tabs label:active{background:#EBDCDF;color:var(--ink);border-radius:14px 14px 0 0}
 .f{z-index:0}.f:not([aria-pressed=true]):active{color:var(--ink)}
 @media (width<60rem){.f:not([aria-pressed=true]):active::after{content:"";position:absolute;inset:6px -8px;z-index:-1;border-radius:14px;background:#EFE1E4}}
-@media (min-width:60rem){.f:active{background:#E3D0D4!important}}.rows .bar{min-width:0}.rows [data-hold]::after{content:attr(data-hold);display:block;height:0;overflow:hidden;visibility:hidden}.rows td[data-hold]{text-align:right}</style></body></html>
+@media (min-width:60rem){.f:active{background:#E3D0D4!important}}.sw input{transition:background-color .28s cubic-bezier(.4,0,.2,1)}.sw input::after{transition:transform .28s cubic-bezier(.4,0,.2,1)}.help summary svg{transition:transform .28s cubic-bezier(.4,0,.2,1)!important}.help::details-content{transition:height .28s cubic-bezier(.4,0,.2,1),content-visibility .28s cubic-bezier(.4,0,.2,1) allow-discrete!important}.rows .bar{min-width:0}.rows [data-hold]::after{content:attr(data-hold);display:block;height:0;overflow:hidden;visibility:hidden}.rows td[data-hold]{text-align:right}</style></body></html>

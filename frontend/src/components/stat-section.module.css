@@ -7,7 +7,7 @@
   border-radius: 14px;
   background-color: var(--color-control-off);
   cursor: pointer;
-  transition: background-color 0.15s;
+  transition: background-color var(--move);
 }
 
 .switch::after {
@@ -19,7 +19,7 @@
   height: 22px;
   border-radius: 50%;
   background-color: var(--color-page);
-  transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--move);
 }
 
 .switch:checked {
@@ -28,11 +28,4 @@
 
 .switch:checked::after {
   transform: translateX(20px);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .switch,
-  .switch::after {
-    transition: none;
-  }
 }

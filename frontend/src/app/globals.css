@@ -92,6 +92,18 @@
   }
 }
 
+/* 누른 결과로 크기와 자리가 바뀔 때의 움직임. 동작 줄이기를 켠 기기에서도 쓴다 (docs/DESIGN.md Motion) */
+@layer theme {
+  :root {
+    --move: 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* 키보드로 고를 때는 바로 바뀐다 */
+  :root:has(:focus-visible) {
+    --move: 0s;
+  }
+}
+
 /* 화면 너비에 따라 달라지는 값. 클래스는 그대로 두고 여기서만 바꾼다 */
 @layer theme {
   @media (max-width: 359px) {
