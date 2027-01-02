@@ -117,10 +117,16 @@
 
 /* 아주 작은 변화도 보이게 2px보다 짧게 그리지 않는다 */
 .bar {
+  --size: calc((100% - var(--name) - var(--value)) * var(--length));
   position: absolute;
   top: 3px;
   bottom: 3px;
-  width: max(2px, calc((100% - var(--name) - var(--value)) * var(--length)));
+  width: max(2px, var(--size));
+}
+
+/* 내린 막대는 늘린 만큼 왼쪽으로 옮겨 0%를 넘지 않게 한다 */
+.fall {
+  margin-left: min(0px, var(--size) - 2px);
 }
 
 .value {
@@ -208,6 +214,7 @@
 .table tr {
   position: relative;
   isolation: isolate;
+  height: 2.8125rem;
 }
 
 .table :is(th, td) {

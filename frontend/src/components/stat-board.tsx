@@ -23,7 +23,9 @@ export type StatBoardProps = {
 /** 면책이나 통계 고지를 받지 못하면 그리지 않는다 (REQ-DIS-15) */
 export function StatBoard({ types, notice, children }: StatBoardProps): ReactNode {
   const [choice, choose] = useStatChoice(statListHref);
-  const [selected, setSelected] = useState(types[0]);
+  // 통계를 다시 받으면 객체가 새로 생겨 이름으로 기억한다
+  const [picked, setPicked] = useState<string>();
+  const selected = types.find(({ name }) => name === picked) ?? types[0];
   const pc = usePc();
   const panelTitle = useId();
   if (!notice || !selected) return null;
@@ -38,7 +40,7 @@ export function StatBoard({ types, notice, children }: StatBoardProps): ReactNod
           types={types}
           choice={choice}
           selected={pc ? selected : null}
-          onPick={pc ? setSelected : undefined}
+          onPick={pc ? ({ name }) => setPicked(name) : undefined}
         />
         <StatMethod as="h2" className="hidden pc:block" />
         <p className="mt-8 text-label font-heavy text-balance pc:hidden">{notice}</p>

@@ -64,7 +64,10 @@
 - 뼈대: `backend/src/main/java/bayes/module/web/service/StatListChooser.java`(결과는 `dto/TypeStats`, `dto/MarketStats`), `frontend/src/lib/stat-list.ts`, `frontend/src/lib/bar-scale.ts`, `frontend/src/components/period-bars.tsx`, `frontend/src/components/stat-board.tsx`
 - `backend/src/main/java/bayes/module/web/service/StatQueryService.java`: 계획에 없던 조회 서비스를 둠 - 이유: 다른 web API처럼 컨트롤러가 `service`의 조회 서비스 하나만 부르게 맞춤
 - `frontend/src/components/`의 `period-tabs.tsx`, `price-source.tsx`, `signed-text.tsx`, `type-help.tsx`, `failure-notice.tsx`: 상세와 목록 화면에서 떼어 함께 씀 - 이유: 같은 모양과 문구를 두 벌 두지 않음
-- `frontend/src/components/period-bars.tsx`: "전체 시장 기준" 줄을 시안의 막대 위 여백 20px 안에 둠 - 이유: 시안은 줄이 생길 때 막대가 아래로 밀렸다. 평소 모습은 시안과 같다
+- `frontend/src/components/period-bars.tsx`: "전체 시장 기준" 줄을 막대 위에 늘 비워 둔 28px 안에 둠 - 이유: 시안은 줄이 생길 때 막대가 아래로 밀렸다. 그래서 막대가 시안보다 8px 아래에 있다
+- `frontend/src/components/period-bars.module.css`: 내린 막대를 0%의 왼쪽에만 그림 - 이유: 시안의 계산식은 −0.1%처럼 작은 하락을 2px로 늘리면서 0% 오른쪽에 걸쳤다 (리뷰)
 - `frontend/src/components/stat-board.tsx`: 기간 탭의 칸 너비가 시안(똑같이 나눔)과 달리 글자 길이를 따름 - 이유: 상세 화면의 탭을 그대로 쓰고, 글자를 200%로 키워도 넘치지 않는다
 - `frontend/src/components/site-footer.tsx`: 시안의 "면책 안내" 링크를 두지 않음 - 이유: `/disclaimer` 화면이 아직 없다
 - `frontend/src/lib/stat-list.test.ts`: 나중 테스트 하나를 더함 - 이유: 주소에서 시장과 기간을 읽고 적는 규칙(당일 0 포함)을 지킨다
+- `frontend/src/lib/use-stat-choice.test.tsx`, `backend/src/test/java/bayes/domain/stats/TypeStatLookupTest.java`: 나중 테스트를 더함 - 이유: 메뉴로 주소만 바뀌었을 때와 통계를 한 번씩만 읽는 것을 지킨다 (리뷰)
+- `backend/src/main/java/bayes/domain/stats/TypeStatLookup.java`: 여러 창을 한 번에 고르는 `findAll`을 둠 - 이유: 목록 API가 같은 통계를 기간마다 다시 읽었다. 고르는 규칙은 같다 (리뷰)

@@ -15,15 +15,23 @@ public class TypeStatLookup {
 
     /** 시장 통계의 표본이 부족하거나 시장을 모르면(null) ALL 통계를, ALL도 부족하면 빈 값을 돌려준다. */
     public Optional<StatChoice> find(DisclosureTypeCode type, String subType, Market market, int win) {
-        Optional<TypeStat> marketStat = market == null
-                ? Optional.empty()
-                : enoughSample(query.find(type, subType, StatMarket.from(market)), win);
-        if (marketStat.isPresent()) {
-            return marketStat.map(stat -> new StatChoice(stat, false));
-        }
+        return findAll(type, subType, market, List.of(win)).stream().findFirst();
+    }
+
+    /** 여러 창을 한 번에 읽어 고른다. 표본이 부족한 창은 결과에 없다. */
+    public List<StatChoice> findAll(DisclosureTypeCode type, String subType, Market market, List<Integer> wins) {
+        List<TypeStat> marketRows = market == null
+                ? List.of()
+                : query.find(type, subType, StatMarket.from(market));
+        boolean enoughMarketSample = wins.stream().allMatch(win -> enoughSample(marketRows, win).isPresent());
+        List<TypeStat> allRows = enoughMarketSample ? List.of() : query.find(type, subType, StatMarket.ALL);
 
         // 명세 §10.6 (REQ-STAT-24): 시장별 표본이 30건 미만이면 ALL 통계로 대체한다. 판정은 창마다 (PLAN-54 D1)
-        return enoughSample(query.find(type, subType, StatMarket.ALL), win).map(stat -> new StatChoice(stat, true));
+        return wins.stream()
+                .flatMap(win -> enoughSample(marketRows, win).map(stat -> new StatChoice(stat, false))
+                        .or(() -> enoughSample(allRows, win).map(stat -> new StatChoice(stat, true)))
+                        .stream())
+                .toList();
     }
 
     // 명세 §10.4 (REQ-STAT-21): 표본 30건 미만은 노출하지 않는다

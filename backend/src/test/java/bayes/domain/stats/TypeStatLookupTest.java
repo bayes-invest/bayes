@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -166,6 +167,40 @@ class TypeStatLookupTest {
 
             // then
             assertThat(choice).contains(new StatChoice(all5, true));
+        }
+    }
+
+    @Nested
+    @DisplayName("여러 창을 한 번에 고를 때")
+    class AllWindows {
+
+        @Test
+        void 창마다_판정하고_ALL도_부족한_창은_뺀다() {
+            // given
+            TypeStat kosdaq0 = 통계(RIGHTS_ISSUE, StatMarket.KOSDAQ, WIN_0, 30);
+            TypeStat all5 = 통계(RIGHTS_ISSUE, StatMarket.ALL, WIN_5, 30);
+            TypeStatLookup lookup = 저장된(kosdaq0, 통계(RIGHTS_ISSUE, StatMarket.KOSDAQ, WIN_5, 29), all5,
+                    통계(RIGHTS_ISSUE, StatMarket.ALL, WIN_20, 29));
+
+            // when & then
+            assertThat(lookup.findAll(RIGHTS_ISSUE, SUB, Market.KOSDAQ, List.of(WIN_0, WIN_5, WIN_20)))
+                    .containsExactly(new StatChoice(kosdaq0, false), new StatChoice(all5, true));
+        }
+
+        @Test
+        void 창이_여럿이어도_시장마다_한_번만_읽는다() {
+            // given
+            List<StatMarket> reads = new ArrayList<>();
+            TypeStatLookup lookup = new TypeStatLookup((type, subType, market) -> {
+                reads.add(market);
+                return List.of();
+            });
+
+            // when
+            lookup.findAll(RIGHTS_ISSUE, SUB, Market.KOSDAQ, List.of(WIN_0, WIN_5, WIN_20));
+
+            // then
+            assertThat(reads).containsExactly(StatMarket.KOSDAQ, StatMarket.ALL);
         }
     }
 }

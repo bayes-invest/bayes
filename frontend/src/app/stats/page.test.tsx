@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { StatWindow } from '@/lib/disclosure-detail';
 import type { StatMarket, TypeStats } from '@/lib/stat-list';
@@ -100,6 +100,31 @@ describe('REQ-WEB-05 통계 화면', () => {
     const menu = screen.getByRole('navigation', { name: '메뉴' });
     expect(menu.querySelector('[aria-current]')).toHaveTextContent('통계');
     expect(screen.getByRole('link', { name: '오늘의 공시' })).toHaveAttribute('href', '/');
+  });
+
+  it('PC에서 통계를 다시 받아도 고른 유형이 남고 새 숫자를 보인다', async () => {
+    vi.stubGlobal('matchMedia', () => ({
+      matches: true,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    respond();
+    const { rerender } = await open();
+    fireEvent.click(screen.getByRole('link', { name: '무상증자' }));
+
+    respond({
+      types: TYPES.map((type) => ({
+        ...type,
+        markets: type.markets.map((each) => ({
+          ...each,
+          windows: each.windows.map((window) => ({ ...window, meanText: '+9.9%' })),
+        })),
+      })),
+    });
+    rerender(await StatsPage());
+
+    expect(screen.getByRole('link', { name: '무상증자' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('region', { name: '무상증자' })).toHaveTextContent('+9.9%');
   });
 
   it('보일 유형이 없으면 없다고 알린다', async () => {

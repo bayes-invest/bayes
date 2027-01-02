@@ -34,7 +34,7 @@ export function PeriodBars(props: PeriodBarsProps): ReactNode {
       ) : (
         <>
           {/* 줄이 생기고 사라져도 막대가 밀리지 않게 자리를 늘 둔다 */}
-          <div className="flex h-5 items-end text-label leading-none font-medium text-ink-secondary">
+          <div className="flex h-7 items-end pb-1.5 text-label leading-none font-medium text-ink-secondary">
             {replaced > 0 && <p>{ALL_MARKET}</p>}
           </div>
           <Bars {...props} />
@@ -87,12 +87,14 @@ function Bars({ windows, scale, win, onSelect }: PeriodBarsProps) {
                       name="평균"
                       text={window.meanText}
                       position={barOf(window.mean, scale)}
+                      fell={window.mean < 0}
                       color="bg-brand"
                     />
                     <Bar
                       name="중앙값"
                       text={window.medianText}
                       position={barOf(window.median, scale)}
+                      fell={window.median < 0}
                       color="bg-median"
                     />
                   </div>
@@ -130,17 +132,18 @@ type BarProps = {
   name: string;
   text: string;
   position: { start: number; length: number };
+  fell: boolean;
   color: string;
 };
 
-function Bar({ name, text, position, color }: BarProps) {
+function Bar({ name, text, position, fell, color }: BarProps) {
   return (
     <div className={styles.line}>
       <span className="text-note font-medium text-ink-secondary">{name}</span>{' '}
       {position.length > 0 && (
         <span
           aria-hidden="true"
-          className={`${color} ${styles.bar}`}
+          className={`${color} ${styles.bar} ${fell ? styles.fall : ''}`}
           style={place(position.start, position.length)}
         />
       )}

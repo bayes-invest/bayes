@@ -89,6 +89,14 @@
     grid-template-columns: 1fr 1fr;
   }
 
+  .box tbody tr {
+    height: auto;
+  }
+
+  .box thead th:not(:first-child) {
+    width: auto;
+  }
+
   .box tr > :first-child {
     grid-column: 1 / -1;
     padding-right: 0;

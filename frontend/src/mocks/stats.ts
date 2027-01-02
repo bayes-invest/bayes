@@ -105,7 +105,8 @@ function windows(
   return WINDOWS.map((win, index) => {
     const allMarketBasis = replaced.includes(win);
     const scaled = (values: number[]) => round(values[index] * (allMarketBasis ? 1 : scale));
-    const sampleN = Math.round(count[index] * (allMarketBasis ? 1 : share));
+    // API는 30건 미만을 내려 주지 않는다
+    const sampleN = allMarketBasis ? count[index] : Math.max(30, Math.round(count[index] * share));
     return {
       win,
       sampleN,

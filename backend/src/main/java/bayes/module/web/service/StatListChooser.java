@@ -68,10 +68,9 @@ public class StatListChooser {
     }
 
     private List<WindowStat> marketWindows(Target target, Market market) {
-        return WINDOWS.stream()
-                .flatMap(win -> lookup.find(target.type(), target.subTypeKey(), market, win)
-                        .map(choice -> new WindowStat(win, choice, choice.stat().sampleN()))
-                        .stream())
+        return lookup.findAll(target.type(), target.subTypeKey(), market, WINDOWS)
+                .stream()
+                .map(choice -> new WindowStat(choice.stat().win(), choice, choice.stat().sampleN()))
                 .toList();
     }
 }
