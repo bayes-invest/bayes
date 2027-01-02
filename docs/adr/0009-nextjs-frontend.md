@@ -39,7 +39,7 @@
 | 면책 문장을 빌드 때 TypeScript 상수로 생성 | 출처는 하나로 남는다 | 프론트 빌드가 백엔드 소스에 묶이고 Vercel 빌드에 생성 단계가 필요하다 | 기각 |
 
 ## 영향
-- REQ 폐기와 대체: WEB-01 → WEB-29, WEB-03 → WEB-30, WEB-06 → WEB-31, WEB-14 → WEB-32, WEB-23 → WEB-33
+- REQ 폐기와 대체: WEB-01 → WEB-29, WEB-03 → WEB-30, WEB-06 → WEB-31 → WEB-41, WEB-14 → WEB-32, WEB-23 → WEB-33 → WEB-42
 - REQ 신설: WEB-34, DIS-15, DIS-16
 - REQ 수정: WEB-20 검증 방법(배치 → 단위. sitemap은 프론트가 하루 주기로 다시 만든다). sitemap에 넣을 공시 목록 API는 API 이슈에서 정한다
 - 나머지 WEB, DIS 요구사항은 그대로다. 프론트에서 지키는 방식:

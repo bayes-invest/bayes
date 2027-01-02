@@ -2,6 +2,14 @@ import type { ApiResponse } from './disclosures';
 
 export type StatWindow = 0 | 1 | 5 | 20;
 
+export const DEFAULT_WINDOW: StatWindow = 5;
+export const WINDOW_NAMES: Record<StatWindow, string> = {
+  0: '당일',
+  1: '1일 뒤',
+  5: '5일 뒤',
+  20: '20일 뒤',
+};
+
 /** counts는 하락이 큰 구간부터 차례로 8개다. count는 막대 길이에만 쓴다 */
 export type StatMeasure = {
   meanText: string;

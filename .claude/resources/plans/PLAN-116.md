@@ -2,7 +2,7 @@
 
 > 이슈: #116 / 브랜치: feat/116-stats-page
 > 먼저 머지할 것: PR #118 (이 브랜치는 그 위에 쌓았다)
-> 요구사항: REQ-WEB-05, REQ-WEB-16, REQ-WEB-17, REQ-WEB-34, REQ-WEB-41, REQ-WEB-42(D1), REQ-STAT-21, REQ-STAT-24, REQ-DATA-15, REQ-DIS-07, REQ-DIS-15
+> 요구사항: REQ-WEB-05, REQ-WEB-16, REQ-WEB-17, REQ-WEB-34, REQ-WEB-41, REQ-WEB-42, REQ-STAT-21, REQ-STAT-24, REQ-DATA-15, REQ-DIS-07, REQ-DIS-15
 
 ## 목표
 `/stats`에서 공시 유형마다 과거 공시 뒤의 평균과 중앙값을 견주고, 유형을 고르면 네 기간의 변화를 막대로 본다. 모양의 기준은 `docs/design/mockups/stats.html`과 `docs/DESIGN.md`다.
@@ -38,17 +38,17 @@
 범위 밖: `/about/method`(REQ-WEB-08), `/disclaimer`, 텔레그램
 
 ## 결정 필요
-> 먼저 쓴 테스트는 추천안을 따른다. 결정이 다르면 테스트와 요구사항을 함께 고친다
+> 2027-01-02 사용자 결정: D1~D5 모두 추천안(A)
 
-- [ ] D1. 통계 API - A. `GET /api/stats` 하나가 모든 유형, 시장, 기간을 주고 두 화면이 함께 쓴다(REQ-WEB-42를 새로 두고 REQ-WEB-33은 폐기) / B. 목록 API와 유형별 API(REQ-WEB-33)를 따로 둔다. 추천 A: 모든 유형이 같은 눈금을 쓰려면 유형 화면도 전체 값이 필요하고, PC에서 유형을 바꿀 때 기다리지 않는다
-- [ ] D2. 전체 시장에서 한 기간만 30건 미만인 유형 - A. 목록에 넣지 않는다 / B. 목록에 두고 모자란 기간의 칸에 이유를 적는다. 추천 A: 지금 자료에는 그런 유형이 없고, B는 시안에 없는 칸 모양과 문구가 필요하다. REQ-WEB-05의 "네 기간이 모두"를 "한 기간이라도"로 고친다
-- [ ] D3. 없는 유형이나 보일 수 없는 유형의 주소 - A. `/stats`로 보낸다 / B. 404 화면을 새로 만든다. 추천 A: 표본이 줄면 어제 있던 유형이 빠질 수 있고, 새 문구가 필요 없다
-- [ ] D4. 통계를 불러오지 못했거나 면책, 통계 고지가 비었을 때 - A. 목록의 불러오기 실패와 같은 모양에 이미 확정한 문구 "과거 통계를 불러오지 못했어요 / 잠시 뒤 다시 확인해 주세요."를 쓴다. 보일 유형이 하나도 없으면 "과거 통계가 없어요"만 쓴다 / B. 새 문구를 정한다. 추천 A
-- [ ] D5. 유형 화면의 브라우저 탭 이름 - A. "{유형} 통계 - Bayes" / B. 모두 "통계 - Bayes". 추천 A: 탭을 여러 개 열었을 때 구분된다
+- [x] D1. 통계 API - A. `GET /api/stats` 하나가 모든 유형, 시장, 기간을 주고 두 화면이 함께 쓴다(REQ-WEB-42를 새로 두고 REQ-WEB-33은 폐기) / B. 목록 API와 유형별 API(REQ-WEB-33)를 따로 둔다. 추천 A: 모든 유형이 같은 눈금을 쓰려면 유형 화면도 전체 값이 필요하고, PC에서 유형을 바꿀 때 기다리지 않는다
+- [x] D2. 전체 시장에서 한 기간만 30건 미만인 유형 - A. 목록에 넣지 않는다 / B. 목록에 두고 모자란 기간의 칸에 이유를 적는다. 추천 A: 지금 자료에는 그런 유형이 없고, B는 시안에 없는 칸 모양과 문구가 필요하다. REQ-WEB-05의 "네 기간이 모두"를 "한 기간이라도"로 고친다
+- [x] D3. 없는 유형이나 보일 수 없는 유형의 주소 - A. `/stats`로 보낸다 / B. 404 화면을 새로 만든다. 추천 A: 표본이 줄면 어제 있던 유형이 빠질 수 있고, 새 문구가 필요 없다
+- [x] D4. 통계를 불러오지 못했거나 면책, 통계 고지가 비었을 때 - A. 목록의 불러오기 실패와 같은 모양에 이미 확정한 문구 "과거 통계를 불러오지 못했어요 / 잠시 뒤 다시 확인해 주세요."를 쓴다. 보일 유형이 하나도 없으면 "과거 통계가 없어요"만 쓴다 / B. 새 문구를 정한다. 추천 A
+- [x] D5. 유형 화면의 브라우저 탭 이름 - A. "{유형} 통계 - Bayes" / B. 모두 "통계 - Bayes". 추천 A: 탭을 여러 개 열었을 때 구분된다
 
 ## 검증
 
-> 먼저 테스트 확인: 아직
+> 먼저 테스트 확인: 완료 (2027-01-02)
 
 | REQ | 계층 | 순서 | 테스트 파일 | 시나리오 |
 |---|---|---|---|---|
@@ -62,3 +62,9 @@
 
 ## Deviation Log
 - 뼈대: `backend/src/main/java/bayes/module/web/service/StatListChooser.java`(결과는 `dto/TypeStats`, `dto/MarketStats`), `frontend/src/lib/stat-list.ts`, `frontend/src/lib/bar-scale.ts`, `frontend/src/components/period-bars.tsx`, `frontend/src/components/stat-board.tsx`
+- `backend/src/main/java/bayes/module/web/service/StatQueryService.java`: 계획에 없던 조회 서비스를 둠 - 이유: 다른 web API처럼 컨트롤러가 `service`의 조회 서비스 하나만 부르게 맞춤
+- `frontend/src/components/`의 `period-tabs.tsx`, `price-source.tsx`, `signed-text.tsx`, `type-help.tsx`, `failure-notice.tsx`: 상세와 목록 화면에서 떼어 함께 씀 - 이유: 같은 모양과 문구를 두 벌 두지 않음
+- `frontend/src/components/period-bars.tsx`: "전체 시장 기준" 줄을 시안의 막대 위 여백 20px 안에 둠 - 이유: 시안은 줄이 생길 때 막대가 아래로 밀렸다. 평소 모습은 시안과 같다
+- `frontend/src/components/stat-board.tsx`: 기간 탭의 칸 너비가 시안(똑같이 나눔)과 달리 글자 길이를 따름 - 이유: 상세 화면의 탭을 그대로 쓰고, 글자를 200%로 키워도 넘치지 않는다
+- `frontend/src/components/site-footer.tsx`: 시안의 "면책 안내" 링크를 두지 않음 - 이유: `/disclaimer` 화면이 아직 없다
+- `frontend/src/lib/stat-list.test.ts`: 나중 테스트 하나를 더함 - 이유: 주소에서 시장과 기간을 읽고 적는 규칙(당일 0 포함)을 지킨다
