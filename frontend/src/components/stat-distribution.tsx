@@ -3,10 +3,16 @@ import styles from './stat-distribution.module.css';
 
 const BINS_PER_SIDE = 4;
 
-type Props = { bins: StatMeasure['bins']; marketRelative: boolean };
+type Bin = StatMeasure['bins'][number];
+
+/** fullest는 막대가 가득 차는 구간이다 */
+type Props = { bins: Bin[]; fullest: Bin; marketRelative: boolean };
+
+/** 가장 긴 구간 이름. 시장 대비를 켜고 꺼도 막대가 밀리지 않게 이 너비를 비워 둔다 */
+const LONGEST_NAME = '15%p 넘게';
 
 /** 구간별 건수. 표를 겸하므로 숫자를 따로 적은 표를 두지 않는다 (REQ-WEB-16) */
-export function StatDistribution({ bins, marketRelative }: Props) {
+export function StatDistribution({ bins, fullest, marketRelative }: Props) {
   const unit = marketRelative ? '%p' : '%';
   const names = [
     `15${unit} 넘게`,
@@ -18,7 +24,6 @@ export function StatDistribution({ bins, marketRelative }: Props) {
     `10~15${unit}`,
     `15${unit} 이상`,
   ];
-  const most = Math.max(1, ...bins.map(({ count }) => count));
   const rows = bins.map((bin, index) => ({ ...bin, name: names[index] }));
   const sides = [
     { title: '하락', rows: rows.slice(0, BINS_PER_SIDE) },
@@ -38,16 +43,20 @@ export function StatDistribution({ bins, marketRelative }: Props) {
             </tr>
             {side.rows.map(({ name, count, countText }) => (
               <tr key={name} className={styles.row}>
-                <th scope="row" className={`font-medium ${styles.name}`}>
+                <th scope="row" data-hold={LONGEST_NAME} className={`font-medium ${styles.name}`}>
                   {name}
                 </th>
                 <td>
-                  <span
-                    className={`bg-brand ${styles.bar}`}
-                    style={{ width: `${(count / most) * 100}%` }}
-                  />
+                  {count > 0 && (
+                    <span
+                      className={`bg-brand ${styles.bar}`}
+                      style={{ width: `${(count / fullest.count) * 100}%` }}
+                    />
+                  )}
                 </td>
-                <td className={`font-heavy ${styles.count}`}>{countText}</td>
+                <td data-hold={fullest.countText} className={`font-heavy ${styles.count}`}>
+                  {countText}
+                </td>
               </tr>
             ))}
           </tbody>
