@@ -14,7 +14,7 @@
 - 도움말, 달력 버튼, 유형 줄(PC)은 가리킬 때와 누를 때 색이 같고, 기간 탭은 누르는 반응이 없다
 
 ## 영향 범위
-- 수정: `frontend/src/components/stat-section.tsx`, `stat-section.module.css` - 모든 기간의 최댓값 계산, 기간 탭 누름 색
+- 수정: `frontend/src/components/stat-section.tsx` - 모든 기간의 최댓값 계산, 기간 탭 누름 색
 - 수정: `frontend/src/components/stat-distribution.tsx`, `stat-distribution.module.css` - 공통 눈금, 0건 막대, 이름과 건수 칸의 자리
 - 수정: `frontend/src/components/day-graph.tsx` - 말풍선 위치와 그 자리
 - 수정: `frontend/src/components/disclosure-feed.tsx` - 나타나는 효과 제거
@@ -52,10 +52,11 @@
 ## Deviation Log
 - `day-graph.tsx`: 휴대폰 말풍선 자리 4px을 `list-layout.tsx` 대신 그래프에 두었다 - 이유: 배치를 함께 쓰는 달력까지 4px 내려간다
 - `stat-distribution.module.css`: 막대의 최소 너비 2px은 남겼다(시안은 0) - 이유: 0건은 막대 요소가 없어져 구분되고, 눈금이 넓어져 1건 막대가 1px보다 얇아질 수 있다
+- `disclosure-row.tsx`, `disclosure-unavailable.tsx`: 목록의 줄은 누름 색을 0.15초에 걸쳐 바꾸는 지금 모습을 둔다 - 이유: 사용자 결정 2027-01-02. `DESIGN.md`를 여기에 맞췄다
 
 ## 측정 결과 (2027-01-02, 목업 API, 1280, 390, 320px)
 - 목록: 유형 7개를 골라도 제목, 로고, 그래프, 탭의 위치가 그대로다. 나타나는 움직임 0개
 - 상세: 기간 4개와 시장 대비 2개 조합에서 막대 시작과 건수 자리가 그대로다. 나머지 글자의 이동은 1px 이하다(탭 글자가 굵어짐, 부호). 1280px에서 224건 315px, 109건 153px
 - 달력: 24개월 모두 아래 내용과 페이지 높이가 그대로다
 - 말풍선: 세 너비와 글자 200%(390, 320px)에서 점과 날짜를 가리지 않는다
-- 글자 200%: 상세 320px에서 가로로 11px 넘친다. 고치기 전 코드도 같아 이 작업에서 고치지 않았다
+- 글자 200%: 상세를 연 뒤에 글자를 키우면 320px에서 가로로 넘친다. 같은 방법으로 잰 고치기 전 코드도 11px로 같아 이 작업에서 고치지 않았다. 리뷰에서는 처음부터 200%로 열면 넘치지 않았고, 연 뒤에 키우면 약 200px 넘쳤다. 원인은 확인하지 않았다
